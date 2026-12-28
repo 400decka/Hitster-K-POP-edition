@@ -1,29 +1,28 @@
 <div align="center">
 
-<h1>💿 K-POP HITSTER <small>(Fan Edition)</small></h1>
+<h1>💿 K-POP BEATLINE</h1>
 
-<p><strong>Nem hivatalos, Hitster®-inspirált K-pop zenei idővonal hobbi játék barátoknak — 2–4 játékos · Pass &amp; Play · 1996–2025</strong></p>
+<p><strong>K-pop zenei idővonal társasjáték barátoknak — 2–4 játékos · Pass &amp; Play · 1st–5th Gen (1992–2025)</strong></p>
 
 <p>
-  <img src="https://img.shields.io/badge/Nem_hivatalos_hobbi_projekt-f43f5e?style=for-the-badge" alt="Nem hivatalos hobbi projekt" />
-  <img src="https://img.shields.io/badge/142_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="142 dal" />
-  <img src="https://img.shields.io/badge/64_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="64 előadó" />
+  <img src="https://img.shields.io/badge/431_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="431 dal" />
+  <img src="https://img.shields.io/badge/201_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="201 előadó" />
+  <img src="https://img.shields.io/badge/1st%E2%80%935th_Gen-6366f1?style=for-the-badge" alt="1st–5th Gen" />
   <img src="https://img.shields.io/badge/2%E2%80%934_j%C3%A1t%C3%A9kos-00b8d4?style=for-the-badge" alt="2–4 játékos" />
   <img src="https://img.shields.io/badge/5_K--POP_t%C3%A9ma-fbbf24?style=for-the-badge" alt="5 K-POP téma" />
   <img src="https://img.shields.io/badge/Telep%C3%ADt%C3%A9s_n%C3%A9lk%C3%BCl-22c55e?style=for-the-badge" alt="Telepítés nélkül" />
 </p>
 
 <p>
-  Hallgasd meg a 30 másodperces rejtélyes dalrészletet, helyezd el a megjelenés éve szerint az idővonaladon,<br />
-  gyűjts <strong>bónusz zsetonokat</strong> az előadó és dalcím eltalálásával, és <strong>rabolj</strong> mások körében!
+  Hallgasd meg a 30 másodperces rejtélyes K-pop dalrészletet, helyezd el a megjelenés éve szerint az idővonaladon,<br />
+  gyűjts <strong>Beatline-zsetonokat</strong> az előadó és dalcím eltalálásával, <strong>rabolj</strong> mások körében, és mentsd el a felfedezett slágereket 1 kattintással!
 </p>
 
 </div>
 
-> [!IMPORTANT]
-> **⚖️ Jogi nyilatkozat — Nem hivatalos rajongói / hobbi projekt:**
-> Ez **nem hivatalos Hitster® játék**, és semmilyen módon nem áll kapcsolatban a Hitster® alkotóival, kiadójával vagy jogtulajdonosaival (Jumbo Group / Marcus Carleson), illetve nem is általuk jóváhagyott termék.
-> A játék kizárólag a Hitster® társasjáték ötlete által inspirált, **nem kereskedelmi célú, saját szórakozásra és barátoknak készült hobbi projekt**. A dalrészletek az Apple iTunes Search API nyilvános 30 másodperces előnézeteiből származnak — a repository nem tárol és nem terjeszt jogvédett hangfájlokat.
+> [!NOTE]
+> **🎧 Baráti, nem kereskedelmi hobbi projekt:**
+> Ez egy saját szórakozásra és baráti társaságnak készült, nem kereskedelmi célú zenei kvízjáték. A 30 másodperces dalrészletek és albumborítók az Apple iTunes Search API nyilvános előnézeteiből töltődnek be — a repository nem tárol és nem terjeszt jogvédett hangfájlokat.
 
 ---
 
@@ -39,9 +38,9 @@
 
 </div>
 
-- **Azonnali ZIP letöltés (`main`):** [`Hitster-K-POP-edition-main.zip`](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
+- **Azonnali ZIP letöltés (`main`):** [`K-POP BEATLINE ZIP (main)`](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
 - **Legfrissebb verzió / kiadási jegyzetek:** [`GitHub Releases`](https://github.com/400decka/Hitster-K-POP-edition/releases/latest)
-- **Online játék letöltés nélkül (GitHub Pages):** [`https://400decka.github.io/Hitster-K-POP-edition/`](https://400decka.github.io/Hitster-K-POP-edition/) — *1 kattintással elindul böngészőből, amint a repó beállításaiban (`Settings → Pages → Source: GitHub Actions`) engedélyezve van a GitHub Pages.*
+- **Online játék letöltés nélkül (GitHub Pages):** [`https://400decka.github.io/Hitster-K-POP-edition/`](https://400decka.github.io/Hitster-K-POP-edition/) — *1 kattintással elindul böngészőből.*
 
 ### Indítás 3 egyszerű lépésben
 
@@ -58,8 +57,8 @@
 <summary>Fejlesztőknek: klónozás Git-tel</summary>
 
 ```bash
-git clone https://github.com/400decka/Hitster-K-POP-edition.git
-cd Hitster-K-POP-edition
+git clone https://github.com/400decka/Hitster-K-POP-edition.git kpop-beatline
+cd kpop-beatline
 # Nyisd meg az index.html-t közvetlenül böngészőben:
 open index.html        # macOS
 # vagy start index.html (Windows) / xdg-open index.html (Linux)
@@ -71,19 +70,34 @@ open index.html        # macOS
 
 ## ✨ Fő funkciók
 
-### 🃏 Munkamenet-alapú ismétlésmentes pakli
-- **Nulla ismétlődés egy munkameneten belül:** a böngészőfül megnyitásától a bezárásáig (`sessionStorage`) a játék megjegyzi a már kihúzott számokat, így több egymást követő játszmában sem jön szembe ugyanaz a dal.
-- **Automatikus újrakeverés elfogyáskor:** ha a még fel nem használt dalok elfogynak, a motor automatikusan újrakeveri a nem játékban lévő számokat — az aktuális idővonalakon szereplő kártyák duplikálása nélkül —, és értesítést jelenít meg.
-- **Teljes pakli kérése bármikor:** egyetlen kattintással kérhetsz friss, teljes paklit a kezdőképernyőn (**`🔄 Teljes pakli kérése`**), játék közben a fejlécben (**`🔄 Teljes pakli`**), illetve a győzelmi képernyőn (**`🃏 Új kör teljes paklival`** vagy **`🔁 Új kör (maradék pakliból)`**).
+### 🖥️ Képernyőre illeszkedő játéktér (Zero-Scroll Desktop UI)
+- **Teljes játéktábla egyetlen képernyőn:** laptop- és asztali kijelzőkön (`>= 920×640`, pl. MacBook Safari) a felső sáv, az eredményjelző, a forgó bakelitlemez, a vezérlőpanel és az idővonal **függőleges görgetés nélkül** (`100dvh`) elfér egyszerre.
+- **Lebegő értesítések:** a toast üzenetek a képernyő felett lebegnek, így soha nem tolják el a játéktáblát.
+- **Reszponzív mobilos mód:** kisebb kijelzőkön kényelmes, görgethető elrendezésre vált vízszintes túlcsordulás nélkül.
 
-### 🎤 Előadó szerinti szűrés
-- **Összecsukható szűrőpanel** a kezdőképernyőn az összes elérhető előadóval és az aktuális mixhez tartozó dalszámmal.
-- **Gyors kereső** (pl. `BTS`, `TWICE`, `BLACKPINK`) és **egyenkénti ki-/bekapcsolás** — ha egy adott előadót ki akartok hagyni (pl. BTS), egy kattintással áthúzhatod, és a dalai kimaradnak a pakliból.
-- **Tömeges műveletek és rendezés:** **`✓ Mind be`**, **`✕ Mind ki`**, valamint **`⇅ Dalok száma / A–Z`** rendezés (alapértelmezésben a legtöbb dallal szereplő előadók vannak elöl).
-- **Kizárt előadók előnézete:** összecsukott panelnél is azonnal látható, kik vannak kikapcsolva, és egy kattintással visszakapcsolhatók.
+### 🧬 Generáció- és 🎤 Előadó szerinti szűrés
+- **Generáció szűrés (1st–5th Gen):** a kezdőképernyőn 5 interaktív gombbal bármelyik K-pop generáció ki- és bekapcsolható élő dalszámlálóval (`sessionStorage` mentéssel).
+- **Összecsukható előadó-szűrő:** csak az aktív generációkban és mixben szereplő előadókat mutatja, gyors keresővel, egyenkénti ki-/bekapcsolással, tömeges **`✓ Mind be`** / **`✕ Mind ki`** műveletekkel és **`⇅ Dalok száma / A–Z`** rendezéssel.
+- **Azonnali frissítés:** minden szűrőváltás élőben frissíti a katalógus-statisztikákat, a mix-számlálókat és a munkamenet-paklit.
+
+### 🎯 Szigorú idővonal-rések & Beékelt azonos év gomb
+- **Nincs felesleges rés:** egymást követő évek (pl. `2018–2019`) vagy azonos évek (pl. `2011–2011`) közé a játék nem rajzol `+ Ide teszem` gombot.
+- **Beékelt pontos év támogatás:** ha egy év mindkét oldalról szomszédos évekkel határolt (pl. `2019` a `2018` és `2020` között), a kártyán megjelenik egy kattintható **`= 2019 (Azonos év)`** gomb — mind a tippelés, mind a **Beatline Rablás** fázisban!
+
+### 🏁 Egyenlő körök (Utolsó kör) & Megosztott győzelem
+- **Igazságos befejezés:** ha egy játékos eléri a célszámot a kör közepén (helyes tippel, rablással vagy kártyavásárlással), a játék nem ér véget azonnal — megjelenik a **`🏁 UTOLSÓ KÖR!`** jelvény, és a kör hátralévő játékosai még egyenlíthetnek.
+- **Holtverseny kezelése:** ha az utolsó kör végén többen is azonos, legmagasabb kártyaszámmal végeznek, mindannyian megkapják a **K-Pop Beatline Bajnokok** koronát, és a győzelmi képernyőn minden bajnok idővonala megjelenik.
+
+### 🔗 1 kattintásos dal link másolás (YouTube · Apple Music · Spotify)
+- A dal felfedésekor a kártya alatt megjelenik a megosztási sáv **YouTube**, **Apple Music** (pontos iTunes linkkel, ha elérhető) és **Spotify** gombokkal.
+- Egy kattintással vágólapra másolható a link (`✓ Másolva!` visszajelzéssel, helyi `file://` módban is), a mellette lévő **`↗`** ikonnal pedig közvetlenül új lapon megnyitható.
+
+### 🃏 Munkamenet-alapú ismétlésmentes pakli
+- **Nulla ismétlődés egy munkameneten belül:** a böngészőfül bezárásáig (`sessionStorage`) a játék megjegyzi a kihúzott számokat több játszmán át is.
+- **Automatikus újrakeverés & Teljes pakli kérése:** elfogyáskor automatikusan újrakeveri a nem játékban lévő dalokat, de bármikor kérhetsz teljes paklit a kezdőképernyőn, játék közben vagy a győzelmi képernyőn.
 
 ### 🎨 5 választható K-POP téma
-A játék kinézete a kezdőképernyő gyors témasávjáról és játék közben a felső sávból is egy kattintással váltható, a választást a böngésző elmenti (`localStorage`):
+A kinézet a kezdőképernyő gyors témasávjáról és játék közben a felső sávból is egy kattintással váltható (`localStorage` mentéssel):
 
 | Téma | Hangulat & Színvilág | Mód |
 | :--- | :--- | :---: |
@@ -95,50 +109,38 @@ A játék kinézete a kezdőképernyő gyors témasávjáról és játék közbe
 
 ### 🎧 Játékélmény & Extra részletek
 - **Forgó bakelitlemez & vizualizáló:** a rejtélyes dal alatt kérdőjel forog a lemezen, felfedéskor pedig megjelenik az eredeti albumborító.
-- **Előtöltés & gyorsítótár:** a következő dal előnézetét a háttérben előtölti, a feloldott iTunes linkeket 12 óráig gyorsítótárazza; ha egy dal előnézete nem tölthető be, **`🎲 Ingyenes új dal húzása`** érhető el zsetonvesztés nélkül.
-- **Web Audio hangeffektek & konfetti:** beépített szintetizált hangeffektek (némítható `🔊`/`🔇` gombbal) és konfetti-ünneplés a bajnoknak.
+- **Előtöltés & gyorsítótár:** a következő dal előnézetét a háttérben előtölti, a feloldott iTunes adatokat 12 óráig gyorsítótárazza; hiba esetén **`🎲 Ingyenes új dal húzása`** érhető el zsetonvesztés nélkül.
+- **Web Audio hangeffektek & konfetti:** beépített szintetizált hangeffektek (`🔊`/`🔇` gombbal némítható) és konfetti-ünneplés.
 - **3 választható zenei mix:**
-  - 🌏 **Teljes K-Pop Mix** — mind a 142 dal (KR + JP + EN + CN)
+  - 🌏 **Teljes K-Pop Mix** — minden nyelv (KR + JP + EN + CN)
   - 🗼 **JP & EN Extra Mix** — minden második dal japán, angol vagy kínai kiadás
-  - ✈️ **Csak Nem-Koreai K-Pop** — 51 dal kizárólag JP, EN és CN nyelvű kiadásokból
+  - ✈️ **Csak Nem-Koreai K-Pop** — kizárólag JP, EN és CN nyelvű kiadások
 
 ---
 
-## 📖 Játékszabályok (Hitster-inspirált mechanika)
+## 📖 Játékszabályok
 
-1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 zsetonnal** indul. Az nyer, aki elsőként gyűjti össze a beállított célszámot: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártyát az idővonalán.
-2. **Idővonal & azonos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy **`+ Ide teszem`** helyre az idővonaladon a megjelenés éve szerint. Ha a dal éve megegyezik egy már lent lévő kártyáéval, **elé és mögé téve is helyesnek** számít!
-3. **Zsetonok (maximum 5 db / játékos):**
+1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 Beatline-zsetonnal** indul. Cél: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártya összegyűjtése. Ha valaki eléri a célszámot, az **utolsó kör** végéig mindenki sorra kerül — holtverseny esetén megosztott győzelem születik!
+2. **Idővonal & pontos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy nyitott **`+ Ide teszem`** helyre — vagy beékelt évnél a **`= Év (Azonos év)`** gombra! Azonos évű dal elé és mögé nyitott résbe téve is helyes.
+3. **Beatline-zsetonok (maximum 5 db / játékos):**
    - **+1 🪙 Bónusz zseton:** Ha a felfedés előtt hangosan eltalálod az **előadót ÉS a dal címét** is, a többiek jóváhagyásával bónusz zsetont kapsz.
    - **1 🪙 Dal cseréje:** A hely rögzítése előtt 1 zsetonért új rejtélyes dalt húzhatsz.
-   - **1 🪙 RABLÁS!:** Miután az aktív játékos rögzítette a tippjét, bármelyik legalább 1 zsetonnal rendelkező ellenfél letehet egy rablás-zsetont egy **másik** szabad helyre. Ha az aktív játékos tévedett, de a rabló helye jó, **a rabló kapja meg a kártyát** a saját idővonalára!
-   - **3 🪙 Kártya vásárlása:** A köröd elején 3 zsetonért azonnal vehetsz 1 kártyát a pakliból, amely automatikusan a megfelelő évhez kerül az idővonaladra (akár azonnali győzelmet is hozva).
+   - **1 🪙 BEATLINE RABLÁS!:** Miután az aktív játékos rögzítette a tippjét, bármelyik legalább 1 zsetonnal rendelkező ellenfél letehet egy rablás-zsetont egy **másik** szabad helyre. Ha az aktív játékos tévedett, de a rabló helye jó, **a rabló kapja meg a kártyát** a saját idővonalára!
+   - **3 🪙 Kártya vásárlása:** A köröd elején 3 zsetonért azonnal vehetsz 1 kártyát a pakliból, amely automatikusan jó helyre kerül az idővonaladra.
 
 ---
 
-## 💿 Zenei katalógus bontás
+## 💿 Zenei katalógus (431 dal · 201 előadó · 5 generáció)
 
-A beépített katalógus **142 gondosan válogatott K-pop dalt** tartalmaz **64 különböző előadótól**, **1996 és 2025** között, valódi eredeti megjelenési évekkel és magyar nyelvű érdekességekkel.
+A moduláris katalógus **431 gondosan válogatott, valós K-pop dalt** tartalmaz **201 előadótól**, **1992 és 2025** között — koreai (`🇰🇷 342 KR`), japán (`🇯🇵 51 JP`), angol (`🇬🇧 31 EN`) és kínai (`🇨🇳 7 CN`) kiadásokkal, pontos eredeti megjelenési évekkel és magyar érdekességekkel:
 
-### Nyelvek szerinti eloszlás
-
-| Nyelv | Jelvény | Dalok száma | Arány |
-| :--- | :---: | :---: | :---: |
-| Koreai kiadások | 🇰🇷 `KR` | **91** | 64,1% |
-| Japán eredeti kiadások | 🇯🇵 `JP` | **30** | 21,1% |
-| Angol nyelvű K-pop dalok | 🇬🇧 `EN` | **18** | 12,7% |
-| Kínai (mandarin) kiadások | 🇨🇳 `CN` | **3** | 2,1% |
-| **Összesen** | 🌏 | **142** | **100%** |
-
-### Generációk szerinti bontás
-
-| Generáció | Dalok | Kiemelt előadók a katalógusból |
-| :--- | :---: | :--- |
-| **1st Gen** | 6 | H.O.T., S.E.S., BoA, Rain |
-| **2nd Gen** | 36 | BIGBANG, Girls' Generation, SHINee, TVXQ!, KARA, 2NE1, IU, PSY, TAEYEON, G-DRAGON |
-| **3rd Gen** | 61 | BTS *(12 dal)*, TWICE *(11 dal)*, BLACKPINK *(6 dal)*, Red Velvet *(6 dal)*, EXO, SEVENTEEN, MAMAMOO |
-| **4th Gen** | 32 | IVE *(5 dal)*, Stray Kids, aespa, ITZY, NewJeans, LE SSERAFIM, (G)I-DLE, TOMORROW X TOGETHER, ENHYPEN, ATEEZ |
-| **5th Gen** | 7 | ILLIT, RIIZE, ZEROBASEONE, BABYMONSTER, KISS OF LIFE, TWS |
+| Generáció | Dalok | Fájl | Tartalom |
+| :--- | :---: | :--- | :--- |
+| **1st Gen** | **86** | [`songs-gen1.js`](songs-gen1.js) | A K-pop úttörői: H.O.T., S.E.S., BoA, Sechs Kies, Fin.K.L, Shinhwa, g.o.d, Rain, Seo Taiji, Uhm Jung-hwa, Turbo, Park Ji-yoon, Fly to the Sky, Lee Hyori és mások |
+| **2nd Gen** | **85** | [`songs-gen2.js`](songs-gen2.js) | Az aranykor legendái: BIGBANG, Girls' Generation, SHINee, TVXQ!, KARA, 2NE1, Super Junior, Wonder Girls, IU, PSY, INFINITE, BEAST, SISTAR, TAEYEON, G-DRAGON és mások |
+| **3rd Gen** | **90** | [`songs-gen3.js`](songs-gen3.js) | A globális áttörés: BTS, TWICE, BLACKPINK, EXO, Red Velvet, SEVENTEEN, MAMAMOO, GOT7, GFRIEND, WINNER, DAY6, NCT, Dreamcatcher, MONSTA X és szóló slágerek |
+| **4th Gen** | **85** | [`songs-gen4.js`](songs-gen4.js) | A modern hullám: Stray Kids, aespa, NewJeans, IVE, LE SSERAFIM, (G)I-DLE, ITZY, TXT, ENHYPEN, ATEEZ, IZ*ONE, STAYC, NMIXX, XG és mások |
+| **5th Gen** | **85** | [`songs-gen5.js`](songs-gen5.js) | Az új generáció: ZEROBASEONE, RIIZE, ILLIT, BABYMONSTER, KISS OF LIFE, TWS, BOYNEXTDOOR, NCT WISH, tripleS, PLAVE, QWER, KATSEYE, MEOVV, Hearts2Hearts és mások |
 
 ---
 
@@ -147,7 +149,7 @@ A beépített katalógus **142 gondosan válogatott K-pop dalt** tartalmaz **64 
 | Billentyű | Művelet |
 | :--- | :--- |
 | `Space` *(Szóköz)* | Aktuális dal lejátszása / szüneteltetése játék közben |
-| `Esc` | Szabályok ablak vagy témaválasztó menü bezárása |
+| `Esc` | Szabályok ablak, témaválasztó menü vagy keresőmező bezárása |
 
 ---
 
@@ -155,25 +157,26 @@ A beépített katalógus **142 gondosan válogatott K-pop dalt** tartalmaz **64 
 
 | Fájl | Szerepe |
 | :--- | :--- |
-| [`index.html`](index.html) | Fő oldal: kezdőképernyő, előadó-szűrő, munkamenet-pakli sáv, játéktábla, győzelmi képernyő és szabályok ablak |
-| [`styles.css`](styles.css) | Alap neon / glassmorphism dizájn, reszponzív elrendezés, bakelit- és kártya-animációk |
+| [`index.html`](index.html) | Fő oldal: kezdőképernyő, generáció- és előadó-szűrő, munkamenet-pakli sáv, játéktábla, megosztási sáv, győzelmi képernyő és szabályok ablak |
+| [`styles.css`](styles.css) | Alap neon / glassmorphism dizájn, képernyőre illeszkedő (`100dvh`) játéktér, bakelit- és kártya-animációk |
 | [`themes.css`](themes.css) | Mind az 5 K-POP téma stílusdefiníciói (beleértve a `Pastel Daylight` világos mód kontraszt-szabályait) |
 | [`themes.js`](themes.js) | Önálló témakezelő (`ThemeManager`), `localStorage` mentés, felső sáv és kezdőképernyő témaválasztó |
-| [`songs.js`](songs.js) | 142 dalból és 64 előadóból álló kurált K-pop katalógus (1996–2025, KR / JP / EN / CN) |
-| [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó, 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
-| [`game.js`](game.js) | DOM-független játékmotor: Hitster-inspirált idővonal szabályok, munkamenet-pakli, automatikus újrakeverés és előadó-szűrés |
-| [`app.js`](app.js) | UI vezérlő: előadó-szűrés, idővonal, rablás-fázis, győzelmi statisztikák, konfetti és `sessionStorage` szinkron |
-| [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript (szóközös útvonalakkal is megbízhatóan megnyitja a játékot) |
-| [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript az alapértelmezett böngészőhöz |
+| [`songs-gen1.js`](songs-gen1.js) – [`songs-gen5.js`](songs-gen5.js) | Generációnként moduláris K-pop dalgyűjtemények (80+ dal / generáció) |
+| [`songs.js`](songs.js) | A 5 generációs katalógust egyesítő `SONGS` és `GENERATIONS` export |
+| [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó (iTunes track linkkel), 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
+| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): szigorú idővonal-rések, beékelt pontos év, egyenlő utolsó kör, generáció-/előadó-szűrés és munkamenet-pakli |
+| [`app.js`](app.js) | UI vezérlő: szűrők, idővonal, Beatline rablás, link másolás, utolsó kör értesítések, többes győzelmi képernyő, konfetti és `sessionStorage` szinkron |
+| [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript |
+| [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript |
 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | Automatikus GitHub Pages publikáló munkafolyamat (`main` ágra pusholáskor és kézi indítással) |
 | [`LICENSE`](LICENSE) | MIT licenc |
 
 ---
 
-## ⚖️ Licenc és jogi nyilatkozat (Disclaimer)
+## ⚖️ Licenc és megjegyzés
 
-- **Nem hivatalos, hobbi / baráti projekt:** Ez a játék **nem hivatalos Hitster® kiadás**. Kizárólag a Hitster® társasjáték koncepciója ihlette, **non-profit, nem kereskedelmi célú, személyes és baráti használatra** készült rajongói hobbi projekt. A készítő semmilyen kapcsolatban nem áll a Hitster® alkotóival, kiadójával vagy védjegytulajdonosaival (Jumbo Group / Marcus Carleson).
-- **Zenei tartalmak és védjegyek:** A projekt nem tárol, nem másol és nem terjeszt hangfájlokat. A 30 másodperces dalrészletek és albumborítók valós időben, közvetlenül az **Apple iTunes Search API** nyilvános előnézeti végpontjáról töltődnek be. A **Hitster®** márkanév, valamint minden előadó, dalcím, hangfelvétel és albumborító a mindenkori jogtulajdonosok kizárólagos tulajdonát képezi.
-- **Forráskód licenc:** A projekt saját forráskódja **MIT licenc** alatt érhető el — részletek a [`LICENSE`](LICENSE) fájlban (Copyright © 2026 Weisz Martin). A licenc kizárólag a saját írású kódra vonatkozik, harmadik felek védjegyeire és zenei tartalmaira nem.
+- **Nem kereskedelmi hobbi projekt:** A K-POP BEATLINE egy barátoknak készült, nem kereskedelmi célú szórakoztató kvízjáték.
+- **Zenei tartalmak és védjegyek:** A projekt nem tárol, nem másol és nem terjeszt hangfájlokat. A 30 másodperces dalrészletek és albumborítók valós időben, közvetlenül az **Apple iTunes Search API** nyilvános előnézeti végpontjáról töltődnek be. Minden előadó, dalcím, hangfelvétel, albumborító és harmadik féltől származó védjegy a mindenkori jogtulajdonosok kizárólagos tulajdonát képezi.
+- **Forráskód licenc:** A projekt saját forráskódja **MIT licenc** alatt érhető el — részletek a [`LICENSE`](LICENSE) fájlban (Copyright © 2026 Weisz Martin).
 
-*English summary: This is an unofficial, non-commercial fan/hobby project created for playing with friends, inspired by the Hitster® board game. It is not affiliated with, endorsed by, or sponsored by the creators or trademark owners of Hitster®. No copyrighted audio files are hosted in this repository; 30-second song previews are streamed directly via Apple's public iTunes Search API. All trademarks, artist names, song titles, and artwork belong to their respective owners.*
+*English summary: K-POP BEATLINE is a non-commercial hobby music timeline quiz project made for playing with friends. No copyrighted audio files are hosted in this repository; 30-second song previews and artwork are streamed directly via Apple's public iTunes Search API. All artist names, song titles, recordings, artwork, and trademarks belong to their respective owners.*

@@ -10,5 +10,5 @@ if [ ! -f "$TARGET" ]; then
   exit 1
 fi
 
-echo "K-POP HITSTER megnyitasa az alapertelmezett bongeszoben..."
+echo "K-POP BEATLINE megnyitasa az alapertelmezett bongeszoben..."
 open "$TARGET"

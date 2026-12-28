@@ -1,10 +1,10 @@
-// K-Pop Hitster — iTunes JSONP Audio Resolver & Web Audio SFX Engine
+// K-Pop Beatline — iTunes JSONP Audio Resolver & Web Audio SFX Engine
 // Uses JSONP so it works seamlessly from both file:// and http://localhost with zero CORS issues.
 
-window.KpopHitster = window.KpopHitster || {};
+window.KpopBeatline = window.KpopBeatline || {};
 
 (function () {
-  const CACHE_KEY = 'kpop_hitster_itunes_cache_v1';
+  const CACHE_KEY = 'kpop_beatline_itunes_cache_v1';
   const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours (preview URLs stay fresh)
   let jsonpSeq = 0;
 
@@ -17,7 +17,12 @@ window.KpopHitster = window.KpopHitster || {};
       const cleaned = {};
       for (const [k, v] of Object.entries(parsed)) {
         if (v && v.ts && now - v.ts < CACHE_TTL_MS && v.previewUrl) {
-          cleaned[k] = v;
+          cleaned[k] = {
+            previewUrl: v.previewUrl,
+            artworkUrl: v.artworkUrl || '',
+            itunesTrackUrl: v.itunesTrackUrl || '',
+            ts: v.ts
+          };
         }
       }
       return cleaned;
@@ -49,7 +54,7 @@ window.KpopHitster = window.KpopHitster || {};
 
   function jsonpRequest(url, timeoutMs = 8000) {
     return new Promise((resolve, reject) => {
-      const cbName = `__kpopHitsterCb_${Date.now()}_${++jsonpSeq}`;
+      const cbName = `__kpopBeatlineCb_${Date.now()}_${++jsonpSeq}`;
       const script = document.createElement('script');
       let settled = false;
 
@@ -437,7 +442,7 @@ window.KpopHitster = window.KpopHitster || {};
     }
   }
 
-  window.KpopHitster.resolveTrack = resolveTrack;
-  window.KpopHitster.MusicPlayer = MusicPlayer;
-  window.KpopHitster.SFX = new SoundEffects();
+  window.KpopBeatline.resolveTrack = resolveTrack;
+  window.KpopBeatline.MusicPlayer = MusicPlayer;
+  window.KpopBeatline.SFX = new SoundEffects();
 })();

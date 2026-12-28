@@ -1,5 +1,5 @@
 /* ==========================================================================
-   K-POP HITSTER — 5-Theme System & Theme Switcher UI
+   K-POP BEATLINE — 5-Theme System & Theme Switcher UI
    Themes: neon-seoul | borahae | sakura-mint | golden-stage | pastel-daylight
    ========================================================================== */
 
@@ -375,9 +375,11 @@ html[data-theme] .glass-panel,
 html[data-theme] .score-card,
 html[data-theme] .tl-card,
 html[data-theme] .audio-box,
+html[data-theme] .gen-filter-section,
 html[data-theme] .artist-filter-section,
 html[data-theme] .session-deck-bar,
 html[data-theme] .theme-setup-strip,
+html[data-theme] .share-bar,
 html[data-theme] .bg-orb {
   transition:
     background-color 0.16s ease,
@@ -438,28 +440,33 @@ html[data-theme] .mix-card.active {
   border-color: var(--theme-mix-active-border);
 }
 
+html[data-theme] .gen-filter-section.has-exclusions,
 html[data-theme] .artist-filter-section.has-exclusions {
   border-color: var(--border-glow);
 }
 
+html[data-theme] .gen-filter-summary,
 html[data-theme] .artist-filter-summary {
   background: var(--theme-summary-bg);
   border-color: var(--theme-summary-border);
   color: var(--theme-summary-color);
 }
 
+html[data-theme] .gen-filter-summary.filtered,
 html[data-theme] .artist-filter-summary.filtered {
   background: var(--theme-summary-filtered-bg);
   border-color: var(--theme-summary-filtered-border);
   color: var(--theme-summary-filtered-color);
 }
 
+html[data-theme] .gen-filter-pill:not(.is-excluded),
 html[data-theme] .artist-chip:not(.is-excluded) {
   background: var(--theme-chip-bg);
   border-color: var(--theme-chip-border);
   color: var(--theme-chip-color);
 }
 
+html[data-theme] .gen-filter-pill:not(.is-excluded):hover,
 html[data-theme] .artist-chip:not(.is-excluded):hover {
   background: var(--theme-chip-hover-bg);
   border-color: var(--cyan);
@@ -535,6 +542,22 @@ html[data-theme] .tl-slot.selected-active {
   background: var(--theme-slot-active-bg);
   border-color: var(--pink);
   box-shadow: var(--theme-slot-active-shadow);
+}
+
+html[data-theme] .btn-exact-year:not(.selected-active):not(.selected-steal):not(.steal-targetable) {
+  background: var(--theme-chip-bg);
+  border-color: var(--theme-chip-border);
+  color: var(--theme-chip-color);
+}
+
+html[data-theme] .btn-exact-year:hover:not(:disabled):not(.selected-active):not(.selected-steal) {
+  background: var(--theme-chip-hover-bg);
+  border-color: var(--cyan);
+}
+
+html[data-theme] .btn-exact-year.selected-active {
+  background: var(--theme-slot-active-bg);
+  border-color: var(--pink);
 }
 
 html[data-theme] .victory-deck-status {
@@ -696,10 +719,31 @@ html[data-theme='pastel-daylight'] .mix-card:hover {
   background: #ffffff;
 }
 
-/* Light-mode artist filter */
+/* Light-mode generation & artist filter */
+html[data-theme='pastel-daylight'] .gen-filter-section,
 html[data-theme='pastel-daylight'] .artist-filter-section {
   background: rgba(245, 242, 255, 0.78);
   border-color: rgba(79, 70, 229, 0.16);
+}
+
+html[data-theme='pastel-daylight'] .gen-filter-pill .gen-pill-count {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+}
+
+html[data-theme='pastel-daylight'] .gen-filter-pill.is-excluded {
+  background: rgba(225, 29, 72, 0.09);
+  border-color: rgba(225, 29, 72, 0.36);
+  color: #be123c;
+}
+
+html[data-theme='pastel-daylight'] .gen-filter-pill.is-excluded .gen-pill-count {
+  background: rgba(225, 29, 72, 0.15);
+  color: #9f1239;
+}
+
+html[data-theme='pastel-daylight'] .gen-filter-pill.is-excluded:hover {
+  background: rgba(225, 29, 72, 0.17);
 }
 
 html[data-theme='pastel-daylight'] .artist-filter-header:hover {
@@ -904,6 +948,42 @@ html[data-theme='pastel-daylight'] .reveal-artist {
   color: #0369a1;
 }
 
+html[data-theme='pastel-daylight'] .final-round-badge {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(225, 29, 116, 0.16));
+  border-color: #d97706;
+  color: #92400e;
+  box-shadow: 0 0 14px rgba(217, 119, 6, 0.22);
+}
+
+html[data-theme='pastel-daylight'] .share-bar {
+  background: rgba(245, 242, 255, 0.85);
+  border-color: rgba(79, 70, 229, 0.16);
+}
+
+html[data-theme='pastel-daylight'] .share-group {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(79, 70, 229, 0.22);
+}
+
+html[data-theme='pastel-daylight'] .btn-share-copy {
+  color: #1a1638;
+}
+
+html[data-theme='pastel-daylight'] .btn-share-copy.copied {
+  background: rgba(22, 163, 74, 0.18);
+  color: #166534;
+}
+
+html[data-theme='pastel-daylight'] .btn-share-open {
+  color: #534d7a;
+  border-left-color: rgba(79, 70, 229, 0.18);
+}
+
+html[data-theme='pastel-daylight'] .btn-share-open:hover {
+  background: rgba(79, 70, 229, 0.1);
+  color: #1a1638;
+}
+
 html[data-theme='pastel-daylight'] .bonus-box {
   background: rgba(245, 158, 11, 0.11);
   border-color: rgba(217, 119, 6, 0.36);
@@ -1005,6 +1085,26 @@ html[data-theme='pastel-daylight'] .tl-slot.steal-targetable {
   border-color: #d97706;
   background: rgba(245, 158, 11, 0.1);
   color: #92400e;
+}
+
+html[data-theme='pastel-daylight'] .btn-exact-year.selected-active {
+  color: #831843;
+}
+
+html[data-theme='pastel-daylight'] .btn-exact-year.selected-steal {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.2);
+  color: #78350f;
+}
+
+html[data-theme='pastel-daylight'] .btn-exact-year.steal-targetable {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+}
+
+html[data-theme='pastel-daylight'] .victory-timeline-row {
+  scrollbar-color: rgba(79, 70, 229, 0.26) transparent;
 }
 
 /* Light-mode language & generation pills */
@@ -1401,6 +1501,14 @@ html[data-theme='pastel-daylight'] .theme-swatch-dots {
 /* ==========================================================================
    RESPONSIVE THEME UI
    ========================================================================== */
+
+@media (min-width: 920px) and (min-height: 640px) {
+  body.in-game .btn-theme-toggle {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+}
 
 @media (max-width: 920px) {
   .theme-swatch-btn {

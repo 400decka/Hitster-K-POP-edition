@@ -1,11 +1,13 @@
-// K-Pop Hitster (Unofficial Fan-Made Hobby Edition) — Core Game Engine
-// Hitster-inspired timeline rules; pure state machine (zero DOM coupling).
+// K-Pop Beatline (Unofficial Fan-Made Hobby Edition) — Core Game Engine
+// Timeline-based music party game rules; pure state machine (zero DOM coupling).
 
-window.KpopHitster = window.KpopHitster || {};
+window.KpopBeatline = window.KpopBeatline || {};
 
 (function () {
   const MAX_TOKENS = 5;
   const STARTING_TOKENS = 2;
+
+  const GENERATIONS = ['1st Gen', '2nd Gen', '3rd Gen', '4th Gen', '5th Gen'];
 
   const PLAYER_THEMES = [
     { id: 'pink', name: 'Neon Pink', color: '#ff3d9a', glow: 'rgba(255, 61, 154, 0.45)', emoji: '💖' },
@@ -23,14 +25,85 @@ window.KpopHitster = window.KpopHitster || {};
     return copy;
   }
 
-  function isValidPlacement(timeline, year, slotIndex) {
+  function isGapSlotSelectable(timeline, slotIndex) {
+    if (!Array.isArray(timeline) || !Number.isInteger(slotIndex)) return false;
     if (slotIndex < 0 || slotIndex > timeline.length) return false;
-    const prev = slotIndex > 0 ? timeline[slotIndex - 1] : null;
-    const next = slotIndex < timeline.length ? timeline[slotIndex] : null;
+    if (slotIndex === 0 || slotIndex === timeline.length) return true;
+    return timeline[slotIndex].year - timeline[slotIndex - 1].year >= 2;
+  }
 
-    if (prev && year < prev.year) return false;
-    if (next && year > next.year) return false;
-    return true;
+  function getSandwichedYears(timeline) {
+    if (!Array.isArray(timeline) || timeline.length < 3) return [];
+    const bounds = new Map();
+    for (let i = 0; i < timeline.length; i++) {
+      const y = timeline[i].year;
+      if (!bounds.has(y)) {
+        bounds.set(y, { firstIdx: i, lastIdx: i });
+      } else {
+        bounds.get(y).lastIdx = i;
+      }
+    }
+    const sandwiched = [];
+    for (const [year, { firstIdx, lastIdx }] of bounds.entries()) {
+      const leftClosed = firstIdx > 0 && timeline[firstIdx].year - timeline[firstIdx - 1].year <= 1;
+      const rightClosed =
+        lastIdx < timeline.length - 1 && timeline[lastIdx + 1].year - timeline[lastIdx].year <= 1;
+      if (leftClosed && rightClosed) {
+        sandwiched.push(year);
+      }
+    }
+    sandwiched.sort((a, b) => a - b);
+    return sandwiched;
+  }
+
+  function normalizeTarget(target) {
+    if (typeof target === 'number' && Number.isInteger(target)) {
+      return { kind: 'slot', index: target };
+    }
+    if (!target || typeof target !== 'object') return null;
+    if (target.kind === 'slot' && Number.isInteger(target.index)) {
+      return { kind: 'slot', index: target.index };
+    }
+    if (target.kind === 'exact' && Number.isInteger(target.year)) {
+      return { kind: 'exact', year: target.year };
+    }
+    return null;
+  }
+
+  function placementEquals(a, b) {
+    const na = normalizeTarget(a);
+    const nb = normalizeTarget(b);
+    if (!na || !nb || na.kind !== nb.kind) return false;
+    return na.kind === 'slot' ? na.index === nb.index : na.year === nb.year;
+  }
+
+  function isTargetSelectable(timeline, target) {
+    const norm = normalizeTarget(target);
+    if (!norm || !Array.isArray(timeline)) return false;
+    if (norm.kind === 'slot') {
+      return isGapSlotSelectable(timeline, norm.index);
+    }
+    if (norm.kind === 'exact') {
+      return getSandwichedYears(timeline).includes(norm.year);
+    }
+    return false;
+  }
+
+  function isValidPlacement(timeline, year, target) {
+    const norm = normalizeTarget(target);
+    if (!norm || !Array.isArray(timeline) || typeof year !== 'number' || !Number.isFinite(year)) {
+      return false;
+    }
+    if (norm.kind === 'slot') {
+      if (norm.index < 0 || norm.index > timeline.length) return false;
+      const prev = norm.index > 0 ? timeline[norm.index - 1] : null;
+      const next = norm.index < timeline.length ? timeline[norm.index] : null;
+      return (prev ? year >= prev.year : true) && (next ? year <= next.year : true);
+    }
+    if (norm.kind === 'exact') {
+      return year === norm.year;
+    }
+    return false;
   }
 
   function insertChronologically(timeline, song) {
@@ -41,13 +114,19 @@ window.KpopHitster = window.KpopHitster || {};
     return { timeline: next, insertedIndex: idx };
   }
 
-  function getEligibleSongs(allSongs, mixMode = 'all', excludedArtists = null) {
-    const excludedSet =
+  function getEligibleSongs(allSongs, mixMode = 'all', excludedArtists = null, excludedGenerations = null) {
+    const excludedArtistSet =
       excludedArtists instanceof Set
         ? excludedArtists
         : new Set(Array.isArray(excludedArtists) ? excludedArtists : []);
+    const excludedGenSet =
+      excludedGenerations instanceof Set
+        ? excludedGenerations
+        : new Set(Array.isArray(excludedGenerations) ? excludedGenerations : []);
 
-    let pool = (allSongs || []).filter((s) => !excludedSet.has(s.artist));
+    let pool = (allSongs || []).filter(
+      (s) => !excludedArtistSet.has(s.artist) && !excludedGenSet.has(s.gen)
+    );
     if (mixMode === 'kr_only') {
       pool = pool.filter((s) => s.lang === 'KR');
     } else if (mixMode === 'jp_en_only') {
@@ -76,12 +155,13 @@ window.KpopHitster = window.KpopHitster || {};
     return shuffle(pool);
   }
 
-  class HitsterGame {
+  class BeatlineGame {
     constructor(allSongs, options = {}) {
       this.allSongs = allSongs || [];
       this.sessionUsedIds = new Set(Array.isArray(options.initialUsedIds) ? options.initialUsedIds : []);
       this.onSessionChange = typeof options.onSessionChange === 'function' ? options.onSessionChange : null;
       this.excludedArtists = new Set();
+      this.excludedGenerations = new Set();
       this.reset();
     }
 
@@ -96,10 +176,13 @@ window.KpopHitster = window.KpopHitster || {};
       this.roundNumber = 1;
       this.currentSong = null;
       this.currentTrackMeta = null;
-      this.selectedSlot = null;
-      this.steals = []; // [{ playerId, slotIndex }]
+      this.selectedTarget = null;
+      this.steals = []; // [{ playerId, target }]
       this.lastResolution = null;
       this.bonusAwardedThisTurn = false;
+      this.finalRoundTriggered = false;
+      this.pendingFinalRoundNotice = null;
+      this.winners = [];
       this.winner = null;
       this.buyCardNotice = null;
       this.pendingReshuffleNotice = null;
@@ -112,8 +195,12 @@ window.KpopHitster = window.KpopHitster || {};
       }
     }
 
-    _getEligibleSongs(mixMode = this.mixMode, excludedArtists = this.excludedArtists) {
-      return getEligibleSongs(this.allSongs, mixMode, excludedArtists);
+    _getEligibleSongs(
+      mixMode = this.mixMode,
+      excludedArtists = this.excludedArtists,
+      excludedGenerations = this.excludedGenerations
+    ) {
+      return getEligibleSongs(this.allSongs, mixMode, excludedArtists, excludedGenerations);
     }
 
     _getInPlaySongIds() {
@@ -129,8 +216,25 @@ window.KpopHitster = window.KpopHitster || {};
       return ids;
     }
 
-    getSessionDeckStats({ mixMode = this.mixMode, excludedArtists = this.excludedArtists } = {}) {
-      const eligible = this._getEligibleSongs(mixMode, excludedArtists);
+    _resolveFinalWinners() {
+      const qualifiers = this.players.filter((p) => p.timeline.length >= this.targetCards);
+      if (qualifiers.length === 0) {
+        this.winners = [];
+        this.winner = null;
+        return this.winners;
+      }
+      const maxCards = Math.max(...qualifiers.map((p) => p.timeline.length));
+      this.winners = qualifiers.filter((p) => p.timeline.length === maxCards);
+      this.winner = this.winners[0] || null;
+      return this.winners;
+    }
+
+    getSessionDeckStats({
+      mixMode = this.mixMode,
+      excludedArtists = this.excludedArtists,
+      excludedGenerations = this.excludedGenerations
+    } = {}) {
+      const eligible = this._getEligibleSongs(mixMode, excludedArtists, excludedGenerations);
       let used = 0;
       for (const s of eligible) {
         if (this.sessionUsedIds.has(s.id)) used++;
@@ -158,11 +262,19 @@ window.KpopHitster = window.KpopHitster || {};
       return restorable;
     }
 
-    requestFullDeck({ mixMode = this.mixMode, excludedArtists = this.excludedArtists } = {}) {
+    requestFullDeck({
+      mixMode = this.mixMode,
+      excludedArtists = this.excludedArtists,
+      excludedGenerations = this.excludedGenerations
+    } = {}) {
       const midGame = this.phase === 'listen' || this.phase === 'steal' || this.phase === 'reveal';
       if (midGame) {
         const inPlay = this._getInPlaySongIds();
-        const eligible = this._getEligibleSongs(this.mixMode, this.excludedArtists);
+        const eligible = this._getEligibleSongs(
+          this.mixMode,
+          this.excludedArtists,
+          this.excludedGenerations
+        );
         this.sessionUsedIds = new Set(inPlay);
         const refill = eligible.filter((s) => !inPlay.has(s.id));
         this.deck = buildDeck(refill, this.mixMode);
@@ -180,7 +292,7 @@ window.KpopHitster = window.KpopHitster || {};
       this.sessionUsedIds.clear();
       this.discard = [];
       this._notifySessionChange();
-      const stats = this.getSessionDeckStats({ mixMode, excludedArtists });
+      const stats = this.getSessionDeckStats({ mixMode, excludedArtists, excludedGenerations });
       return {
         ok: true,
         midGame: false,
@@ -196,23 +308,42 @@ window.KpopHitster = window.KpopHitster || {};
       return notice;
     }
 
-    startGame({ playerNames, targetCards = 10, mixMode = 'all', excludedArtists = [] }) {
-      const excludedSet =
-        excludedArtists instanceof Set ? new Set(excludedArtists) : new Set(excludedArtists || []);
-      const eligible = getEligibleSongs(this.allSongs, mixMode, excludedSet);
+    consumeFinalRoundNotice() {
+      const notice = this.pendingFinalRoundNotice;
+      this.pendingFinalRoundNotice = null;
+      return notice;
+    }
+
+    startGame({
+      playerNames,
+      targetCards = 10,
+      mixMode = 'all',
+      excludedArtists = [],
+      excludedGenerations = []
+    }) {
+      const excludedArtistSet =
+        excludedArtists instanceof Set
+          ? new Set(excludedArtists)
+          : new Set(Array.isArray(excludedArtists) ? excludedArtists : []);
+      const excludedGenSet =
+        excludedGenerations instanceof Set
+          ? new Set(excludedGenerations)
+          : new Set(Array.isArray(excludedGenerations) ? excludedGenerations : []);
+      const eligible = getEligibleSongs(this.allSongs, mixMode, excludedArtistSet, excludedGenSet);
       const minNeeded = playerNames.length + 1;
 
       if (eligible.length < minNeeded) {
         return {
           ok: false,
-          reason: `Legalább ${minNeeded} dal szükséges ${playerNames.length} játékoshoz! Engedélyezz több előadót.`
+          reason: `Legalább ${minNeeded} dal szükséges ${playerNames.length} játékoshoz! Engedélyezz több generációt vagy előadót.`
         };
       }
 
       this.reset();
       this.targetCards = targetCards;
       this.mixMode = mixMode;
-      this.excludedArtists = excludedSet;
+      this.excludedArtists = excludedArtistSet;
+      this.excludedGenerations = excludedGenSet;
 
       const unused = eligible.filter((s) => !this.sessionUsedIds.has(s.id));
       this.deck = buildDeck(unused, mixMode);
@@ -290,17 +421,17 @@ window.KpopHitster = window.KpopHitster || {};
       const next = this._drawFromDeck();
       this.currentSong = next;
       this.currentTrackMeta = null;
-      this.selectedSlot = null;
+      this.selectedTarget = null;
       this.steals = [];
       this.lastResolution = null;
       this.bonusAwardedThisTurn = false;
       this.buyCardNotice = null;
 
       if (!next && this.players.length > 0) {
-        const sorted = this.players
-          .slice()
-          .sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens);
-        this.winner = sorted[0];
+        const maxCards = Math.max(...this.players.map((p) => p.timeline.length));
+        const topPlayers = this.players.filter((p) => p.timeline.length === maxCards);
+        this.winners = topPlayers;
+        this.winner = this.winners[0] || null;
         this.exhaustedGameEnd = true;
         this.phase = 'gameover';
       }
@@ -317,18 +448,19 @@ window.KpopHitster = window.KpopHitster || {};
       if (this.currentSong) {
         this.discard.push(this.currentSong);
       }
-      this.selectedSlot = null;
+      this.selectedTarget = null;
       this.currentSong = next;
       this.currentTrackMeta = null;
       return this.currentSong;
     }
 
-    selectSlot(slotIndex) {
+    selectSlot(target) {
       if (this.phase !== 'listen') return false;
       const active = this.getActivePlayer();
       if (!active) return false;
-      if (slotIndex < 0 || slotIndex > active.timeline.length) return false;
-      this.selectedSlot = slotIndex;
+      const norm = normalizeTarget(target);
+      if (!norm || !isTargetSelectable(active.timeline, norm)) return false;
+      this.selectedTarget = norm;
       return true;
     }
 
@@ -363,25 +495,59 @@ window.KpopHitster = window.KpopHitster || {};
       const { timeline, insertedIndex } = insertChronologically(active.timeline, boughtSong);
       active.timeline = timeline;
       active.stats.cardsBought += 1;
-      this.selectedSlot = null; // reset any pending slot since timeline length changed
+      this.selectedTarget = null; // reset any pending target since timeline changed
       this.buyCardNotice = {
         playerName: active.name,
         song: boughtSong,
         insertedIndex
       };
 
-      // Check immediate win
+      // Equal-turns final round check
       if (active.timeline.length >= this.targetCards) {
-        this.winner = active;
-        this.phase = 'gameover';
+        this.finalRoundTriggered = true;
+        if (this.activePlayerIndex === this.players.length - 1) {
+          this._resolveFinalWinners();
+          this.phase = 'gameover';
+          return {
+            ok: true,
+            song: boughtSong,
+            winner: this.winner,
+            winners: this.winners,
+            finalRoundAdvanced: false
+          };
+        }
+
+        this.pendingFinalRoundNotice = {
+          names: [active.name],
+          isLastPlayerInRound: false,
+          boughtFinalCard: true
+        };
+        if (this.currentSong) {
+          this.discard.push(this.currentSong);
+        }
+        this.activePlayerIndex += 1;
+        this.phase = 'listen';
+        this.drawNextSong();
+        return {
+          ok: true,
+          song: boughtSong,
+          winner: this.winner,
+          winners: this.winners,
+          finalRoundAdvanced: this.phase !== 'gameover'
+        };
       }
 
-      return { ok: true, song: boughtSong, winner: this.winner };
+      return { ok: true, song: boughtSong, winner: null, winners: [], finalRoundAdvanced: false };
     }
 
     lockPlacement() {
-      if (this.phase !== 'listen' || this.selectedSlot === null) {
+      if (this.phase !== 'listen' || this.selectedTarget === null) {
         return { ok: false, reason: 'Előbb válassz egy helyet az idővonalon!' };
+      }
+      const active = this.getActivePlayer();
+      if (!active || !isTargetSelectable(active.timeline, this.selectedTarget)) {
+        this.selectedTarget = null;
+        return { ok: false, reason: 'Ez a hely jelenleg nem választható az idővonalon!' };
       }
 
       // Check if any opponent actually has tokens to steal
@@ -411,28 +577,39 @@ window.KpopHitster = window.KpopHitster || {};
       return true;
     }
 
-    placeSteal(playerId, slotIndex) {
+    placeSteal(playerId, target) {
       if (this.phase !== 'steal') return { ok: false, reason: 'Most nem lehet rabolni.' };
       const active = this.getActivePlayer();
       const thief = this.players.find((p) => p.id === playerId);
 
-      if (!thief || thief.id === active.id) return { ok: false, reason: 'Saját körödben nem rabolhatsz.' };
-      if (slotIndex === this.selectedSlot) return { ok: false, reason: 'Az aktív játékos helyére nem tehetsz rablás-zsetont!' };
-      if (slotIndex < 0 || slotIndex > active.timeline.length) return { ok: false, reason: 'Érvénytelen hely.' };
-      if (this.steals.some((s) => s.slotIndex === slotIndex)) {
+      if (!thief || !active || thief.id === active.id) {
+        return { ok: false, reason: 'Saját körödben nem rabolhatsz.' };
+      }
+
+      const norm = normalizeTarget(target);
+      if (!norm || !isTargetSelectable(active.timeline, norm)) {
+        return { ok: false, reason: 'Érvénytelen vagy lezárt hely az idővonalon.' };
+      }
+      if (placementEquals(norm, this.selectedTarget)) {
+        return { ok: false, reason: 'Az aktív játékos helyére nem tehetsz rablás-zsetont!' };
+      }
+      if (this.steals.some((s) => s.playerId !== playerId && placementEquals(s.target, norm))) {
         return { ok: false, reason: 'Ezt a helyet már lefoglalta valaki más!' };
       }
 
       const existing = this.steals.find((s) => s.playerId === playerId);
       if (existing) {
-        // Move existing steal token to a new slot without charging another token
-        existing.slotIndex = slotIndex;
+        if (placementEquals(existing.target, norm)) {
+          return { ok: true, moved: false };
+        }
+        // Move existing steal token to a new target without charging another token
+        existing.target = norm;
         return { ok: true, moved: true };
       }
 
       if (thief.tokens < 1) return { ok: false, reason: 'Nincs elég zsetonod a rabláshoz!' };
       thief.tokens -= 1;
-      this.steals.push({ playerId, slotIndex });
+      this.steals.push({ playerId, target: norm });
       return { ok: true, moved: false };
     }
 
@@ -450,7 +627,7 @@ window.KpopHitster = window.KpopHitster || {};
       if (this.phase !== 'steal' && this.phase !== 'listen') return { ok: false };
       const active = this.getActivePlayer();
       const song = this.currentSong;
-      const activeCorrect = isValidPlacement(active.timeline, song.year, this.selectedSlot);
+      const activeCorrect = isValidPlacement(active.timeline, song.year, this.selectedTarget);
 
       let outcome = 'missed'; // 'active_won' | 'stolen' | 'missed'
       let cardRecipient = null;
@@ -467,7 +644,7 @@ window.KpopHitster = window.KpopHitster || {};
         active.stats.wrong += 1;
         // Check stealers in chronological order of their steal bids
         const winningSteal = this.steals.find((s) =>
-          isValidPlacement(active.timeline, song.year, s.slotIndex)
+          isValidPlacement(active.timeline, song.year, s.target)
         );
         if (winningSteal) {
           const thief = this.players.find((p) => p.id === winningSteal.playerId);
@@ -492,20 +669,31 @@ window.KpopHitster = window.KpopHitster || {};
         cardRecipientName: cardRecipient ? cardRecipient.name : null,
         insertedIndex,
         song,
-        activeSlot: this.selectedSlot,
+        activeTarget: this.selectedTarget,
         stealsCount: this.steals.length
       };
 
       this.phase = 'reveal';
       this.bonusAwardedThisTurn = false;
 
-      // Check victory (either active player OR stealer could have reached targetCards!)
-      const champ = this.players.find((p) => p.timeline.length >= this.targetCards);
-      if (champ) {
-        this.winner = champ;
+      // Trigger equal-turns final round if any player reached targetCards; wait for nextTurn() to end
+      const qualifiers = this.players.filter((p) => p.timeline.length >= this.targetCards);
+      if (qualifiers.length > 0 && !this.finalRoundTriggered) {
+        this.finalRoundTriggered = true;
+        this.pendingFinalRoundNotice = {
+          names: qualifiers.map((p) => p.name),
+          isLastPlayerInRound: this.activePlayerIndex === this.players.length - 1,
+          boughtFinalCard: false
+        };
       }
 
-      return { ok: true, resolution: this.lastResolution, winner: this.winner };
+      return {
+        ok: true,
+        resolution: this.lastResolution,
+        winner: this.winner,
+        winners: this.winners,
+        finalRoundTriggered: this.finalRoundTriggered
+      };
     }
 
     awardBonusToken(award) {
@@ -532,7 +720,8 @@ window.KpopHitster = window.KpopHitster || {};
     nextTurn() {
       if (this.phase !== 'reveal') return this.getSnapshot();
 
-      if (this.winner) {
+      if (this.finalRoundTriggered && this.activePlayerIndex === this.players.length - 1) {
+        this._resolveFinalWinners();
         this.phase = 'gameover';
         return this.getSnapshot();
       }
@@ -557,27 +746,40 @@ window.KpopHitster = window.KpopHitster || {};
         activePlayerIndex: this.activePlayerIndex,
         roundNumber: this.roundNumber,
         currentSong: this.currentSong,
-        selectedSlot: this.selectedSlot,
+        selectedTarget: this.selectedTarget,
         steals: this.steals,
         lastResolution: this.lastResolution,
         bonusAwardedThisTurn: this.bonusAwardedThisTurn,
         winner: this.winner,
+        winners: this.winners,
+        finalRoundTriggered: this.finalRoundTriggered,
+        isFinalTurnOfRound:
+          this.finalRoundTriggered &&
+          this.players.length > 0 &&
+          this.activePlayerIndex === this.players.length - 1,
         deckRemaining: this.deck.length,
         deckTotalEligible: sessionStats.total,
         sessionUsedCount: sessionStats.used,
         sessionRemainingCount: sessionStats.remaining,
         restorableCount: this.getRestorableCardCount(),
         excludedArtists: Array.from(this.excludedArtists),
+        excludedGenerations: Array.from(this.excludedGenerations),
         exhaustedGameEnd: this.exhaustedGameEnd,
         buyCardNotice: this.buyCardNotice
       };
     }
   }
 
-  window.KpopHitster.MAX_TOKENS = MAX_TOKENS;
-  window.KpopHitster.PLAYER_THEMES = PLAYER_THEMES;
-  window.KpopHitster.isValidPlacement = isValidPlacement;
-  window.KpopHitster.getEligibleSongs = getEligibleSongs;
-  window.KpopHitster.buildDeck = buildDeck;
-  window.KpopHitster.HitsterGame = HitsterGame;
+  window.KpopBeatline.MAX_TOKENS = MAX_TOKENS;
+  window.KpopBeatline.PLAYER_THEMES = PLAYER_THEMES;
+  window.KpopBeatline.GENERATIONS = GENERATIONS;
+  window.KpopBeatline.isGapSlotSelectable = isGapSlotSelectable;
+  window.KpopBeatline.getSandwichedYears = getSandwichedYears;
+  window.KpopBeatline.normalizeTarget = normalizeTarget;
+  window.KpopBeatline.placementEquals = placementEquals;
+  window.KpopBeatline.isTargetSelectable = isTargetSelectable;
+  window.KpopBeatline.isValidPlacement = isValidPlacement;
+  window.KpopBeatline.getEligibleSongs = getEligibleSongs;
+  window.KpopBeatline.buildDeck = buildDeck;
+  window.KpopBeatline.BeatlineGame = BeatlineGame;
 })();

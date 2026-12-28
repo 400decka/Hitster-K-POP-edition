@@ -1,15 +1,34 @@
-// K-Pop Hitster — UI Controller & Interactive Game Loop
+// K-Pop Beatline — UI Controller & Interactive Game Loop
 
 (function () {
-  const { SONGS, MusicPlayer, SFX, HitsterGame, PLAYER_THEMES, MAX_TOKENS, getEligibleSongs } = window.KpopHitster;
+  const {
+    SONGS,
+    GENERATIONS,
+    MusicPlayer,
+    SFX,
+    BeatlineGame,
+    PLAYER_THEMES,
+    MAX_TOKENS,
+    getEligibleSongs,
+    isGapSlotSelectable,
+    getSandwichedYears,
+    placementEquals
+  } = window.KpopBeatline;
 
-  const SESSION_USED_KEY = 'kpop_hitster_session_used_v1';
-  const EXCLUDED_ARTISTS_KEY = 'kpop_hitster_excluded_artists_v1';
+  const SESSION_USED_KEY = 'kpop_beatline_session_used_v1';
+  const EXCLUDED_ARTISTS_KEY = 'kpop_beatline_excluded_artists_v1';
+  const EXCLUDED_GENS_KEY = 'kpop_beatline_excluded_gens_v1';
   const DEFAULT_DECK_HINT =
     'Megnyitástól bezárásig nem ismétlődnek a kihúzott dalok; ha elfogy a pakli, automatikusan újrakeveredik.';
 
+  const ALL_GENERATIONS =
+    Array.isArray(GENERATIONS) && GENERATIONS.length
+      ? GENERATIONS
+      : ['1st Gen', '2nd Gen', '3rd Gen', '4th Gen', '5th Gen'];
+
   const VALID_SONG_IDS = new Set(SONGS.map((s) => s.id));
   const VALID_ARTISTS = new Set(SONGS.map((s) => s.artist));
+  const VALID_GENS = new Set(ALL_GENERATIONS);
 
   function readSessionList(key) {
     try {
@@ -39,9 +58,15 @@
     CN: { flag: '🇨🇳', label: 'CN' }
   };
 
+  const SHARE_PLATFORM_META = {
+    youtube: { name: 'YouTube', label: 'YouTube' },
+    apple: { name: 'Apple Music', label: 'Apple Music' },
+    spotify: { name: 'Spotify', label: 'Spotify' }
+  };
+
   const DEFAULT_NAMES = ['Mina', 'Jungkook', 'Sora', 'Haneul'];
 
-  const game = new HitsterGame(SONGS, {
+  const game = new BeatlineGame(SONGS, {
     initialUsedIds: readSessionList(SESSION_USED_KEY).filter((id) => VALID_SONG_IDS.has(id)),
     onSessionChange: (usedIds) => writeSessionList(SESSION_USED_KEY, usedIds)
   });
@@ -53,17 +78,21 @@
     playerNames: [...DEFAULT_NAMES],
     targetCards: 10,
     mixMode: 'all',
-    excludedArtists: new Set(readSessionList(EXCLUDED_ARTISTS_KEY).filter((a) => VALID_ARTISTS.has(a)))
+    excludedArtists: new Set(readSessionList(EXCLUDED_ARTISTS_KEY).filter((a) => VALID_ARTISTS.has(a))),
+    excludedGenerations: new Set(readSessionList(EXCLUDED_GENS_KEY).filter((g) => VALID_GENS.has(g)))
   };
   let artistFilterOpen = false;
   let artistSearchQuery = '';
   let artistSortMode = 'count'; // 'count' | 'alpha'
   let deckHintTimer = null;
   let inspectingPlayerId = null; // allows peeking at other players' timelines
-  let activeThiefId = null;      // opponent currently choosing a steal slot
+  let activeThiefId = null;      // opponent currently choosing a steal target
   let currentArtworkUrl = '';
+  let currentTrackMeta = null;
+  let lastRevealSongId = null;
   let toastTimer = null;
   let confettiAnimId = null;
+  const shareResetTimers = {};
 
   // DOM helpers
   const $ = (id) => document.getElementById(id);
@@ -83,6 +112,10 @@
     playerInputs: $('playerInputs'),
     targetCardsPicker: $('targetCardsPicker'),
     mixModePicker: $('mixModePicker'),
+    genFilterSection: $('genFilterSection'),
+    genFilterSummary: $('genFilterSummary'),
+    btnGensResetAll: $('btnGensResetAll'),
+    genPillRow: $('genPillRow'),
     artistFilterSection: $('artistFilterSection'),
     artistFilterToggle: $('artistFilterToggle'),
     artistFilterSummary: $('artistFilterSummary'),
@@ -109,6 +142,7 @@
     // Game board
     scoreboard: $('scoreboard'),
     turnBadge: $('turnBadge'),
+    finalRoundBadge: $('finalRoundBadge'),
     deckCounter: $('deckCounter'),
     btnMidGameFullDeck: $('btnMidGameFullDeck'),
     vinylDisc: $('vinylDisc'),
@@ -150,6 +184,13 @@
     revealTitle: $('revealTitle'),
     revealArtist: $('revealArtist'),
     revealNote: $('revealNote'),
+    revealShareBar: $('revealShareBar'),
+    btnCopyYoutube: $('btnCopyYoutube'),
+    btnCopyApple: $('btnCopyApple'),
+    btnCopySpotify: $('btnCopySpotify'),
+    linkOpenYoutube: $('linkOpenYoutube'),
+    linkOpenApple: $('linkOpenApple'),
+    linkOpenSpotify: $('linkOpenSpotify'),
     bonusBox: $('bonusBox'),
     bonusQuestion: $('bonusQuestion'),
     btnBonusYes: $('btnBonusYes'),
@@ -164,9 +205,11 @@
     timelineTrack: $('timelineTrack'),
 
     // Victory
+    victoryBadge: $('victoryBadge'),
     victoryName: $('victoryName'),
     victorySub: $('victorySub'),
     victoryStats: $('victoryStats'),
+    victoryTimelineHeading: $('victoryTimelineHeading'),
     victoryTimeline: $('victoryTimeline'),
     victoryDeckStatus: $('victoryDeckStatus'),
     btnPlayAgainSame: $('btnPlayAgainSame'),
@@ -213,6 +256,30 @@
     el.toastBanner.classList.add('hidden');
   }
 
+  function formatNamesList(names) {
+    if (!Array.isArray(names) || names.length === 0) return 'Egy játékos';
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return `${names[0]} és ${names[1]}`;
+    return `${names.slice(0, -1).join(', ')} és ${names[names.length - 1]}`;
+  }
+
+  function buildFinalRoundMessage(notice) {
+    if (!notice) return '';
+    const names = formatNamesList(notice.names);
+    if (notice.isLastPlayerInRound) {
+      return `🏁 UTOLSÓ KÖR! ${names} elérte a célszámot a kör végén — jöhet az eredményhirdetés!`;
+    }
+    return `🏁 UTOLSÓ KÖR! ${names} elérte a célszámot — a kör hátralévő játékosai még egyenlíthetnek!`;
+  }
+
+  function checkAndNotifyFinalRound(prefixMsg = '', durationMs = 6000) {
+    const notice = typeof game.consumeFinalRoundNotice === 'function' ? game.consumeFinalRoundNotice() : null;
+    if (!notice) return false;
+    const msg = buildFinalRoundMessage(notice);
+    showToast(prefixMsg ? `${prefixMsg} · ${msg}` : msg, durationMs);
+    return true;
+  }
+
   function checkAndNotifyReshuffle(prefixMsg = '', durationMs = 5200) {
     const notice = game.consumeReshuffleNotice();
     if (notice) {
@@ -228,6 +295,110 @@
 
   function persistExcludedArtists() {
     writeSessionList(EXCLUDED_ARTISTS_KEY, Array.from(setupConfig.excludedArtists));
+  }
+
+  function persistExcludedGenerations() {
+    writeSessionList(EXCLUDED_GENS_KEY, Array.from(setupConfig.excludedGenerations));
+  }
+
+  // ===================== SHARE / CLIPBOARD HELPERS =====================
+  function buildShareUrls(song, trackMeta) {
+    if (!song) return { youtube: '#', apple: '#', spotify: '#' };
+    const searchTerm = `${song.artist} ${song.title}`.trim();
+    const encoded = encodeURIComponent(searchTerm);
+    const appleUrl =
+      trackMeta && trackMeta.itunesTrackUrl
+        ? trackMeta.itunesTrackUrl
+        : `https://music.apple.com/search?term=${encoded}`;
+    return {
+      youtube: `https://www.youtube.com/results?search_query=${encoded}`,
+      apple: appleUrl,
+      spotify: `https://open.spotify.com/search/${encoded}`
+    };
+  }
+
+  function resetShareButtonStates() {
+    const buttons = [
+      { key: 'youtube', btn: el.btnCopyYoutube },
+      { key: 'apple', btn: el.btnCopyApple },
+      { key: 'spotify', btn: el.btnCopySpotify }
+    ];
+    buttons.forEach(({ key, btn }) => {
+      if (shareResetTimers[key]) {
+        clearTimeout(shareResetTimers[key]);
+        shareResetTimers[key] = null;
+      }
+      if (!btn) return;
+      btn.classList.remove('copied');
+      const labelEl = btn.querySelector('.share-label');
+      if (labelEl) labelEl.textContent = SHARE_PLATFORM_META[key].label;
+    });
+  }
+
+  function updateShareLinks(song) {
+    if (!song) return;
+    const urls = buildShareUrls(song, currentTrackMeta);
+    el.linkOpenYoutube.href = urls.youtube;
+    el.linkOpenApple.href = urls.apple;
+    el.linkOpenSpotify.href = urls.spotify;
+    el.btnCopyApple.title =
+      currentTrackMeta && currentTrackMeta.itunesTrackUrl
+        ? 'Apple Music közvetlen dal link másolása'
+        : 'Apple Music keresési link másolása';
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below for file:// or restricted contexts
+      }
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return Boolean(copied);
+    } catch {
+      return false;
+    }
+  }
+
+  async function handleShareCopy(platform, btn) {
+    const song = (game.lastResolution && game.lastResolution.song) || game.currentSong;
+    if (!song) return;
+    const urls = buildShareUrls(song, currentTrackMeta);
+    const url = urls[platform];
+    if (!url || url === '#') return;
+
+    const ok = await copyTextToClipboard(url);
+    SFX.click();
+
+    const meta = SHARE_PLATFORM_META[platform];
+    if (ok) {
+      btn.classList.add('copied');
+      const labelEl = btn.querySelector('.share-label');
+      if (labelEl) labelEl.textContent = '✓ Másolva!';
+      if (shareResetTimers[platform]) clearTimeout(shareResetTimers[platform]);
+      shareResetTimers[platform] = setTimeout(() => {
+        btn.classList.remove('copied');
+        if (labelEl) labelEl.textContent = meta.label;
+        shareResetTimers[platform] = null;
+      }, 1800);
+      showToast(`📋 ${meta.name} link kimásolva: ${song.artist} – ${song.title}`, 3200);
+    } else {
+      showToast(`⚠️ Nem sikerült a vágólapra másolni — használd a ↗ megnyitás gombot!`, 3600);
+    }
   }
 
   // ===================== AUDIO PLAYER EVENTS =====================
@@ -280,6 +451,7 @@
     if (!song) return;
 
     currentArtworkUrl = '';
+    currentTrackMeta = null;
     el.vinylArtwork.classList.add('hidden');
     el.vinylArtwork.removeAttribute('src');
     el.vinylMystery.classList.remove('hidden');
@@ -289,9 +461,11 @@
 
     const resolved = await player.loadSong(song, autoplay);
     if (resolved && game.currentSong && game.currentSong.id === song.id) {
+      currentTrackMeta = resolved;
       currentArtworkUrl = resolved.artworkUrl || '';
-      if (game.phase === 'reveal' && currentArtworkUrl) {
-        revealVinylArtwork();
+      if (game.phase === 'reveal') {
+        if (currentArtworkUrl) revealVinylArtwork();
+        updateShareLinks(song);
       }
     }
 
@@ -309,8 +483,61 @@
   }
 
   // ===================== SETUP SCREEN RENDER =====================
-  function getMixArtistEntries(mixMode = setupConfig.mixMode) {
-    const pool = getEligibleSongs(SONGS, mixMode, []);
+  function renderGenerationFilter() {
+    const mixPool = getEligibleSongs(SONGS, setupConfig.mixMode, [], []);
+    const genCounts = new Map(ALL_GENERATIONS.map((g) => [g, 0]));
+    for (const s of mixPool) {
+      if (genCounts.has(s.gen)) {
+        genCounts.set(s.gen, genCounts.get(s.gen) + 1);
+      }
+    }
+
+    const excludedCount = setupConfig.excludedGenerations.size;
+    const activeCount = ALL_GENERATIONS.length - excludedCount;
+
+    el.genFilterSection.classList.toggle('has-exclusions', excludedCount > 0);
+    el.genFilterSummary.classList.toggle('filtered', excludedCount > 0);
+    el.btnGensResetAll.classList.toggle('hidden', excludedCount === 0);
+
+    el.genFilterSummary.textContent =
+      excludedCount === 0
+        ? `Mind az ${ALL_GENERATIONS.length} generáció aktív`
+        : `${activeCount} / ${ALL_GENERATIONS.length} generáció aktív`;
+
+    el.genPillRow.innerHTML = '';
+    ALL_GENERATIONS.forEach((gen) => {
+      const count = genCounts.get(gen) || 0;
+      const isExcluded = setupConfig.excludedGenerations.has(gen);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `gen-filter-pill${isExcluded ? ' is-excluded' : ''}`;
+      btn.setAttribute('aria-pressed', String(!isExcluded));
+      btn.title = isExcluded
+        ? `${gen} visszakapcsolása (${count} dal)`
+        : `${gen} kikapcsolása (${count} dal)`;
+      btn.innerHTML = `
+        <span class="gen-pill-name">${escapeHtml(gen)}</span>
+        <span class="gen-pill-count">${count}</span>
+      `;
+      btn.addEventListener('click', () => {
+        SFX.click();
+        if (setupConfig.excludedGenerations.has(gen)) {
+          setupConfig.excludedGenerations.delete(gen);
+        } else {
+          setupConfig.excludedGenerations.add(gen);
+        }
+        persistExcludedGenerations();
+        refreshSetupUI();
+      });
+      el.genPillRow.appendChild(btn);
+    });
+  }
+
+  function getMixArtistEntries(
+    mixMode = setupConfig.mixMode,
+    excludedGenerations = setupConfig.excludedGenerations
+  ) {
+    const pool = getEligibleSongs(SONGS, mixMode, [], excludedGenerations);
     const counts = new Map();
     for (const song of pool) {
       counts.set(song.artist, (counts.get(song.artist) || 0) + 1);
@@ -328,7 +555,9 @@
   }
 
   function getFilteredArtistEntries() {
-    const sorted = sortArtistEntries(getMixArtistEntries(setupConfig.mixMode));
+    const sorted = sortArtistEntries(
+      getMixArtistEntries(setupConfig.mixMode, setupConfig.excludedGenerations)
+    );
     const q = artistSearchQuery.trim().toLowerCase();
     if (!q) return sorted;
     return sorted.filter((entry) => entry.artist.toLowerCase().includes(q));
@@ -342,7 +571,9 @@
   }
 
   function renderArtistFilter() {
-    const mixEntries = sortArtistEntries(getMixArtistEntries(setupConfig.mixMode));
+    const mixEntries = sortArtistEntries(
+      getMixArtistEntries(setupConfig.mixMode, setupConfig.excludedGenerations)
+    );
     const excludedInMix = mixEntries.filter((e) => setupConfig.excludedArtists.has(e.artist));
     const activeArtistCount = mixEntries.length - excludedInMix.length;
     const excludedSongCount = excludedInMix.reduce((sum, e) => sum + e.count, 0);
@@ -395,7 +626,7 @@
       empty.className = 'artist-empty-state';
       empty.textContent = artistSearchQuery.trim()
         ? `Nincs találat erre a keresésre: „${artistSearchQuery.trim()}”`
-        : 'Nincs megjeleníthető előadó ebben a mixben.';
+        : 'Nincs megjeleníthető előadó a kiválasztott generációkban és mixben.';
       el.artistChipGrid.appendChild(empty);
       return;
     }
@@ -428,8 +659,13 @@
   }
 
   function renderSetupStats() {
-    // Per-mix counts reflecting currently active artist exclusions
-    const allEligible = getEligibleSongs(SONGS, 'all', setupConfig.excludedArtists);
+    // Per-mix counts reflecting currently active artist + generation exclusions
+    const allEligible = getEligibleSongs(
+      SONGS,
+      'all',
+      setupConfig.excludedArtists,
+      setupConfig.excludedGenerations
+    );
     const allCounts = { KR: 0, JP: 0, EN: 0, CN: 0 };
     for (const s of allEligible) {
       if (allCounts[s.lang] !== undefined) allCounts[s.lang]++;
@@ -439,8 +675,13 @@
     el.mixCountAll.textContent = `${allEligible.length} dal (${allCounts.KR} KR · ${allCounts.JP} JP · ${allCounts.EN} EN · ${allCounts.CN} CN)`;
     el.mixCountNonKr.textContent = `${nonKrEligible} dal kizárólag japán, angol és kínai kiadásokból`;
 
-    // Active pool stats for current mixMode + excludedArtists
-    const activeEligible = getEligibleSongs(SONGS, setupConfig.mixMode, setupConfig.excludedArtists);
+    // Active pool stats for current mixMode + excludedArtists + excludedGenerations
+    const activeEligible = getEligibleSongs(
+      SONGS,
+      setupConfig.mixMode,
+      setupConfig.excludedArtists,
+      setupConfig.excludedGenerations
+    );
     const activeCounts = { KR: 0, JP: 0, EN: 0, CN: 0 };
     const activeArtists = new Set();
     for (const s of activeEligible) {
@@ -463,7 +704,8 @@
     // Session deck bar
     const deckStats = game.getSessionDeckStats({
       mixMode: setupConfig.mixMode,
-      excludedArtists: setupConfig.excludedArtists
+      excludedArtists: setupConfig.excludedArtists,
+      excludedGenerations: setupConfig.excludedGenerations
     });
     const pct = deckStats.total > 0 ? Math.round((deckStats.remaining / deckStats.total) * 100) : 0;
 
@@ -488,7 +730,7 @@
     if (activeEligible.length < minNeeded) {
       el.btnStartGame.disabled = true;
       el.setupWarning.className = 'setup-warning';
-      el.setupWarning.textContent = `⚠️ Legalább ${minNeeded} dal szükséges ${setupConfig.playerCount} játékoshoz (jelenleg csak ${activeEligible.length} aktív dal van). Engedélyezz több előadót vagy válassz másik mixet!`;
+      el.setupWarning.textContent = `⚠️ Legalább ${minNeeded} dal szükséges ${setupConfig.playerCount} játékoshoz (jelenleg csak ${activeEligible.length} aktív dal van). Engedélyezz több generációt / előadót vagy válassz másik mixet!`;
     } else if (activeEligible.length < recommended) {
       el.btnStartGame.disabled = false;
       el.setupWarning.className = 'setup-warning soft';
@@ -501,6 +743,7 @@
   }
 
   function refreshSetupUI() {
+    renderGenerationFilter();
     renderArtistFilter();
     renderSetupStats();
   }
@@ -533,14 +776,24 @@
 
   // ===================== GAME RENDER =====================
   function showScreen(name) {
+    const inGame = name === 'game';
+    document.body.classList.toggle('in-game', inGame);
     el.screenSetup.classList.toggle('hidden', name !== 'setup');
-    el.screenGame.classList.toggle('hidden', name !== 'game');
+    el.screenGame.classList.toggle('hidden', !inGame);
     el.screenVictory.classList.toggle('hidden', name !== 'victory');
     el.btnRestartPrompt.classList.toggle('hidden', name === 'setup');
     if (name !== 'victory') stopConfetti();
+    if (!inGame) {
+      window.scrollTo(0, 0);
+    }
   }
 
-  function describeSlot(timeline, slotIndex) {
+  function describeTarget(timeline, target) {
+    if (!target) return '';
+    if (target.kind === 'exact') {
+      return `Pontos év: ${target.year} (azonos év)`;
+    }
+    const slotIndex = target.index;
     if (slotIndex === null || slotIndex === undefined) return '';
     if (timeline.length === 0) return 'Az idővonal elejére';
     if (slotIndex === 0) return `${timeline[0].year} ELÉ (≤ ${timeline[0].year})`;
@@ -578,7 +831,7 @@
         </div>
         <div class="score-right">
           <div class="score-cards-count" style="color:${p.theme.color}">${p.timeline.length} / ${snap.targetCards}</div>
-          <div class="score-tokens" title="${p.tokens} Hitster-zseton">${tokensHtml}</div>
+          <div class="score-tokens" title="${p.tokens} Beatline-zseton">${tokensHtml}</div>
         </div>
       `;
 
@@ -627,6 +880,8 @@
     el.timelineTrack.innerHTML = '';
     const tl = viewedPlayer.timeline;
     const showSlots = isViewingActive && (snap.phase === 'listen' || snap.phase === 'steal');
+    const sandwichedYears = new Set(showSlots ? getSandwichedYears(tl) : []);
+    const renderedExactYears = new Set();
 
     const res = snap.lastResolution;
     const newlyAddedSongId =
@@ -638,11 +893,15 @@
 
     const appendSlot = (slotIdx) => {
       if (!showSlots) return;
+      if (!isGapSlotSelectable(tl, slotIdx)) return;
+
+      const target = { kind: 'slot', index: slotIdx };
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'tl-slot';
 
-      const isActiveSelected = snap.selectedSlot === slotIdx;
-      const stealAtSlot = snap.steals.find((s) => s.slotIndex === slotIdx);
+      const isActiveSelected = placementEquals(snap.selectedTarget, target);
+      const stealAtSlot = snap.steals.find((s) => placementEquals(s.target, target));
 
       let rangeLabel = '';
       if (slotIdx === 0 && tl.length > 0) rangeLabel = `≤ ${tl[0].year}`;
@@ -666,7 +925,7 @@
         }
         btn.addEventListener('click', () => {
           SFX.place();
-          game.selectSlot(slotIdx);
+          game.selectSlot(target);
           renderGame();
         });
       } else if (snap.phase === 'steal') {
@@ -698,7 +957,7 @@
           `;
           btn.addEventListener('click', () => {
             if (!activeThiefId) return;
-            const out = game.placeSteal(activeThiefId, slotIdx);
+            const out = game.placeSteal(activeThiefId, target);
             if (out.ok) {
               SFX.steal();
               activeThiefId = null;
@@ -728,6 +987,66 @@
         </div>
         <div class="tl-gen">${escapeHtml(card.gen)}</div>
       `;
+
+      // Render sandwiched exact-year button on the FIRST card of any sandwiched year
+      if (showSlots && sandwichedYears.has(card.year) && !renderedExactYears.has(card.year)) {
+        renderedExactYears.add(card.year);
+        const exactTarget = { kind: 'exact', year: card.year };
+        const isExactActive = placementEquals(snap.selectedTarget, exactTarget);
+        const exactSteal = snap.steals.find((s) => placementEquals(s.target, exactTarget));
+
+        const exactBtn = document.createElement('button');
+        exactBtn.type = 'button';
+        exactBtn.className = 'btn-exact-year';
+
+        if (snap.phase === 'listen') {
+          if (isExactActive) {
+            div.classList.add('exact-selected-active');
+            exactBtn.classList.add('selected-active');
+            exactBtn.textContent = `💿 = ${card.year} (Azonos év)`;
+          } else {
+            exactBtn.textContent = `= ${card.year} (Azonos év)`;
+          }
+          exactBtn.title = `Pontos év tippelése: ${card.year}`;
+          exactBtn.addEventListener('click', () => {
+            SFX.place();
+            game.selectSlot(exactTarget);
+            renderGame();
+          });
+        } else if (snap.phase === 'steal') {
+          if (isExactActive) {
+            div.classList.add('exact-selected-active');
+            exactBtn.classList.add('selected-active');
+            exactBtn.disabled = true;
+            exactBtn.textContent = `🔒 ${active.name}: = ${card.year}`;
+          } else if (exactSteal) {
+            const thief = snap.players.find((p) => p.id === exactSteal.playerId);
+            div.classList.add('exact-selected-steal');
+            exactBtn.classList.add('selected-steal');
+            exactBtn.disabled = true;
+            exactBtn.textContent = `🪙 ${thief ? thief.name : 'Rablás'}: = ${card.year}`;
+          } else {
+            const canTarget = Boolean(activeThiefId);
+            if (canTarget) exactBtn.classList.add('steal-targetable');
+            exactBtn.disabled = !canTarget;
+            exactBtn.textContent = canTarget ? `⚡ Rablás: = ${card.year}` : `= ${card.year} (Azonos év)`;
+            exactBtn.addEventListener('click', () => {
+              if (!activeThiefId) return;
+              const out = game.placeSteal(activeThiefId, exactTarget);
+              if (out.ok) {
+                SFX.steal();
+                activeThiefId = null;
+                renderGame();
+              } else if (out.reason) {
+                showToast(out.reason, 2600);
+              }
+            });
+          }
+        }
+
+        div.appendChild(exactBtn);
+      }
+
       el.timelineTrack.appendChild(div);
       appendSlot(idx + 1);
     });
@@ -743,8 +1062,11 @@
     showScreen('game');
     const active = snap.activePlayer;
 
-    el.turnBadge.textContent = `${snap.roundNumber}. kör · ${active.theme.emoji} ${active.name} következik`;
+    el.turnBadge.textContent = `${snap.roundNumber}. kör · ${active.theme.emoji} ${active.name}`;
     el.turnBadge.style.borderColor = active.theme.color;
+    el.turnBadge.classList.toggle('is-final-round', Boolean(snap.finalRoundTriggered));
+    el.finalRoundBadge.classList.toggle('hidden', !snap.finalRoundTriggered);
+
     el.deckCounter.textContent = `Pakli: ${snap.deckRemaining} / ${snap.deckTotalEligible}`;
     el.btnMidGameFullDeck.disabled = snap.restorableCount <= 0;
     el.btnMidGameFullDeck.title =
@@ -766,13 +1088,16 @@
 
     if (snap.phase === 'listen') {
       el.listenHeading.textContent = `${active.name}, hová kerül ez a dal?`;
-      if (snap.selectedSlot !== null) {
-        const desc = describeSlot(active.timeline, snap.selectedSlot);
+      if (snap.selectedTarget) {
+        const desc = describeTarget(active.timeline, snap.selectedTarget);
         el.placementPreview.textContent = `📍 Kiválasztott hely: ${desc}`;
         el.placementPreview.classList.add('chosen');
         el.btnLockPlacement.disabled = false;
       } else {
-        el.placementPreview.textContent = 'Kattints egy "+ Ide teszem" helyre az idővonalon!';
+        const hasSandwiched = getSandwichedYears(active.timeline).length > 0;
+        el.placementPreview.textContent = hasSandwiched
+          ? 'Kattints egy "+ Ide teszem" helyre vagy egy "= Év (Azonos év)" gombra az idővonalon!'
+          : 'Kattints egy "+ Ide teszem" helyre az idővonalon!';
         el.placementPreview.classList.remove('chosen');
         el.btnLockPlacement.disabled = true;
       }
@@ -787,6 +1112,7 @@
         const existingSteal = snap.steals.find((s) => s.playerId === opp.id);
         const isSelecting = activeThiefId === opp.id;
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `steal-player-btn ${isSelecting ? 'selecting' : ''} ${existingSteal ? 'placed' : ''}`;
 
         if (existingSteal) {
@@ -814,7 +1140,7 @@
 
       if (activeThiefId) {
         const thief = snap.players.find((p) => p.id === activeThiefId);
-        el.stealSelectingTip.textContent = `⚡ ${thief.name}: kattints az idővonalon egy szabad sárga helyre a rablás-zsetonod letételéhez!`;
+        el.stealSelectingTip.textContent = `⚡ ${thief.name}: kattints az idővonalon egy szabad sárga helyre (vagy beékelt évre) a rablás-zsetonod letételéhez!`;
         el.stealSelectingTip.classList.remove('hidden');
       } else {
         el.stealSelectingTip.classList.add('hidden');
@@ -826,6 +1152,12 @@
       const song = res.song;
 
       revealVinylArtwork();
+
+      if (lastRevealSongId !== song.id) {
+        lastRevealSongId = song.id;
+        resetShareButtonStates();
+      }
+      updateShareLinks(song);
 
       el.revealBanner.className = 'reveal-banner';
       if (res.outcome === 'active_won') {
@@ -851,15 +1183,19 @@
       // Bonus token toggle
       const atMax = active.tokens >= MAX_TOKENS && !snap.bonusAwardedThisTurn;
       el.bonusQuestion.textContent = atMax
-        ? `${active.name} már elérte a maximum 5 zsetont.`
+        ? `${active.name} már elérte a maximum ${MAX_TOKENS} Beatline-zsetont.`
         : `Eltalálta ${active.name} az előadót ÉS a dal címét?`;
       el.btnBonusYes.disabled = atMax;
       el.btnBonusYes.classList.toggle('active', snap.bonusAwardedThisTurn);
       el.btnBonusNo.classList.toggle('active', !snap.bonusAwardedThisTurn);
 
-      el.btnNextTurn.textContent = snap.winner
-        ? `🏆 Eredményhirdetés (${snap.winner.name} nyert!)`
-        : 'Következő kör →';
+      if (snap.isFinalTurnOfRound) {
+        el.btnNextTurn.textContent = '🏆 Eredményhirdetés!';
+      } else if (snap.finalRoundTriggered) {
+        el.btnNextTurn.textContent = 'Következő játékos (Utolsó kör) →';
+      } else {
+        el.btnNextTurn.textContent = 'Következő kör →';
+      }
 
       // Auto-focus stealer's timeline if someone stole the card so everyone sees it inserted!
       if (res.outcome === 'stolen' && res.cardRecipientId && inspectingPlayerId === null) {
@@ -870,17 +1206,56 @@
     renderTimeline(snap);
   }
 
+  function renderTimelineCardsHtml(cards) {
+    return cards
+      .map(
+        (card) => `
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <span class="tl-year">${card.year}</span>
+            ${langPillHtml(card.lang)}
+          </div>
+          <div class="tl-card-body">
+            <div class="tl-title" title="${escapeHtml(card.title)}">${escapeHtml(card.title)}</div>
+            <div class="tl-artist" title="${escapeHtml(card.artist)}">${escapeHtml(card.artist)}</div>
+          </div>
+          <div class="tl-gen">${escapeHtml(card.gen)}</div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
   // ===================== VICTORY SCREEN & CONFETTI =====================
   function renderVictory(snap) {
     player.stop();
     showScreen('victory');
     SFX.win();
 
-    const champ = snap.winner;
-    el.victoryName.textContent = `${champ.theme.emoji} ${champ.name} a K-Pop Hitster Bajnok!`;
-    el.victorySub.textContent = snap.exhaustedGameEnd
-      ? `Elfogyott az összes szabad dal a pakliból! ${champ.name} nyert a legtöbb kártyával (${champ.timeline.length} kártya, ${champ.tokens} zseton) ${snap.roundNumber} kör alatt!`
-      : `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`;
+    const winners =
+      Array.isArray(snap.winners) && snap.winners.length > 0
+        ? snap.winners
+        : snap.winner
+        ? [snap.winner]
+        : [];
+    const winnerIdSet = new Set(winners.map((w) => w.id));
+    const isTie = winners.length > 1;
+    const champ = winners[0] || snap.players[0];
+
+    if (isTie) {
+      const winnerNames = formatNamesList(winners.map((w) => `${w.theme.emoji} ${w.name}`));
+      el.victoryBadge.textContent = 'MEGOSZTOTT GYŐZELEM · K-POP BEATLINE BAJNOKOK';
+      el.victoryName.textContent = `👑 Megosztott győzelem! ${winnerNames} a K-Pop Beatline Bajnokok!`;
+      el.victorySub.textContent = snap.exhaustedGameEnd
+        ? `Elfogyott az összes szabad dal a pakliból! ${winners.length} játékos holtversenyben végzett az élen (${champ.timeline.length} kártya) ${snap.roundNumber} kör alatt!`
+        : `${winners.length} játékos egyenlő kártyaszámmal (${champ.timeline.length} kártya) zárta az utolsó kört ${snap.roundNumber} kör alatt!`;
+    } else if (champ) {
+      el.victoryBadge.textContent = 'GYŐZTES · K-POP BEATLINE BAJNOK';
+      el.victoryName.textContent = `👑 ${champ.theme.emoji} ${champ.name} a K-Pop Beatline Bajnok!`;
+      el.victorySub.textContent = snap.exhaustedGameEnd
+        ? `Elfogyott az összes szabad dal a pakliból! ${champ.name} nyert a legtöbb kártyával (${champ.timeline.length} kártya, ${champ.tokens} zseton) ${snap.roundNumber} kör alatt!`
+        : `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`;
+    }
 
     el.victoryDeckStatus.textContent =
       snap.sessionRemainingCount > 0
@@ -893,39 +1268,48 @@
         : '🔁 Új kör (automatikus újrakeveréssel)';
     el.btnPlayAgainFullDeck.disabled = snap.sessionUsedCount <= 0;
 
-    const sortedPlayers = snap.players
-      .slice()
-      .sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens);
+    const sortedPlayers = snap.players.slice().sort((a, b) => {
+      const aWin = winnerIdSet.has(a.id) ? 1 : 0;
+      const bWin = winnerIdSet.has(b.id) ? 1 : 0;
+      if (bWin !== aWin) return bWin - aWin;
+      return b.timeline.length - a.timeline.length || b.tokens - a.tokens;
+    });
 
     el.victoryStats.innerHTML = sortedPlayers
-      .map(
-        (p, idx) => `
-        <div class="v-stat-card" style="border-color:${idx === 0 ? p.theme.color : 'rgba(255,255,255,0.1)'}">
-          <div class="v-stat-name">${idx === 0 ? '👑 ' : `${idx + 1}. `}${p.theme.emoji} ${escapeHtml(p.name)}</div>
+      .map((p, idx) => {
+        const isWinner = winnerIdSet.has(p.id);
+        return `
+        <div class="v-stat-card${isWinner ? ' is-winner' : ''}" style="border-color:${isWinner ? p.theme.color : 'rgba(255,255,255,0.1)'}">
+          <div class="v-stat-name">${isWinner ? '👑 ' : `${idx + 1}. `}${p.theme.emoji} ${escapeHtml(p.name)}</div>
           <div class="v-stat-line">Kártyák: <strong>${p.timeline.length} / ${snap.targetCards}</strong> · Zseton: ${p.tokens} 🪙</div>
           <div class="v-stat-line">Helyes: ${p.stats.correct} · Rablás: ${p.stats.stealsWon} · Bónusz: ${p.stats.bonusTokens}</div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
 
-    el.victoryTimeline.innerHTML = champ.timeline
-      .map(
-        (card) => `
-        <div class="tl-card">
-          <div class="tl-card-top">
-            <span class="tl-year">${card.year}</span>
-            ${langPillHtml(card.lang)}
+    if (isTie) {
+      el.victoryTimelineHeading.textContent = 'A bajnokok idővonalai';
+      el.victoryTimeline.classList.add('is-multi');
+      el.victoryTimeline.innerHTML = winners
+        .map(
+          (w) => `
+          <div class="victory-co-winner-block">
+            <div class="victory-co-winner-label" style="color:${w.theme.color}">
+              👑 ${w.theme.emoji} ${escapeHtml(w.name)} (${w.timeline.length} kártya)
+            </div>
+            <div class="victory-timeline-row">
+              ${renderTimelineCardsHtml(w.timeline)}
+            </div>
           </div>
-          <div class="tl-card-body">
-            <div class="tl-title">${escapeHtml(card.title)}</div>
-            <div class="tl-artist">${escapeHtml(card.artist)}</div>
-          </div>
-          <div class="tl-gen">${escapeHtml(card.gen)}</div>
-        </div>
-      `
-      )
-      .join('');
+        `
+        )
+        .join('');
+    } else if (champ) {
+      el.victoryTimelineHeading.textContent = 'A bajnok idővonala';
+      el.victoryTimeline.classList.remove('is-multi');
+      el.victoryTimeline.innerHTML = renderTimelineCardsHtml(champ.timeline);
+    }
 
     startConfetti();
   }
@@ -1008,6 +1392,15 @@
     refreshSetupUI();
   });
 
+  // Generation Filter reset
+  el.btnGensResetAll.addEventListener('click', () => {
+    if (setupConfig.excludedGenerations.size === 0) return;
+    SFX.click();
+    setupConfig.excludedGenerations.clear();
+    persistExcludedGenerations();
+    refreshSetupUI();
+  });
+
   // Artist Filter controls
   function toggleArtistFilterPanel() {
     SFX.click();
@@ -1064,7 +1457,8 @@
     SFX.click();
     const res = game.requestFullDeck({
       mixMode: setupConfig.mixMode,
-      excludedArtists: setupConfig.excludedArtists
+      excludedArtists: setupConfig.excludedArtists,
+      excludedGenerations: setupConfig.excludedGenerations
     });
     if (deckHintTimer) clearTimeout(deckHintTimer);
     el.setupDeckHint.textContent = `✓ Teljes pakli visszaállítva! Mind a ${res.totalEligible} aktív dal újra bekerült a munkamenet pakliba.`;
@@ -1079,12 +1473,15 @@
     const names = setupConfig.playerNames.slice(0, setupConfig.playerCount);
     inspectingPlayerId = null;
     activeThiefId = null;
+    lastRevealSongId = null;
+    resetShareButtonStates();
     clearToast();
     const startResult = game.startGame({
       playerNames: names,
       targetCards: setupConfig.targetCards,
       mixMode: setupConfig.mixMode,
-      excludedArtists: Array.from(setupConfig.excludedArtists)
+      excludedArtists: Array.from(setupConfig.excludedArtists),
+      excludedGenerations: Array.from(setupConfig.excludedGenerations)
     });
     if (!startResult || !startResult.ok) {
       refreshSetupUI();
@@ -1117,7 +1514,8 @@
   el.btnPlayAgainFullDeck.addEventListener('click', () => {
     game.requestFullDeck({
       mixMode: setupConfig.mixMode,
-      excludedArtists: setupConfig.excludedArtists
+      excludedArtists: setupConfig.excludedArtists,
+      excludedGenerations: setupConfig.excludedGenerations
     });
     if (launchGame()) {
       SFX.correct();
@@ -1193,7 +1591,7 @@
     }
     SFX.token();
     renderGame();
-    checkAndNotifyReshuffle('🪙 1 zseton felhasználva — új rejtélyes dal érkezik!', 3200);
+    checkAndNotifyReshuffle('🪙 1 Beatline-zseton felhasználva — új rejtélyes dal érkezik!', 3200);
     if (game.phase === 'listen') {
       loadCurrentSongAudio(true);
     }
@@ -1206,14 +1604,38 @@
       return;
     }
     SFX.correct();
+
+    const boughtLabel = `🪙 3 zsetonért vásárolt kártya: ${out.song.artist} – ${out.song.title} (${out.song.year})`;
+
+    if (out.finalRoundAdvanced) {
+      inspectingPlayerId = null;
+      activeThiefId = null;
+      renderGame();
+      const finalNotice =
+        typeof game.consumeFinalRoundNotice === 'function' ? game.consumeFinalRoundNotice() : null;
+      const reshuffleNotice = game.consumeReshuffleNotice();
+      const parts = [boughtLabel];
+      if (finalNotice) parts.push(buildFinalRoundMessage(finalNotice));
+      if (reshuffleNotice) {
+        parts.push(`🔄 Pakli újrakeverve (${reshuffleNotice.deckSize} dal)`);
+      }
+      showToast(parts.join(' · '), 6400);
+      if (game.phase === 'listen') {
+        loadCurrentSongAudio(true);
+      }
+      return;
+    }
+
     renderGame();
-    if (!out.winner) {
-      checkAndNotifyReshuffle(
-        `🪙 3 zsetonért vásárolt kártya: ${out.song.artist} – ${out.song.title} (${out.song.year}) bekerült az idővonaladra!`,
-        5000
-      );
-    } else {
+    if (out.winner || (Array.isArray(out.winners) && out.winners.length > 0)) {
       game.consumeReshuffleNotice();
+      if (typeof game.consumeFinalRoundNotice === 'function') game.consumeFinalRoundNotice();
+      return;
+    }
+
+    const buyMsg = `${boughtLabel} bekerült az idővonaladra!`;
+    if (!checkAndNotifyFinalRound(buyMsg, 6000)) {
+      checkAndNotifyReshuffle(buyMsg, 5000);
     }
   });
 
@@ -1228,10 +1650,12 @@
     inspectingPlayerId = null;
     if (game.phase === 'reveal') {
       playRevealSfx();
+      renderGame();
+      checkAndNotifyFinalRound();
     } else {
       SFX.place();
+      renderGame();
     }
-    renderGame();
   });
 
   el.btnBackToPlace.addEventListener('click', () => {
@@ -1255,7 +1679,13 @@
     game.revealTurn();
     playRevealSfx();
     renderGame();
+    checkAndNotifyFinalRound();
   });
+
+  // Share / copy links on Reveal
+  el.btnCopyYoutube.addEventListener('click', () => handleShareCopy('youtube', el.btnCopyYoutube));
+  el.btnCopyApple.addEventListener('click', () => handleShareCopy('apple', el.btnCopyApple));
+  el.btnCopySpotify.addEventListener('click', () => handleShareCopy('spotify', el.btnCopySpotify));
 
   el.btnBonusYes.addEventListener('click', () => {
     if (game.awardBonusToken(true)) {
