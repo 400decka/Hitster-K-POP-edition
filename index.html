@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-POP HITSTER — Interaktív Zenei Idővonal Játék</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="K-Pop Hitster">
+      <div class="brand-disc">
+        <span class="brand-disc-core"></span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">K-POP <span class="accent-gradient">HITSTER</span></span>
+        <span class="brand-sub">KR · JP · EN · CN EDITION</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-icon" id="btnToggleSfx" title="Hangeffektek be/ki" aria-label="Hangeffektek">
+        🔊
+      </button>
+      <button class="btn-ghost" id="btnOpenRules">📖 Szabályok</button>
+      <button class="btn-ghost hidden" id="btnRestartPrompt">🔄 Új játék</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ===================== 1. SETUP SCREEN ===================== -->
+    <section id="screenSetup" class="screen setup-screen">
+      <div class="hero-card glass-panel">
+        <div class="hero-badge">💿 2–4 JÁTÉKOS · PASS &amp; PLAY · 1996–2025</div>
+        <h1 class="hero-title">Építsd fel a végső <span class="accent-gradient">K-Pop Idővonalat!</span></h1>
+        <p class="hero-desc">
+          Hallgasd meg a 30 másodperces rejtélyes dalrészletet, tippeld meg a megjelenés évét,
+          gyűjts <strong>Hitster-zsetonokat</strong> az előadó és cím eltalálásával, és <strong>rabolj</strong> mások körében!
+          Koreai slágerek, japán eredeti kiadások és angol/kínai K-pop dalok egy pakliban.
+        </p>
+
+        <div class="setup-grid">
+          <!-- Player Count & Names -->
+          <div class="setup-block">
+            <label class="setup-label">Játékosok száma</label>
+            <div class="segmented-control" id="playerCountPicker">
+              <button class="seg-btn active" data-count="2">2 játékos</button>
+              <button class="seg-btn" data-count="3">3 játékos</button>
+              <button class="seg-btn" data-count="4">4 játékos</button>
+            </div>
+
+            <div class="player-inputs" id="playerInputs"></div>
+          </div>
+
+          <!-- Game Settings -->
+          <div class="setup-block">
+            <label class="setup-label">Győzelmi cél (kártyák száma)</label>
+            <div class="segmented-control" id="targetCardsPicker">
+              <button class="seg-btn" data-target="6">6 (Gyors)</button>
+              <button class="seg-btn active" data-target="10">10 (Klasszikus)</button>
+              <button class="seg-btn" data-target="12">12 (Maraton)</button>
+            </div>
+
+            <label class="setup-label mt-16">Zenei mix</label>
+            <div class="mix-options" id="mixModePicker">
+              <button class="mix-card active" data-mix="all">
+                <span class="mix-title">🌏 Teljes K-Pop Mix</span>
+                <span class="mix-sub" id="mixCountAll">Koreai + Japán + Angol + Kínai dalok</span>
+              </button>
+              <button class="mix-card" data-mix="jp_en_boost">
+                <span class="mix-title">🗼 JP &amp; EN Extra Mix</span>
+                <span class="mix-sub">Minden második dal japán, angol vagy kínai kiadás</span>
+              </button>
+              <button class="mix-card" data-mix="jp_en_only">
+                <span class="mix-title">✈️ Csak Nem-Koreai K-Pop</span>
+                <span class="mix-sub" id="mixCountNonKr">Kizárólag JP, EN és CN nyelvű K-pop számok</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <div class="catalog-pills" id="catalogStats"></div>
+          <button class="btn-primary btn-xl" id="btnStartGame">
+            <span>▶ Játék indítása</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. GAME BOARD SCREEN ===================== -->
+    <section id="screenGame" class="screen game-screen hidden">
+      <!-- Scoreboard Strip -->
+      <div class="scoreboard" id="scoreboard"></div>
+
+      <!-- Main Stage: Vinyl Player + Action Panel -->
+      <div class="stage-grid">
+        <!-- Left: Mystery Vinyl & Audio Player -->
+        <div class="player-stage glass-panel" id="vinylStage">
+          <div class="stage-header">
+            <div class="turn-pill" id="turnBadge">1. kör · Játékos következik</div>
+            <div class="deck-counter" id="deckCounter">Pakli: 100 dal</div>
+          </div>
+
+          <div class="vinyl-showcase">
+            <div class="vinyl-wrapper" id="vinylWrapper">
+              <div class="vinyl-disc" id="vinylDisc">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-label" id="vinylLabel">
+                  <img id="vinylArtwork" class="vinyl-artwork hidden" alt="Album borító" />
+                  <div class="vinyl-mystery" id="vinylMystery">
+                    <span class="mystery-q">?</span>
+                    <span class="mystery-sub">K-POP</span>
+                  </div>
+                </div>
+              </div>
+              <div class="vinyl-tonearm" id="vinylTonearm"></div>
+            </div>
+
+            <!-- Visualizer bars -->
+            <div class="visualizer" id="visualizer" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Audio Status / Controls -->
+          <div class="audio-box">
+            <div class="audio-status" id="audioStatus">Dal betöltése az iTunes-ból...</div>
+
+            <div class="progress-wrap" id="progressBarWrap" title="Tekerés">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-row">
+              <span id="timeCurrent">0:00</span>
+              <span id="timeDuration">0:30</span>
+            </div>
+
+            <div class="audio-controls">
+              <button class="btn-circle" id="btnReplay" title="Újrajátszás elejéről">↺</button>
+              <button class="btn-play-main" id="btnPlayPause" title="Lejátszás / Szünet (Szóköz)">▶</button>
+              <div class="volume-wrap" title="Hangerő">
+                <span>🔉</span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.85" />
+              </div>
+            </div>
+
+            <div class="audio-fallback-row hidden" id="audioFallbackRow">
+              <span class="fallback-msg">Nem sikerült betölteni ennek a dalnak az előnézetét.</span>
+              <button class="btn-secondary btn-sm" id="btnFreeSwap">🎲 Ingyenes új dal húzása</button>
+            </div>
+          </div>
+
+          <!-- Token Powerups (only in listen phase) -->
+          <div class="token-actions" id="tokenActions">
+            <button class="btn-token" id="btnSkipSong" title="1 zsetonért új rejtélyes dalt húzol">
+              <span class="token-cost">🪙 1</span>
+              <span>Dal cseréje</span>
+            </button>
+            <button class="btn-token btn-token-gold" id="btnBuyCard" title="3 zsetonért azonnal kapsz 1 kártyát az idővonaladra">
+              <span class="token-cost">🪙 3</span>
+              <span>Kártya vásárlása</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Phase Instructions & Steal/Reveal Controls -->
+        <div class="control-stage glass-panel" id="controlStage">
+          <!-- LISTEN / PLACE PHASE PANEL -->
+          <div id="panelListen" class="phase-panel">
+            <div class="phase-eyebrow">1. LÉPÉS · HALLGASD ÉS TIPPELJ</div>
+            <h2 class="phase-title" id="listenHeading">Hová kerül a dal az idővonaladon?</h2>
+            <p class="phase-hint">
+              Kattints az alábbi idővonalon egy <strong>+ Ide teszem</strong> helyre!
+              Ha biztos vagy az <strong>előadóban és a dal címében</strong>, mondd ki hangosan a többieknek, hogy bónusz zsetont kapj a felfedéskor!
+            </p>
+
+            <div class="placement-preview" id="placementPreview">
+              Még nem választottál helyet az idővonalon.
+            </div>
+
+            <div class="phase-cta-row">
+              <button class="btn-primary btn-lg" id="btnLockPlacement" disabled>
+                🔒 Hely rögzítése
+              </button>
+            </div>
+          </div>
+
+          <!-- STEAL PHASE PANEL -->
+          <div id="panelSteal" class="phase-panel hidden">
+            <div class="phase-eyebrow steal-eyebrow">2. LÉPÉS · HITSTER RABLÁS!</div>
+            <h2 class="phase-title">Szerintetek rossz helyre tette?</h2>
+            <p class="phase-hint" id="stealHint">
+              Bármelyik ellenfél, akinek van legalább 1 zsetonja, rabolhat! Válaszd ki a neved alább, majd kattints egy <strong>másik</strong> szabad helyre az idővonalon.
+            </p>
+
+            <div class="steal-roster" id="stealRoster"></div>
+            <div class="steal-active-tip hidden" id="stealSelectingTip"></div>
+
+            <div class="phase-cta-row">
+              <button class="btn-ghost" id="btnBackToPlace">← Módosítás</button>
+              <button class="btn-primary btn-lg btn-reveal-glow" id="btnRevealNow">
+                ✨ Felfedés!
+              </button>
+            </div>
+          </div>
+
+          <!-- REVEAL PHASE PANEL -->
+          <div id="panelReveal" class="phase-panel hidden">
+            <div class="reveal-banner" id="revealBanner"></div>
+
+            <div class="reveal-song-card" id="revealSongCard">
+              <div class="reveal-year" id="revealYear">2020</div>
+              <div class="reveal-info">
+                <div class="reveal-badges" id="revealBadges"></div>
+                <h3 class="reveal-title" id="revealTitle">Song Title</h3>
+                <div class="reveal-artist" id="revealArtist">Artist</div>
+                <p class="reveal-note" id="revealNote"></p>
+              </div>
+            </div>
+
+            <!-- Bonus Token Check (Artist + Title) -->
+            <div class="bonus-box" id="bonusBox">
+              <div class="bonus-text">
+                <strong>🪙 Bónusz Hitster-zseton:</strong>
+                <span id="bonusQuestion">Eltalálta az aktív játékos az előadót ÉS a dal címét?</span>
+              </div>
+              <div class="bonus-buttons">
+                <button class="btn-bonus" id="btnBonusYes">✓ Igen (+1 🪙)</button>
+                <button class="btn-bonus-no active" id="btnBonusNo">✕ Nem</button>
+              </div>
+            </div>
+
+            <div class="phase-cta-row">
+              <button class="btn-primary btn-lg" id="btnNextTurn">
+                Következő kör →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buy Card Toast -->
+      <div class="toast-banner hidden" id="toastBanner"></div>
+
+      <!-- Active Player Timeline Board -->
+      <section class="timeline-section glass-panel">
+        <div class="timeline-header">
+          <div class="timeline-owner">
+            <span class="owner-dot" id="timelineOwnerDot"></span>
+            <h3 id="timelineOwnerTitle">Játékos idővonala</h3>
+            <span class="timeline-count" id="timelineCount">1 / 10 kártya</span>
+          </div>
+          <div class="timeline-tabs" id="timelineTabs"></div>
+        </div>
+
+        <div class="timeline-scroll" id="timelineTrack"></div>
+      </section>
+    </section>
+
+    <!-- ===================== 3. VICTORY SCREEN ===================== -->
+    <section id="screenVictory" class="screen victory-screen hidden">
+      <div class="victory-card glass-panel">
+        <div class="victory-crown">👑</div>
+        <div class="hero-badge">GYŐZTES · K-POP HITSTER BAJNOK</div>
+        <h1 class="victory-title" id="victoryName">Játékos nyert!</h1>
+        <p class="victory-sub" id="victorySub">Elsőként gyűjtött össze 10 kártyát az idővonalán!</p>
+
+        <div class="victory-stats" id="victoryStats"></div>
+
+        <h3 class="victory-timeline-heading">A bajnok idővonala</h3>
+        <div class="victory-timeline" id="victoryTimeline"></div>
+
+        <div class="victory-actions">
+          <button class="btn-primary btn-xl" id="btnPlayAgainSame">🔁 Új kör ugyanezekkel</button>
+          <button class="btn-secondary btn-lg" id="btnBackToSetup">⚙️ Beállítások</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== RULES MODAL ===================== -->
+  <div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="rulesTitle">📖 K-Pop Hitster Szabályok</h2>
+        <button class="btn-icon" id="btnCloseRules" aria-label="Bezárás">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-item">
+          <span class="rule-num">1</span>
+          <div>
+            <strong>A cél:</strong> Légy az első, aki összegyűjt <strong>10 kártyát</strong> (vagy a beállított célszámot) a saját időrendi idővonalán! Mindenki 1 kezdőkártyával és 2 zsetonnal indul.
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">2</span>
+          <div>
+            <strong>Zenehallgatás &amp; Tippelés:</strong> A körödben elindul egy 30 másodperces K-pop részlet (koreai, japán, angol vagy kínai kiadás is lehet!). Helyezd el a rejtélyes kártyát az idővonaladon oda, ahová a megjelenés éve szerint tartozik.
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">3</span>
+          <div>
+            <strong>Azonos év szabály:</strong> Ha a dal megjelenési éve megegyezik egy már lent lévő kártya évével, akkor elé és mögé téve is <strong>helyesnek</strong> számít!
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">4</span>
+          <div>
+            <strong>Hitster-zsetonok (max. 5 db):</strong>
+            <ul>
+              <li><strong>+1 zseton (Bónusz):</strong> Ha a dal felfedése előtt hangosan eltalálod az <em>előadót ÉS a dal címét</em>!</li>
+              <li><strong>1 zseton — Dal cseréje:</strong> Ha fogalmad sincs, húzhatsz egy új dalt a hely rögzítése előtt.</li>
+              <li><strong>1 zseton — RABLÁS!</strong> Más játékos körében, miután ő rögzítette a tippjét, feltehetsz 1 zsetont egy másik helyre az ő idővonalán. Ha ő tévedett, de a te helyed jó, <strong>te kapod meg a kártyát</strong> a saját idővonaladra!</li>
+              <li><strong>3 zseton — Kártya vásárlása:</strong> A köröd elején 3 zsetonért azonnal vehetsz 1 kártyát a pakliból, amely automatikusan jó helyre kerül nálad.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">🌐</span>
+          <div>
+            <strong>Nyelvi jelvények:</strong>
+            <span class="lang-pill lang-KR">🇰🇷 KR</span> Koreai ·
+            <span class="lang-pill lang-JP">🇯🇵 JP</span> Japán ·
+            <span class="lang-pill lang-EN">🇬🇧 EN</span> Angol ·
+            <span class="lang-pill lang-CN">🇨🇳 CN</span> Kínai kiadás K-pop előadóktól.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
+
+  <script defer src="songs.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
