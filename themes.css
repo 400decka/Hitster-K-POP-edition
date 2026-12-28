@@ -1064,6 +1064,15 @@ html[data-theme='pastel-daylight'] .rule-item ul {
   color: #534d7a;
 }
 
+html[data-theme='pastel-daylight'] .legal-disclaimer {
+  border-top-color: rgba(79, 70, 229, 0.16);
+  color: #534d7a;
+}
+
+html[data-theme='pastel-daylight'] .legal-disclaimer strong {
+  color: #1a1638;
+}
+
 /* ==========================================================================
    THEME SWITCHER UI — A) Topbar Button & Floating Popover
    ========================================================================== */

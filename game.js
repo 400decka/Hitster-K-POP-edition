@@ -1,5 +1,5 @@
-// K-Pop Hitster — Core Game Engine & Official Hitster Rules
-// Pure state machine (zero DOM coupling) so rules can be verified independently.
+// K-Pop Hitster (Unofficial Fan-Made Hobby Edition) — Core Game Engine
+// Hitster-inspired timeline rules; pure state machine (zero DOM coupling).
 
 window.KpopHitster = window.KpopHitster || {};
 

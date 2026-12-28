@@ -1,10 +1,11 @@
 <div align="center">
 
-<h1>💿 K-POP HITSTER</h1>
+<h1>💿 K-POP HITSTER <small>(Fan Edition)</small></h1>
 
-<p><strong>Interaktív zenei idővonal társasjáték böngészőben — 2–4 játékos · Pass &amp; Play · 1996–2025</strong></p>
+<p><strong>Nem hivatalos, Hitster®-inspirált K-pop zenei idővonal hobbi játék barátoknak — 2–4 játékos · Pass &amp; Play · 1996–2025</strong></p>
 
 <p>
+  <img src="https://img.shields.io/badge/Nem_hivatalos_hobbi_projekt-f43f5e?style=for-the-badge" alt="Nem hivatalos hobbi projekt" />
   <img src="https://img.shields.io/badge/142_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="142 dal" />
   <img src="https://img.shields.io/badge/64_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="64 előadó" />
   <img src="https://img.shields.io/badge/2%E2%80%934_j%C3%A1t%C3%A9kos-00b8d4?style=for-the-badge" alt="2–4 játékos" />
@@ -14,10 +15,15 @@
 
 <p>
   Hallgasd meg a 30 másodperces rejtélyes dalrészletet, helyezd el a megjelenés éve szerint az idővonaladon,<br />
-  gyűjts <strong>Hitster-zsetonokat</strong> az előadó és dalcím eltalálásával, és <strong>rabolj</strong> mások körében!
+  gyűjts <strong>bónusz zsetonokat</strong> az előadó és dalcím eltalálásával, és <strong>rabolj</strong> mások körében!
 </p>
 
 </div>
+
+> [!IMPORTANT]
+> **⚖️ Jogi nyilatkozat — Nem hivatalos rajongói / hobbi projekt:**
+> Ez **nem hivatalos Hitster® játék**, és semmilyen módon nem áll kapcsolatban a Hitster® alkotóival, kiadójával vagy jogtulajdonosaival (Jumbo Group / Marcus Carleson), illetve nem is általuk jóváhagyott termék.
+> A játék kizárólag a Hitster® társasjáték ötlete által inspirált, **nem kereskedelmi célú, saját szórakozásra és barátoknak készült hobbi projekt**. A dalrészletek az Apple iTunes Search API nyilvános 30 másodperces előnézeteiből származnak — a repository nem tárol és nem terjeszt jogvédett hangfájlokat.
 
 ---
 
@@ -25,16 +31,16 @@
 
 <div align="center">
 
-[![Letöltés ZIP (main)](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_LET%C3%96LT%C3%89S_ZIP_%28main%29-ff3d9a?style=for-the-badge)](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
+[![Letöltés ZIP (1 kattintás)](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_LET%C3%96LT%C3%89S_ZIP_%281_KATTINT%C3%81S%29-ff3d9a?style=for-the-badge)](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
 &nbsp;
-[![Legújabb funkciók ZIP (feat branch)](https://img.shields.io/badge/%E2%9C%A8_LEG%C3%9AJABB_VERZI%C3%93_ZIP_%28feat%29-a855f7?style=for-the-badge)](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/feat/no-repeat-deck-and-artist-filter.zip)
+[![Kiadások / Releases](https://img.shields.io/badge/%F0%9F%93%A6_KIAD%C3%81SOK_%28RELEASES%29-a855f7?style=for-the-badge)](https://github.com/400decka/Hitster-K-POP-edition/releases/latest)
 &nbsp;
 [![Játék böngészőben (GitHub Pages)](https://img.shields.io/badge/%F0%9F%8C%90_J%C3%81T%C3%89K_ONLINE_%28GitHub_Pages%29-00b8d4?style=for-the-badge)](https://400decka.github.io/Hitster-K-POP-edition/)
 
 </div>
 
-- **Stabil kiadás (`main`) ZIP:** [`Hitster-K-POP-edition-main.zip`](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
-- **Aktív fejlesztői ág (`feat/no-repeat-deck-and-artist-filter`) ZIP:** [`feat-no-repeat-deck-and-artist-filter.zip`](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/feat/no-repeat-deck-and-artist-filter.zip)
+- **Azonnali ZIP letöltés (`main`):** [`Hitster-K-POP-edition-main.zip`](https://github.com/400decka/Hitster-K-POP-edition/archive/refs/heads/main.zip)
+- **Legfrissebb verzió / kiadási jegyzetek:** [`GitHub Releases`](https://github.com/400decka/Hitster-K-POP-edition/releases/latest)
 - **Online játék letöltés nélkül (GitHub Pages):** [`https://400decka.github.io/Hitster-K-POP-edition/`](https://400decka.github.io/Hitster-K-POP-edition/) — *1 kattintással elindul böngészőből, amint a repó beállításaiban (`Settings → Pages → Source: GitHub Actions`) engedélyezve van a GitHub Pages.*
 
 ### Indítás 3 egyszerű lépésben
@@ -98,11 +104,11 @@ A játék kinézete a kezdőképernyő gyors témasávjáról és játék közbe
 
 ---
 
-## 📖 Hivatalos Hitster szabályok
+## 📖 Játékszabályok (Hitster-inspirált mechanika)
 
-1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 Hitster-zsetonnal** indul. Az nyer, aki elsőként gyűjti össze a beállított célszámot: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártyát az idővonalán.
+1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 zsetonnal** indul. Az nyer, aki elsőként gyűjti össze a beállított célszámot: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártyát az idővonalán.
 2. **Idővonal & azonos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy **`+ Ide teszem`** helyre az idővonaladon a megjelenés éve szerint. Ha a dal éve megegyezik egy már lent lévő kártyáéval, **elé és mögé téve is helyesnek** számít!
-3. **Hitster-zsetonok (maximum 5 db / játékos):**
+3. **Zsetonok (maximum 5 db / játékos):**
    - **+1 🪙 Bónusz zseton:** Ha a felfedés előtt hangosan eltalálod az **előadót ÉS a dal címét** is, a többiek jóváhagyásával bónusz zsetont kapsz.
    - **1 🪙 Dal cseréje:** A hely rögzítése előtt 1 zsetonért új rejtélyes dalt húzhatsz.
    - **1 🪙 RABLÁS!:** Miután az aktív játékos rögzítette a tippjét, bármelyik legalább 1 zsetonnal rendelkező ellenfél letehet egy rablás-zsetont egy **másik** szabad helyre. Ha az aktív játékos tévedett, de a rabló helye jó, **a rabló kapja meg a kártyát** a saját idővonalára!
@@ -155,7 +161,7 @@ A beépített katalógus **142 gondosan válogatott K-pop dalt** tartalmaz **64 
 | [`themes.js`](themes.js) | Önálló témakezelő (`ThemeManager`), `localStorage` mentés, felső sáv és kezdőképernyő témaválasztó |
 | [`songs.js`](songs.js) | 142 dalból és 64 előadóból álló kurált K-pop katalógus (1996–2025, KR / JP / EN / CN) |
 | [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó, 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
-| [`game.js`](game.js) | DOM-független játékmotor: hivatalos Hitster szabályok, munkamenet-pakli, automatikus újrakeverés és előadó-szűrés |
+| [`game.js`](game.js) | DOM-független játékmotor: Hitster-inspirált idővonal szabályok, munkamenet-pakli, automatikus újrakeverés és előadó-szűrés |
 | [`app.js`](app.js) | UI vezérlő: előadó-szűrés, idővonal, rablás-fázis, győzelmi statisztikák, konfetti és `sessionStorage` szinkron |
 | [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript (szóközös útvonalakkal is megbízhatóan megnyitja a játékot) |
 | [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript az alapértelmezett böngészőhöz |
@@ -164,8 +170,10 @@ A beépített katalógus **142 gondosan válogatott K-pop dalt** tartalmaz **64 
 
 ---
 
-## 📄 Licenc és jogi megjegyzés
+## ⚖️ Licenc és jogi nyilatkozat (Disclaimer)
 
-Ez a projekt **MIT licenc** alatt áll — részletek a [`LICENSE`](LICENSE) fájlban (Copyright © 2026 Weisz Martin).
+- **Nem hivatalos, hobbi / baráti projekt:** Ez a játék **nem hivatalos Hitster® kiadás**. Kizárólag a Hitster® társasjáték koncepciója ihlette, **non-profit, nem kereskedelmi célú, személyes és baráti használatra** készült rajongói hobbi projekt. A készítő semmilyen kapcsolatban nem áll a Hitster® alkotóival, kiadójával vagy védjegytulajdonosaival (Jumbo Group / Marcus Carleson).
+- **Zenei tartalmak és védjegyek:** A projekt nem tárol, nem másol és nem terjeszt hangfájlokat. A 30 másodperces dalrészletek és albumborítók valós időben, közvetlenül az **Apple iTunes Search API** nyilvános előnézeti végpontjáról töltődnek be. A **Hitster®** márkanév, valamint minden előadó, dalcím, hangfelvétel és albumborító a mindenkori jogtulajdonosok kizárólagos tulajdonát képezi.
+- **Forráskód licenc:** A projekt saját forráskódja **MIT licenc** alatt érhető el — részletek a [`LICENSE`](LICENSE) fájlban (Copyright © 2026 Weisz Martin). A licenc kizárólag a saját írású kódra vonatkozik, harmadik felek védjegyeire és zenei tartalmaira nem.
 
-A játék rajongói projekt; a 30 másodperces dalrészletek és albumborítók az **Apple iTunes Search API** nyilvános előnézeteiből töltődnek be valós időben. A dalok, előadók és a Hitster márkanév a mindenkori jogtulajdonosok tulajdonát képezik.
+*English summary: This is an unofficial, non-commercial fan/hobby project created for playing with friends, inspired by the Hitster® board game. It is not affiliated with, endorsed by, or sponsored by the creators or trademark owners of Hitster®. No copyrighted audio files are hosted in this repository; 30-second song previews are streamed directly via Apple's public iTunes Search API. All trademarks, artist names, song titles, and artwork belong to their respective owners.*

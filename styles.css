@@ -444,6 +444,21 @@ button:disabled {
   gap: 16px;
 }
 
+.legal-disclaimer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  opacity: 0.88;
+}
+
+.legal-disclaimer strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
 /* Artist Filter Section */
 .artist-filter-section {
   margin-top: 24px;
