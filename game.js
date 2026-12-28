@@ -1,5 +1,5 @@
-// K-Pop Hitster — Core Game Engine & Official Hitster Rules
-// Pure state machine (zero DOM coupling) so rules can be verified independently.
+// K-Pop Hitster (Unofficial Fan-Made Hobby Edition) — Core Game Engine
+// Hitster-inspired timeline rules; pure state machine (zero DOM coupling).
 
 window.KpopHitster = window.KpopHitster || {};
 
@@ -41,13 +41,23 @@ window.KpopHitster = window.KpopHitster || {};
     return { timeline: next, insertedIndex: idx };
   }
 
-  function buildDeck(allSongs, mixMode) {
-    let pool = allSongs.slice();
+  function getEligibleSongs(allSongs, mixMode = 'all', excludedArtists = null) {
+    const excludedSet =
+      excludedArtists instanceof Set
+        ? excludedArtists
+        : new Set(Array.isArray(excludedArtists) ? excludedArtists : []);
+
+    let pool = (allSongs || []).filter((s) => !excludedSet.has(s.artist));
     if (mixMode === 'kr_only') {
       pool = pool.filter((s) => s.lang === 'KR');
     } else if (mixMode === 'jp_en_only') {
       pool = pool.filter((s) => s.lang !== 'KR');
     }
+    return pool;
+  }
+
+  function buildDeck(songs, mixMode = 'all') {
+    const pool = (songs || []).slice();
 
     if (mixMode === 'jp_en_boost') {
       // Interleave non-KR tracks more prominently near the top while still shuffling everything
@@ -67,8 +77,11 @@ window.KpopHitster = window.KpopHitster || {};
   }
 
   class HitsterGame {
-    constructor(allSongs) {
+    constructor(allSongs, options = {}) {
       this.allSongs = allSongs || [];
+      this.sessionUsedIds = new Set(Array.isArray(options.initialUsedIds) ? options.initialUsedIds : []);
+      this.onSessionChange = typeof options.onSessionChange === 'function' ? options.onSessionChange : null;
+      this.excludedArtists = new Set();
       this.reset();
     }
 
@@ -89,18 +102,125 @@ window.KpopHitster = window.KpopHitster || {};
       this.bonusAwardedThisTurn = false;
       this.winner = null;
       this.buyCardNotice = null;
+      this.pendingReshuffleNotice = null;
+      this.exhaustedGameEnd = false;
     }
 
-    startGame({ playerNames, targetCards = 10, mixMode = 'all' }) {
+    _notifySessionChange() {
+      if (this.onSessionChange) {
+        this.onSessionChange(Array.from(this.sessionUsedIds));
+      }
+    }
+
+    _getEligibleSongs(mixMode = this.mixMode, excludedArtists = this.excludedArtists) {
+      return getEligibleSongs(this.allSongs, mixMode, excludedArtists);
+    }
+
+    _getInPlaySongIds() {
+      const ids = new Set();
+      for (const p of this.players) {
+        for (const card of p.timeline) {
+          ids.add(card.id);
+        }
+      }
+      if (this.currentSong) {
+        ids.add(this.currentSong.id);
+      }
+      return ids;
+    }
+
+    getSessionDeckStats({ mixMode = this.mixMode, excludedArtists = this.excludedArtists } = {}) {
+      const eligible = this._getEligibleSongs(mixMode, excludedArtists);
+      let used = 0;
+      for (const s of eligible) {
+        if (this.sessionUsedIds.has(s.id)) used++;
+      }
+      return {
+        total: eligible.length,
+        used,
+        remaining: eligible.length - used
+      };
+    }
+
+    getRestorableCardCount() {
+      if (this.phase === 'setup' || this.phase === 'gameover') {
+        return this.getSessionDeckStats().used;
+      }
+      const eligible = this._getEligibleSongs();
+      const inPlay = this._getInPlaySongIds();
+      const inDeck = new Set(this.deck.map((s) => s.id));
+      let restorable = 0;
+      for (const s of eligible) {
+        if (!inPlay.has(s.id) && !inDeck.has(s.id)) {
+          restorable++;
+        }
+      }
+      return restorable;
+    }
+
+    requestFullDeck({ mixMode = this.mixMode, excludedArtists = this.excludedArtists } = {}) {
+      const midGame = this.phase === 'listen' || this.phase === 'steal' || this.phase === 'reveal';
+      if (midGame) {
+        const inPlay = this._getInPlaySongIds();
+        const eligible = this._getEligibleSongs(this.mixMode, this.excludedArtists);
+        this.sessionUsedIds = new Set(inPlay);
+        const refill = eligible.filter((s) => !inPlay.has(s.id));
+        this.deck = buildDeck(refill, this.mixMode);
+        this.discard = [];
+        this._notifySessionChange();
+        return {
+          ok: true,
+          midGame: true,
+          deckRemaining: this.deck.length,
+          totalEligible: eligible.length,
+          inPlayCount: inPlay.size
+        };
+      }
+
+      this.sessionUsedIds.clear();
+      this.discard = [];
+      this._notifySessionChange();
+      const stats = this.getSessionDeckStats({ mixMode, excludedArtists });
+      return {
+        ok: true,
+        midGame: false,
+        deckRemaining: stats.remaining,
+        totalEligible: stats.total,
+        inPlayCount: 0
+      };
+    }
+
+    consumeReshuffleNotice() {
+      const notice = this.pendingReshuffleNotice;
+      this.pendingReshuffleNotice = null;
+      return notice;
+    }
+
+    startGame({ playerNames, targetCards = 10, mixMode = 'all', excludedArtists = [] }) {
+      const excludedSet =
+        excludedArtists instanceof Set ? new Set(excludedArtists) : new Set(excludedArtists || []);
+      const eligible = getEligibleSongs(this.allSongs, mixMode, excludedSet);
+      const minNeeded = playerNames.length + 1;
+
+      if (eligible.length < minNeeded) {
+        return {
+          ok: false,
+          reason: `Legalább ${minNeeded} dal szükséges ${playerNames.length} játékoshoz! Engedélyezz több előadót.`
+        };
+      }
+
       this.reset();
       this.targetCards = targetCards;
       this.mixMode = mixMode;
-      this.deck = buildDeck(this.allSongs, mixMode);
+      this.excludedArtists = excludedSet;
+
+      const unused = eligible.filter((s) => !this.sessionUsedIds.has(s.id));
+      this.deck = buildDeck(unused, mixMode);
 
       const cleanNames = playerNames.map((n, i) => (n && n.trim() ? n.trim() : `Játékos ${i + 1}`));
 
+      // Initialize players first so auto-reshuffle during start-card dealing knows already-dealt cards
       this.players = cleanNames.map((name, idx) => {
-        const startCard = this._drawFromDeck();
         const theme = PLAYER_THEMES[idx % PLAYER_THEMES.length];
         return {
           id: `p${idx + 1}`,
@@ -108,7 +228,7 @@ window.KpopHitster = window.KpopHitster || {};
           name,
           theme,
           tokens: STARTING_TOKENS,
-          timeline: startCard ? [startCard] : [],
+          timeline: [],
           stats: {
             correct: 0,
             wrong: 0,
@@ -119,19 +239,43 @@ window.KpopHitster = window.KpopHitster || {};
         };
       });
 
+      for (const p of this.players) {
+        const startCard = this._drawFromDeck();
+        if (startCard) p.timeline.push(startCard);
+      }
+
       this.activePlayerIndex = 0;
       this.roundNumber = 1;
       this.phase = 'listen';
       this.drawNextSong();
-      return this.getSnapshot();
+      return { ok: true, snapshot: this.getSnapshot() };
     }
 
     _drawFromDeck() {
-      if (this.deck.length === 0 && this.discard.length > 0) {
-        this.deck = shuffle(this.discard);
+      if (this.deck.length === 0) {
+        const eligible = this._getEligibleSongs();
+        const inPlay = this._getInPlaySongIds();
+        const refill = eligible.filter((s) => !inPlay.has(s.id));
+        if (refill.length === 0) {
+          return null;
+        }
+        for (const s of refill) {
+          this.sessionUsedIds.delete(s.id);
+        }
         this.discard = [];
+        this.deck = buildDeck(refill, this.mixMode);
+        this.pendingReshuffleNotice = {
+          type: 'auto',
+          deckSize: this.deck.length
+        };
       }
-      return this.deck.shift() || null;
+
+      const song = this.deck.shift() || null;
+      if (song) {
+        this.sessionUsedIds.add(song.id);
+        this._notifySessionChange();
+      }
+      return song;
     }
 
     peekNextSong() {
@@ -143,23 +287,38 @@ window.KpopHitster = window.KpopHitster || {};
     }
 
     drawNextSong() {
-      this.currentSong = this._drawFromDeck();
+      const next = this._drawFromDeck();
+      this.currentSong = next;
       this.currentTrackMeta = null;
       this.selectedSlot = null;
       this.steals = [];
       this.lastResolution = null;
       this.bonusAwardedThisTurn = false;
       this.buyCardNotice = null;
+
+      if (!next && this.players.length > 0) {
+        const sorted = this.players
+          .slice()
+          .sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens);
+        this.winner = sorted[0];
+        this.exhaustedGameEnd = true;
+        this.phase = 'gameover';
+      }
+
       return this.currentSong;
     }
 
     // Used when a song's preview fails to load — free swap without spending a token
     replaceUnplayableSong() {
+      const next = this._drawFromDeck();
+      if (!next) {
+        return null;
+      }
       if (this.currentSong) {
         this.discard.push(this.currentSong);
       }
       this.selectedSlot = null;
-      this.currentSong = this._drawFromDeck();
+      this.currentSong = next;
       this.currentTrackMeta = null;
       return this.currentSong;
     }
@@ -177,6 +336,14 @@ window.KpopHitster = window.KpopHitster || {};
       if (this.phase !== 'listen') return { ok: false, reason: 'Csak hallgatás közben cserélhetsz dalt.' };
       const active = this.getActivePlayer();
       if (!active || active.tokens < 1) return { ok: false, reason: 'Nincs elég zsetonod!' };
+
+      if (this.deck.length === 0) {
+        const inPlay = this._getInPlaySongIds();
+        const hasAnyOther = this._getEligibleSongs().some((s) => !inPlay.has(s.id));
+        if (!hasAnyOther) {
+          return { ok: false, reason: 'Nincs több szabad dal a pakliban a cseréhez!' };
+        }
+      }
 
       active.tokens -= 1;
       if (this.currentSong) this.discard.push(this.currentSong);
@@ -380,6 +547,7 @@ window.KpopHitster = window.KpopHitster || {};
     }
 
     getSnapshot() {
+      const sessionStats = this.getSessionDeckStats();
       return {
         phase: this.phase,
         targetCards: this.targetCards,
@@ -395,6 +563,12 @@ window.KpopHitster = window.KpopHitster || {};
         bonusAwardedThisTurn: this.bonusAwardedThisTurn,
         winner: this.winner,
         deckRemaining: this.deck.length,
+        deckTotalEligible: sessionStats.total,
+        sessionUsedCount: sessionStats.used,
+        sessionRemainingCount: sessionStats.remaining,
+        restorableCount: this.getRestorableCardCount(),
+        excludedArtists: Array.from(this.excludedArtists),
+        exhaustedGameEnd: this.exhaustedGameEnd,
         buyCardNotice: this.buyCardNotice
       };
     }
@@ -403,5 +577,7 @@ window.KpopHitster = window.KpopHitster || {};
   window.KpopHitster.MAX_TOKENS = MAX_TOKENS;
   window.KpopHitster.PLAYER_THEMES = PLAYER_THEMES;
   window.KpopHitster.isValidPlacement = isValidPlacement;
+  window.KpopHitster.getEligibleSongs = getEligibleSongs;
+  window.KpopHitster.buildDeck = buildDeck;
   window.KpopHitster.HitsterGame = HitsterGame;
 })();

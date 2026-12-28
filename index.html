@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K-POP HITSTER — Interaktív Zenei Idővonal Játék</title>
+  <title>K-POP HITSTER (Fan Edition) — Nem Hivatalos Zenei Idővonal Játék</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="themes.css" />
 </head>
 <body>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
@@ -39,7 +40,7 @@
     <!-- ===================== 1. SETUP SCREEN ===================== -->
     <section id="screenSetup" class="screen setup-screen">
       <div class="hero-card glass-panel">
-        <div class="hero-badge">💿 2–4 JÁTÉKOS · PASS &amp; PLAY · 1996–2025</div>
+        <div class="hero-badge">💿 NEM HIVATALOS HOBBI PROJEKT · 2–4 JÁTÉKOS · 1996–2025</div>
         <h1 class="hero-title">Építsd fel a végső <span class="accent-gradient">K-Pop Idővonalat!</span></h1>
         <p class="hero-desc">
           Hallgasd meg a 30 másodperces rejtélyes dalrészletet, tippeld meg a megjelenés évét,
@@ -87,12 +88,75 @@
           </div>
         </div>
 
+        <!-- Artist Filter -->
+        <div class="artist-filter-section" id="artistFilterSection">
+          <div class="artist-filter-header" id="artistFilterToggle" role="button" tabindex="0" aria-expanded="false">
+            <div class="artist-filter-title-wrap">
+              <span class="setup-label mb-0">🎤 Előadó szerinti szűrés</span>
+              <span class="artist-filter-summary" id="artistFilterSummary">Összes előadó aktív</span>
+            </div>
+            <span class="artist-filter-chevron" id="artistFilterChevron">Szűrés megnyitása ▾</span>
+          </div>
+
+          <div class="excluded-preview hidden" id="excludedArtistsPreview"></div>
+
+          <div class="artist-filter-body hidden" id="artistFilterBody">
+            <div class="artist-toolbar">
+              <div class="artist-search-wrap">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input
+                  type="text"
+                  id="artistSearchInput"
+                  class="artist-search-input"
+                  placeholder="Előadó keresése (pl. BTS, TWICE, BLACKPINK)..."
+                  autocomplete="off"
+                />
+                <button type="button" class="artist-search-clear hidden" id="btnClearArtistSearch" aria-label="Keresés törlése">✕</button>
+              </div>
+              <div class="artist-bulk-actions">
+                <button type="button" class="btn-ghost btn-xs" id="btnArtistsSelectAll">✓ Mind be</button>
+                <button type="button" class="btn-ghost btn-xs" id="btnArtistsDeselectAll">✕ Mind ki</button>
+                <button type="button" class="btn-ghost btn-xs" id="btnArtistsSortToggle" title="Rendezés váltása">⇅ Dalok száma</button>
+              </div>
+            </div>
+            <p class="artist-filter-hint">
+              Kattints egy előadóra a kikapcsoláshoz vagy visszakapcsoláshoz. A pirossal áthúzott előadók dalai kimaradnak a pakliból.
+            </p>
+            <div class="artist-chip-grid" id="artistChipGrid"></div>
+          </div>
+        </div>
+
+        <!-- Session Deck Status -->
+        <div class="session-deck-bar" id="sessionDeckBar">
+          <div class="session-deck-info">
+            <div class="session-deck-top">
+              <span class="session-deck-title">🃏 Munkamenet pakli</span>
+              <span class="session-deck-count" id="setupDeckCount">142 / 142 fel nem használt dal</span>
+            </div>
+            <div class="session-deck-meter">
+              <div class="session-deck-meter-fill" id="setupDeckMeterFill" style="width: 100%"></div>
+            </div>
+            <div class="session-deck-hint" id="setupDeckHint">
+              Megnyitástól bezárásig nem ismétlődnek a kihúzott dalok; ha elfogy a pakli, automatikusan újrakeveredik.
+            </div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm session-deck-reset-btn" id="btnResetSessionDeck" disabled>
+            🔄 Teljes pakli kérése
+          </button>
+        </div>
+
+        <div class="setup-warning hidden" id="setupWarning"></div>
+
         <div class="setup-footer">
           <div class="catalog-pills" id="catalogStats"></div>
           <button class="btn-primary btn-xl" id="btnStartGame">
             <span>▶ Játék indítása</span>
           </button>
         </div>
+
+        <p class="legal-disclaimer">
+          ⚖️ <strong>Nem hivatalos, baráti hobbi projekt:</strong> A játék kizárólag a Hitster® társasjáték által inspirált, nem kereskedelmi célú rajongói változat, és nem áll kapcsolatban a Hitster® jogtulajdonosaival. A 30 mp-es dalrészletek nyilvános iTunes előnézetekből töltődnek be.
+        </p>
       </div>
     </section>
 
@@ -107,7 +171,12 @@
         <div class="player-stage glass-panel" id="vinylStage">
           <div class="stage-header">
             <div class="turn-pill" id="turnBadge">1. kör · Játékos következik</div>
-            <div class="deck-counter" id="deckCounter">Pakli: 100 dal</div>
+            <div class="deck-header-actions">
+              <div class="deck-counter" id="deckCounter">Pakli: 100 dal</div>
+              <button type="button" class="btn-deck-refresh" id="btnMidGameFullDeck" title="Teljes pakli kérése és újrakeverése" disabled>
+                🔄 Teljes pakli
+              </button>
+            </div>
           </div>
 
           <div class="vinyl-showcase">
@@ -280,9 +349,12 @@
         <h3 class="victory-timeline-heading">A bajnok idővonala</h3>
         <div class="victory-timeline" id="victoryTimeline"></div>
 
+        <div class="victory-deck-status" id="victoryDeckStatus"></div>
+
         <div class="victory-actions">
-          <button class="btn-primary btn-xl" id="btnPlayAgainSame">🔁 Új kör ugyanezekkel</button>
-          <button class="btn-secondary btn-lg" id="btnBackToSetup">⚙️ Beállítások</button>
+          <button class="btn-primary btn-xl" id="btnPlayAgainSame">🔁 Új kör (maradék pakliból)</button>
+          <button class="btn-secondary btn-lg" id="btnPlayAgainFullDeck">🃏 Új kör teljes paklival</button>
+          <button class="btn-ghost btn-lg" id="btnBackToSetup">⚙️ Beállítások</button>
         </div>
       </div>
     </section>
@@ -327,6 +399,12 @@
           </div>
         </div>
         <div class="rule-item">
+          <span class="rule-num">🃏</span>
+          <div>
+            <strong>Munkamenet pakli &amp; Előadó szűrés:</strong> A játék megnyitásától bezárásáig nem ismétli meg a már kihúzott dalokat több egymás utáni körben sem. Ha elfogy a pakli, automatikusan újrakeveri a maradék dalokat, de igény szerint bármikor kérhetsz teljes paklit is. A kezdőképernyőn egyes előadókat (pl. BTS) ki is kapcsolhatsz.
+          </div>
+        </div>
+        <div class="rule-item">
           <span class="rule-num">🌐</span>
           <div>
             <strong>Nyelvi jelvények:</strong>
@@ -334,6 +412,12 @@
             <span class="lang-pill lang-JP">🇯🇵 JP</span> Japán ·
             <span class="lang-pill lang-EN">🇬🇧 EN</span> Angol ·
             <span class="lang-pill lang-CN">🇨🇳 CN</span> Kínai kiadás K-pop előadóktól.
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">⚖️</span>
+          <div>
+            <strong>Jogi nyilatkozat:</strong> Ez egy <strong>nem hivatalos, nem kereskedelmi célú hobbi projekt</strong> baráti használatra, amelyet kizárólag a Hitster® társasjáték ötlete inspirált. Nem áll kapcsolatban a Hitster® alkotóival vagy jogtulajdonosaival; a dalrészletek az Apple iTunes nyilvános 30 másodperces előnézeteiből származnak.
           </div>
         </div>
       </div>
@@ -347,5 +431,6 @@
   <script defer src="audio.js"></script>
   <script defer src="game.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="themes.js"></script>
 </body>
 </html>
