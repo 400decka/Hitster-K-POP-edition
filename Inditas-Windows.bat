@@ -8,6 +8,6 @@ if not exist "%~dp0index.html" (
   exit /b 1
 )
 
-echo K-POP HITSTER inditasa az alapertelmezett bongeszoben...
+echo K-POP BEATLINE inditasa az alapertelmezett bongeszoben...
 start "" "%~dp0index.html"
 endlocal

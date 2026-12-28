@@ -1,4 +1,4 @@
-name: Deploy K-POP HITSTER to GitHub Pages
+name: Deploy K-POP BEATLINE to GitHub Pages
 
 on:
   push:

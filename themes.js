@@ -1,10 +1,10 @@
-// K-Pop Hitster — Theme Manager & Switcher UI
-// Self-contained module exporting window.KpopHitster.ThemeManager
+// K-Pop Beatline — Theme Manager & Switcher UI
+// Self-contained module exporting window.KpopBeatline.ThemeManager
 
-window.KpopHitster = window.KpopHitster || {};
+window.KpopBeatline = window.KpopBeatline || {};
 
 (function () {
-  const STORAGE_KEY = 'kpop_hitster_theme_v1';
+  const STORAGE_KEY = 'kpop_beatline_theme_v1';
   const DEFAULT_THEME = 'neon-seoul';
 
   const THEMES = [
@@ -90,8 +90,8 @@ window.KpopHitster = window.KpopHitster || {};
 
   function playClickSfx() {
     try {
-      if (window.KpopHitster && window.KpopHitster.SFX && typeof window.KpopHitster.SFX.click === 'function') {
-        window.KpopHitster.SFX.click();
+      if (window.KpopBeatline && window.KpopBeatline.SFX && typeof window.KpopBeatline.SFX.click === 'function') {
+        window.KpopBeatline.SFX.click();
       }
     } catch {
       // Ignore audio errors
@@ -208,7 +208,7 @@ window.KpopHitster = window.KpopHitster || {};
     if (changed && typeof document !== 'undefined' && typeof CustomEvent === 'function') {
       try {
         document.dispatchEvent(
-          new CustomEvent('kpop-hitster:themechange', {
+          new CustomEvent('kpop-beatline:themechange', {
             detail: { themeId: resolvedId, theme: theme }
           })
         );
@@ -413,7 +413,7 @@ window.KpopHitster = window.KpopHitster || {};
   }
 
   // Export public ThemeManager API
-  window.KpopHitster.ThemeManager = {
+  window.KpopBeatline.ThemeManager = {
     STORAGE_KEY: STORAGE_KEY,
     DEFAULT_THEME: DEFAULT_THEME,
     THEMES: THEMES.map((t) => ({
