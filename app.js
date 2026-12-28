@@ -1,7 +1,36 @@
 // K-Pop Hitster — UI Controller & Interactive Game Loop
 
 (function () {
-  const { SONGS, MusicPlayer, SFX, HitsterGame, PLAYER_THEMES, MAX_TOKENS } = window.KpopHitster;
+  const { SONGS, MusicPlayer, SFX, HitsterGame, PLAYER_THEMES, MAX_TOKENS, getEligibleSongs } = window.KpopHitster;
+
+  const SESSION_USED_KEY = 'kpop_hitster_session_used_v1';
+  const EXCLUDED_ARTISTS_KEY = 'kpop_hitster_excluded_artists_v1';
+  const DEFAULT_DECK_HINT =
+    'Megnyitástól bezárásig nem ismétlődnek a kihúzott dalok; ha elfogy a pakli, automatikusan újrakeveredik.';
+
+  const VALID_SONG_IDS = new Set(SONGS.map((s) => s.id));
+  const VALID_ARTISTS = new Set(SONGS.map((s) => s.artist));
+
+  function readSessionList(key) {
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) return [];
+      const raw = window.sessionStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((item) => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeSessionList(key, items) {
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) return;
+      window.sessionStorage.setItem(key, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }
 
   const LANG_META = {
     KR: { flag: '🇰🇷', label: 'KR' },
@@ -12,7 +41,10 @@
 
   const DEFAULT_NAMES = ['Mina', 'Jungkook', 'Sora', 'Haneul'];
 
-  const game = new HitsterGame(SONGS);
+  const game = new HitsterGame(SONGS, {
+    initialUsedIds: readSessionList(SESSION_USED_KEY).filter((id) => VALID_SONG_IDS.has(id)),
+    onSessionChange: (usedIds) => writeSessionList(SESSION_USED_KEY, usedIds)
+  });
   const player = new MusicPlayer();
 
   // Local UI state
@@ -20,8 +52,13 @@
     playerCount: 2,
     playerNames: [...DEFAULT_NAMES],
     targetCards: 10,
-    mixMode: 'all'
+    mixMode: 'all',
+    excludedArtists: new Set(readSessionList(EXCLUDED_ARTISTS_KEY).filter((a) => VALID_ARTISTS.has(a)))
   };
+  let artistFilterOpen = false;
+  let artistSearchQuery = '';
+  let artistSortMode = 'count'; // 'count' | 'alpha'
+  let deckHintTimer = null;
   let inspectingPlayerId = null; // allows peeking at other players' timelines
   let activeThiefId = null;      // opponent currently choosing a steal slot
   let currentArtworkUrl = '';
@@ -46,6 +83,24 @@
     playerInputs: $('playerInputs'),
     targetCardsPicker: $('targetCardsPicker'),
     mixModePicker: $('mixModePicker'),
+    artistFilterSection: $('artistFilterSection'),
+    artistFilterToggle: $('artistFilterToggle'),
+    artistFilterSummary: $('artistFilterSummary'),
+    artistFilterChevron: $('artistFilterChevron'),
+    excludedArtistsPreview: $('excludedArtistsPreview'),
+    artistFilterBody: $('artistFilterBody'),
+    artistSearchInput: $('artistSearchInput'),
+    btnClearArtistSearch: $('btnClearArtistSearch'),
+    btnArtistsSelectAll: $('btnArtistsSelectAll'),
+    btnArtistsDeselectAll: $('btnArtistsDeselectAll'),
+    btnArtistsSortToggle: $('btnArtistsSortToggle'),
+    artistChipGrid: $('artistChipGrid'),
+    sessionDeckBar: $('sessionDeckBar'),
+    setupDeckCount: $('setupDeckCount'),
+    setupDeckMeterFill: $('setupDeckMeterFill'),
+    setupDeckHint: $('setupDeckHint'),
+    btnResetSessionDeck: $('btnResetSessionDeck'),
+    setupWarning: $('setupWarning'),
     catalogStats: $('catalogStats'),
     mixCountAll: $('mixCountAll'),
     mixCountNonKr: $('mixCountNonKr'),
@@ -55,6 +110,7 @@
     scoreboard: $('scoreboard'),
     turnBadge: $('turnBadge'),
     deckCounter: $('deckCounter'),
+    btnMidGameFullDeck: $('btnMidGameFullDeck'),
     vinylDisc: $('vinylDisc'),
     vinylTonearm: $('vinylTonearm'),
     vinylArtwork: $('vinylArtwork'),
@@ -112,7 +168,9 @@
     victorySub: $('victorySub'),
     victoryStats: $('victoryStats'),
     victoryTimeline: $('victoryTimeline'),
+    victoryDeckStatus: $('victoryDeckStatus'),
     btnPlayAgainSame: $('btnPlayAgainSame'),
+    btnPlayAgainFullDeck: $('btnPlayAgainFullDeck'),
     btnBackToSetup: $('btnBackToSetup'),
     confettiCanvas: $('confettiCanvas')
   };
@@ -143,7 +201,33 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       el.toastBanner.classList.add('hidden');
+      toastTimer = null;
     }, durationMs);
+  }
+
+  function clearToast() {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    el.toastBanner.classList.add('hidden');
+  }
+
+  function checkAndNotifyReshuffle(prefixMsg = '', durationMs = 5200) {
+    const notice = game.consumeReshuffleNotice();
+    if (notice) {
+      const reshuffleText = `🔄 Elfogyott a pakli — automatikusan újrakevertük a szabad dalokat (${notice.deckSize} dal a pakliban)!`;
+      showToast(prefixMsg ? `${prefixMsg} · ${reshuffleText}` : reshuffleText, Math.max(durationMs, 5200));
+      return true;
+    }
+    if (prefixMsg) {
+      showToast(prefixMsg, durationMs);
+    }
+    return false;
+  }
+
+  function persistExcludedArtists() {
+    writeSessionList(EXCLUDED_ARTISTS_KEY, Array.from(setupConfig.excludedArtists));
   }
 
   // ===================== AUDIO PLAYER EVENTS =====================
@@ -225,23 +309,200 @@
   }
 
   // ===================== SETUP SCREEN RENDER =====================
-  function renderSetupStats() {
-    const counts = { KR: 0, JP: 0, EN: 0, CN: 0 };
-    for (const s of SONGS) {
-      if (counts[s.lang] !== undefined) counts[s.lang]++;
+  function getMixArtistEntries(mixMode = setupConfig.mixMode) {
+    const pool = getEligibleSongs(SONGS, mixMode, []);
+    const counts = new Map();
+    for (const song of pool) {
+      counts.set(song.artist, (counts.get(song.artist) || 0) + 1);
     }
-    const nonKr = counts.JP + counts.EN + counts.CN;
+    return Array.from(counts.entries()).map(([artist, count]) => ({ artist, count }));
+  }
 
-    el.mixCountAll.textContent = `${SONGS.length} dal (${counts.KR} KR · ${counts.JP} JP · ${counts.EN} EN · ${counts.CN} CN)`;
-    el.mixCountNonKr.textContent = `${nonKr} dal kizárólag japán, angol és kínai kiadásokból`;
+  function sortArtistEntries(entries) {
+    return entries.slice().sort((a, b) => {
+      if (artistSortMode === 'alpha') {
+        return a.artist.localeCompare(b.artist, 'hu', { sensitivity: 'base' });
+      }
+      return b.count - a.count || a.artist.localeCompare(b.artist, 'hu', { sensitivity: 'base' });
+    });
+  }
 
-    el.catalogStats.innerHTML = `
-      <span class="stat-chip">💿 ${SONGS.length} K-pop dal</span>
-      <span class="stat-chip">🇰🇷 ${counts.KR} KR</span>
-      <span class="stat-chip">🇯🇵 ${counts.JP} JP</span>
-      <span class="stat-chip">🇬🇧 ${counts.EN} EN</span>
-      <span class="stat-chip">🇨🇳 ${counts.CN} CN</span>
-    `;
+  function getFilteredArtistEntries() {
+    const sorted = sortArtistEntries(getMixArtistEntries(setupConfig.mixMode));
+    const q = artistSearchQuery.trim().toLowerCase();
+    if (!q) return sorted;
+    return sorted.filter((entry) => entry.artist.toLowerCase().includes(q));
+  }
+
+  function setArtistFilterOpen(nextOpen) {
+    artistFilterOpen = Boolean(nextOpen);
+    el.artistFilterBody.classList.toggle('hidden', !artistFilterOpen);
+    el.artistFilterToggle.setAttribute('aria-expanded', String(artistFilterOpen));
+    el.artistFilterChevron.textContent = artistFilterOpen ? 'Bezárás ▴' : 'Szűrés megnyitása ▾';
+  }
+
+  function renderArtistFilter() {
+    const mixEntries = sortArtistEntries(getMixArtistEntries(setupConfig.mixMode));
+    const excludedInMix = mixEntries.filter((e) => setupConfig.excludedArtists.has(e.artist));
+    const activeArtistCount = mixEntries.length - excludedInMix.length;
+    const excludedSongCount = excludedInMix.reduce((sum, e) => sum + e.count, 0);
+
+    el.artistFilterSection.classList.toggle('has-exclusions', excludedInMix.length > 0);
+    el.artistFilterSummary.classList.toggle('filtered', excludedInMix.length > 0);
+
+    if (excludedInMix.length === 0) {
+      el.artistFilterSummary.textContent = `Összes előadó aktív (${mixEntries.length} előadó)`;
+      el.excludedArtistsPreview.classList.add('hidden');
+      el.excludedArtistsPreview.innerHTML = '';
+    } else {
+      el.artistFilterSummary.textContent = `${excludedInMix.length} előadó kizárva (−${excludedSongCount} dal) · ${activeArtistCount} aktív`;
+      el.excludedArtistsPreview.classList.remove('hidden');
+      el.excludedArtistsPreview.innerHTML = '';
+
+      const label = document.createElement('span');
+      label.className = 'excluded-preview-label';
+      label.textContent = 'Kizárva:';
+      el.excludedArtistsPreview.appendChild(label);
+
+      excludedInMix.forEach((entry) => {
+        const tag = document.createElement('button');
+        tag.type = 'button';
+        tag.className = 'excluded-tag';
+        tag.title = `${entry.artist} visszakapcsolása (${entry.count} dal)`;
+        tag.innerHTML = `<span>${escapeHtml(entry.artist)} (${entry.count})</span><span aria-hidden="true">✕</span>`;
+        tag.addEventListener('click', () => {
+          SFX.click();
+          setupConfig.excludedArtists.delete(entry.artist);
+          persistExcludedArtists();
+          refreshSetupUI();
+        });
+        el.excludedArtistsPreview.appendChild(tag);
+      });
+    }
+
+    el.btnClearArtistSearch.classList.toggle('hidden', artistSearchQuery.length === 0);
+    el.btnArtistsSortToggle.textContent = artistSortMode === 'count' ? '⇅ Dalok száma' : '⇅ A–Z';
+
+    const visibleEntries = getFilteredArtistEntries();
+    el.btnArtistsSelectAll.disabled =
+      visibleEntries.length === 0 || visibleEntries.every((e) => !setupConfig.excludedArtists.has(e.artist));
+    el.btnArtistsDeselectAll.disabled =
+      visibleEntries.length === 0 || visibleEntries.every((e) => setupConfig.excludedArtists.has(e.artist));
+
+    el.artistChipGrid.innerHTML = '';
+    if (visibleEntries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'artist-empty-state';
+      empty.textContent = artistSearchQuery.trim()
+        ? `Nincs találat erre a keresésre: „${artistSearchQuery.trim()}”`
+        : 'Nincs megjeleníthető előadó ebben a mixben.';
+      el.artistChipGrid.appendChild(empty);
+      return;
+    }
+
+    visibleEntries.forEach((entry) => {
+      const isExcluded = setupConfig.excludedArtists.has(entry.artist);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `artist-chip${isExcluded ? ' is-excluded' : ''}`;
+      chip.setAttribute('aria-pressed', String(!isExcluded));
+      chip.title = isExcluded
+        ? `${entry.artist} visszakapcsolása (${entry.count} dal)`
+        : `${entry.artist} kikapcsolása (${entry.count} dal)`;
+      chip.innerHTML = `
+        <span class="artist-chip-name">${escapeHtml(entry.artist)}</span>
+        <span class="artist-chip-count">${entry.count}</span>
+      `;
+      chip.addEventListener('click', () => {
+        SFX.click();
+        if (setupConfig.excludedArtists.has(entry.artist)) {
+          setupConfig.excludedArtists.delete(entry.artist);
+        } else {
+          setupConfig.excludedArtists.add(entry.artist);
+        }
+        persistExcludedArtists();
+        refreshSetupUI();
+      });
+      el.artistChipGrid.appendChild(chip);
+    });
+  }
+
+  function renderSetupStats() {
+    // Per-mix counts reflecting currently active artist exclusions
+    const allEligible = getEligibleSongs(SONGS, 'all', setupConfig.excludedArtists);
+    const allCounts = { KR: 0, JP: 0, EN: 0, CN: 0 };
+    for (const s of allEligible) {
+      if (allCounts[s.lang] !== undefined) allCounts[s.lang]++;
+    }
+    const nonKrEligible = allCounts.JP + allCounts.EN + allCounts.CN;
+
+    el.mixCountAll.textContent = `${allEligible.length} dal (${allCounts.KR} KR · ${allCounts.JP} JP · ${allCounts.EN} EN · ${allCounts.CN} CN)`;
+    el.mixCountNonKr.textContent = `${nonKrEligible} dal kizárólag japán, angol és kínai kiadásokból`;
+
+    // Active pool stats for current mixMode + excludedArtists
+    const activeEligible = getEligibleSongs(SONGS, setupConfig.mixMode, setupConfig.excludedArtists);
+    const activeCounts = { KR: 0, JP: 0, EN: 0, CN: 0 };
+    const activeArtists = new Set();
+    for (const s of activeEligible) {
+      if (activeCounts[s.lang] !== undefined) activeCounts[s.lang]++;
+      activeArtists.add(s.artist);
+    }
+
+    const statChips = [
+      `<span class="stat-chip">💿 ${activeEligible.length} aktív dal</span>`,
+      `<span class="stat-chip">🎤 ${activeArtists.size} előadó</span>`
+    ];
+    if (activeCounts.KR > 0 || setupConfig.mixMode !== 'jp_en_only') {
+      statChips.push(`<span class="stat-chip">🇰🇷 ${activeCounts.KR} KR</span>`);
+    }
+    statChips.push(`<span class="stat-chip">🇯🇵 ${activeCounts.JP} JP</span>`);
+    statChips.push(`<span class="stat-chip">🇬🇧 ${activeCounts.EN} EN</span>`);
+    statChips.push(`<span class="stat-chip">🇨🇳 ${activeCounts.CN} CN</span>`);
+    el.catalogStats.innerHTML = statChips.join('');
+
+    // Session deck bar
+    const deckStats = game.getSessionDeckStats({
+      mixMode: setupConfig.mixMode,
+      excludedArtists: setupConfig.excludedArtists
+    });
+    const pct = deckStats.total > 0 ? Math.round((deckStats.remaining / deckStats.total) * 100) : 0;
+
+    el.setupDeckCount.textContent =
+      deckStats.used > 0
+        ? `${deckStats.remaining} / ${deckStats.total} fel nem használt dal (${deckStats.used} már lejátszva)`
+        : `${deckStats.remaining} / ${deckStats.total} fel nem használt dal`;
+    el.setupDeckMeterFill.style.width = `${pct}%`;
+    el.btnResetSessionDeck.disabled = deckStats.used <= 0;
+
+    if (!deckHintTimer) {
+      el.setupDeckHint.textContent =
+        deckStats.total > 0 && deckStats.remaining === 0
+          ? 'Minden aktív dal sorra került ebben a munkamenetben — a következő indításkor automatikusan újrakeveredik, vagy kérhetsz most teljes paklit.'
+          : DEFAULT_DECK_HINT;
+    }
+
+    // Minimum-song validation & soft recommendation warning
+    const minNeeded = setupConfig.playerCount + 1;
+    const recommended = setupConfig.playerCount * setupConfig.targetCards;
+
+    if (activeEligible.length < minNeeded) {
+      el.btnStartGame.disabled = true;
+      el.setupWarning.className = 'setup-warning';
+      el.setupWarning.textContent = `⚠️ Legalább ${minNeeded} dal szükséges ${setupConfig.playerCount} játékoshoz (jelenleg csak ${activeEligible.length} aktív dal van). Engedélyezz több előadót vagy válassz másik mixet!`;
+    } else if (activeEligible.length < recommended) {
+      el.btnStartGame.disabled = false;
+      el.setupWarning.className = 'setup-warning soft';
+      el.setupWarning.textContent = `💡 Kevés aktív dal (${activeEligible.length} db) a ${setupConfig.playerCount} játékos × ${setupConfig.targetCards} kártyás célhoz (${recommended} ajánlott). Ha elfogy a pakli, a szabad dalok automatikusan újrakeverednek.`;
+    } else {
+      el.btnStartGame.disabled = false;
+      el.setupWarning.className = 'setup-warning hidden';
+      el.setupWarning.textContent = '';
+    }
+  }
+
+  function refreshSetupUI() {
+    renderArtistFilter();
+    renderSetupStats();
   }
 
   function renderPlayerInputs() {
@@ -484,7 +745,12 @@
 
     el.turnBadge.textContent = `${snap.roundNumber}. kör · ${active.theme.emoji} ${active.name} következik`;
     el.turnBadge.style.borderColor = active.theme.color;
-    el.deckCounter.textContent = `Pakli: ${snap.deckRemaining} dal`;
+    el.deckCounter.textContent = `Pakli: ${snap.deckRemaining} / ${snap.deckTotalEligible}`;
+    el.btnMidGameFullDeck.disabled = snap.restorableCount <= 0;
+    el.btnMidGameFullDeck.title =
+      snap.restorableCount > 0
+        ? `Teljes pakli kérése (+${snap.restorableCount} korábban kihúzott dal visszakerül)`
+        : 'Már az összes szabad dal a pakliban van';
 
     renderScoreboard(snap);
 
@@ -612,7 +878,20 @@
 
     const champ = snap.winner;
     el.victoryName.textContent = `${champ.theme.emoji} ${champ.name} a K-Pop Hitster Bajnok!`;
-    el.victorySub.textContent = `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`;
+    el.victorySub.textContent = snap.exhaustedGameEnd
+      ? `Elfogyott az összes szabad dal a pakliból! ${champ.name} nyert a legtöbb kártyával (${champ.timeline.length} kártya, ${champ.tokens} zseton) ${snap.roundNumber} kör alatt!`
+      : `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`;
+
+    el.victoryDeckStatus.textContent =
+      snap.sessionRemainingCount > 0
+        ? `🃏 Munkamenet pakli: ${snap.sessionRemainingCount} / ${snap.deckTotalEligible} fel nem használt dal maradt (${snap.sessionUsedCount} már lejátszva).`
+        : `🃏 Mind a ${snap.deckTotalEligible} aktív dal sorra került ebben a munkamenetben — a következő kör automatikusan újrakeveri a teljes paklit!`;
+
+    el.btnPlayAgainSame.textContent =
+      snap.sessionRemainingCount > 0
+        ? '🔁 Új kör (maradék pakliból)'
+        : '🔁 Új kör (automatikus újrakeveréssel)';
+    el.btnPlayAgainFullDeck.disabled = snap.sessionUsedCount <= 0;
 
     const sortedPlayers = snap.players
       .slice()
@@ -708,6 +987,7 @@
     setupConfig.playerCount = Number(btn.dataset.count);
     el.playerCountPicker.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
     renderPlayerInputs();
+    refreshSetupUI();
   });
 
   el.targetCardsPicker.addEventListener('click', (e) => {
@@ -716,6 +996,7 @@
     SFX.click();
     setupConfig.targetCards = Number(btn.dataset.target);
     el.targetCardsPicker.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    refreshSetupUI();
   });
 
   el.mixModePicker.addEventListener('click', (e) => {
@@ -724,42 +1005,161 @@
     SFX.click();
     setupConfig.mixMode = btn.dataset.mix;
     el.mixModePicker.querySelectorAll('.mix-card').forEach((b) => b.classList.toggle('active', b === btn));
+    refreshSetupUI();
+  });
+
+  // Artist Filter controls
+  function toggleArtistFilterPanel() {
+    SFX.click();
+    setArtistFilterOpen(!artistFilterOpen);
+  }
+
+  el.artistFilterToggle.addEventListener('click', toggleArtistFilterPanel);
+  el.artistFilterToggle.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      toggleArtistFilterPanel();
+    }
+  });
+
+  el.artistSearchInput.addEventListener('input', (e) => {
+    artistSearchQuery = e.target.value;
+    renderArtistFilter();
+  });
+
+  el.btnClearArtistSearch.addEventListener('click', () => {
+    SFX.click();
+    artistSearchQuery = '';
+    el.artistSearchInput.value = '';
+    el.artistSearchInput.focus();
+    renderArtistFilter();
+  });
+
+  el.btnArtistsSelectAll.addEventListener('click', () => {
+    const visible = getFilteredArtistEntries();
+    if (visible.length === 0) return;
+    SFX.click();
+    visible.forEach((entry) => setupConfig.excludedArtists.delete(entry.artist));
+    persistExcludedArtists();
+    refreshSetupUI();
+  });
+
+  el.btnArtistsDeselectAll.addEventListener('click', () => {
+    const visible = getFilteredArtistEntries();
+    if (visible.length === 0) return;
+    SFX.click();
+    visible.forEach((entry) => setupConfig.excludedArtists.add(entry.artist));
+    persistExcludedArtists();
+    refreshSetupUI();
+  });
+
+  el.btnArtistsSortToggle.addEventListener('click', () => {
+    SFX.click();
+    artistSortMode = artistSortMode === 'count' ? 'alpha' : 'count';
+    renderArtistFilter();
+  });
+
+  // Setup Session Deck reset
+  el.btnResetSessionDeck.addEventListener('click', () => {
+    SFX.click();
+    const res = game.requestFullDeck({
+      mixMode: setupConfig.mixMode,
+      excludedArtists: setupConfig.excludedArtists
+    });
+    if (deckHintTimer) clearTimeout(deckHintTimer);
+    el.setupDeckHint.textContent = `✓ Teljes pakli visszaállítva! Mind a ${res.totalEligible} aktív dal újra bekerült a munkamenet pakliba.`;
+    deckHintTimer = setTimeout(() => {
+      deckHintTimer = null;
+      refreshSetupUI();
+    }, 4200);
+    refreshSetupUI();
   });
 
   function launchGame() {
     const names = setupConfig.playerNames.slice(0, setupConfig.playerCount);
     inspectingPlayerId = null;
     activeThiefId = null;
-    game.startGame({
+    clearToast();
+    const startResult = game.startGame({
       playerNames: names,
       targetCards: setupConfig.targetCards,
-      mixMode: setupConfig.mixMode
+      mixMode: setupConfig.mixMode,
+      excludedArtists: Array.from(setupConfig.excludedArtists)
     });
+    if (!startResult || !startResult.ok) {
+      refreshSetupUI();
+      if (startResult && startResult.reason) {
+        el.setupWarning.className = 'setup-warning';
+        el.setupWarning.textContent = `⚠️ ${startResult.reason}`;
+      }
+      return false;
+    }
     renderGame();
-    loadCurrentSongAudio(true);
+    checkAndNotifyReshuffle();
+    if (game.phase === 'listen') {
+      loadCurrentSongAudio(true);
+    }
+    return true;
   }
 
   el.btnStartGame.addEventListener('click', () => {
-    SFX.correct();
-    launchGame();
+    if (launchGame()) {
+      SFX.correct();
+    }
   });
 
   el.btnPlayAgainSame.addEventListener('click', () => {
-    SFX.correct();
-    launchGame();
+    if (launchGame()) {
+      SFX.correct();
+    }
+  });
+
+  el.btnPlayAgainFullDeck.addEventListener('click', () => {
+    game.requestFullDeck({
+      mixMode: setupConfig.mixMode,
+      excludedArtists: setupConfig.excludedArtists
+    });
+    if (launchGame()) {
+      SFX.correct();
+    }
   });
 
   el.btnBackToSetup.addEventListener('click', () => {
     SFX.click();
     player.stop();
+    clearToast();
+    game.reset();
+    refreshSetupUI();
     showScreen('setup');
   });
 
   el.btnRestartPrompt.addEventListener('click', () => {
     if (confirm('Biztosan visszamész a kezdőképernyőre és új játékot indítasz?')) {
       player.stop();
+      clearToast();
+      game.reset();
+      refreshSetupUI();
       showScreen('setup');
     }
+  });
+
+  // Mid-game full deck refresh
+  el.btnMidGameFullDeck.addEventListener('click', () => {
+    const snap = game.getSnapshot();
+    if (snap.restorableCount <= 0) return;
+    const confirmed = confirm(
+      `Teljes paklit kérsz? ${snap.restorableCount} korábban kihúzott dal visszakerül és újrakeveredik (az idővonalakon lévő és az aktuális kártyák nem ismétlődnek).`
+    );
+    if (!confirmed) return;
+    SFX.click();
+    const res = game.requestFullDeck();
+    renderGame();
+    showToast(
+      `🔄 Teljes pakli újrakeverve! ${res.deckRemaining} szabad dal van a pakliban (${res.inPlayCount} kártya jelenleg játékban).`,
+      4800
+    );
+    const nextSong = game.peekNextSong();
+    if (nextSong) player.prefetch(nextSong);
   });
 
   // Audio controls
@@ -773,9 +1173,14 @@
   });
 
   el.btnFreeSwap.addEventListener('click', () => {
+    const swapped = game.replaceUnplayableSong();
+    if (!swapped) {
+      showToast('⚠️ Nincs több szabad dal a pakliban az ingyenes cseréhez!', 3600);
+      return;
+    }
     SFX.click();
-    game.replaceUnplayableSong();
     renderGame();
+    checkAndNotifyReshuffle('🎲 Ingyenes dalcsere — új rejtélyes dal érkezik!', 3600);
     loadCurrentSongAudio(true);
   });
 
@@ -787,9 +1192,11 @@
       return;
     }
     SFX.token();
-    showToast(`🪙 1 zseton felhasználva — új rejtélyes dal érkezik!`, 2800);
     renderGame();
-    loadCurrentSongAudio(true);
+    checkAndNotifyReshuffle('🪙 1 zseton felhasználva — új rejtélyes dal érkezik!', 3200);
+    if (game.phase === 'listen') {
+      loadCurrentSongAudio(true);
+    }
   });
 
   el.btnBuyCard.addEventListener('click', () => {
@@ -799,13 +1206,15 @@
       return;
     }
     SFX.correct();
+    renderGame();
     if (!out.winner) {
-      showToast(
+      checkAndNotifyReshuffle(
         `🪙 3 zsetonért vásárolt kártya: ${out.song.artist} – ${out.song.title} (${out.song.year}) bekerült az idővonaladra!`,
         5000
       );
+    } else {
+      game.consumeReshuffleNotice();
     }
-    renderGame();
   });
 
   // Placement & Steal & Reveal controls
@@ -869,7 +1278,10 @@
     const snap = game.nextTurn();
     renderGame();
     if (snap.phase === 'listen') {
+      checkAndNotifyReshuffle();
       loadCurrentSongAudio(true);
+    } else {
+      game.consumeReshuffleNotice();
     }
   });
 
@@ -897,7 +1309,14 @@
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      if (e.code === 'Escape' && e.target === el.artistSearchInput && artistSearchQuery) {
+        artistSearchQuery = '';
+        el.artistSearchInput.value = '';
+        renderArtistFilter();
+      }
+      return;
+    }
 
     if (e.code === 'Escape' && !el.rulesModal.classList.contains('hidden')) {
       el.rulesModal.classList.add('hidden');
@@ -911,7 +1330,8 @@
   });
 
   // Initial boot
-  renderSetupStats();
+  setArtistFilterOpen(false);
   renderPlayerInputs();
+  refreshSetupUI();
   showScreen('setup');
 })();
