@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Sleek pointed fox ears -->
+  <path d="M51 90 L37 37 C36 31 44 28 49 33 L85 64 Z" fill="#F7BD96" stroke="#C47B52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M149 90 L163 37 C164 31 156 28 151 33 L115 64 Z" fill="#F7BD96" stroke="#C47B52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner cream ears -->
+  <path d="M56 80 L46 46 C46 43 49 42 52 44 L76 65 Z" fill="#FFF0E2"/>
+  <path d="M144 80 L154 46 C154 43 151 42 148 44 L124 65 Z" fill="#FFF0E2"/>
+  <!-- Fox head with fluffy cheek silhouette -->
+  <path d="M100 62 C127 62 148 80 153 102 C161 107 167 115 162 122 C156 124 150 124 146 126 C150 132 147 140 138 142 C126 156 112 162 100 162 C88 162 74 156 62 142 C53 140 50 132 54 126 C50 124 44 124 38 122 C33 115 39 107 47 102 C52 80 73 62 100 62 Z" fill="#F7BD96" stroke="#C47B52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Fluffy cream cheek tufts & lower chin mask -->
+  <path d="M49 114 C64 114 78 121 90 134 C94 139 106 139 110 134 C122 121 136 114 151 114 C158 114 161 118 158 121 C153 123 147 123 143 125 C147 131 144 138 136 140 C125 153 112 159 100 159 C88 159 75 153 64 140 C56 138 53 131 57 125 C53 123 47 123 42 121 C39 118 42 114 49 114 Z" fill="#FFF0E2"/>
+  <!-- Cheek blush -->
+  <ellipse cx="64" cy="126" rx="10.5" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="126" rx="10.5" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Adorable smiling slightly tilted foxy crescent eyes -->
+  <path d="M67 112 Q78 99 88 114" fill="none" stroke="#6B3F28" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M112 114 Q122 99 133 112" fill="none" stroke="#6B3F28" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Tiny dark nose -->
+  <ellipse cx="100" cy="133" rx="6" ry="4.5" fill="#6B3F28"/>
+  <ellipse cx="98.2" cy="131.6" rx="1.8" ry="1" fill="#9E6E52"/>
+  <!-- Sweet foxy smile -->
+  <path d="M92 141 Q96 146 100 140.5 Q104 146 108 141" fill="none" stroke="#C47B52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

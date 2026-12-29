@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Long silky dark brown-black hair back layer -->
+  <path d="M48 96 C46 66, 67 45, 100 45 C133 45, 154 66, 152 96 L156 146 C157 156, 149 164, 139 164 L61 164 C51 164, 43 156, 44 146 Z" fill="#3F373B" stroke="#2D2629" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Head shape (soft cute mandu cheeks) -->
+  <path d="M56 105 C56 75, 74 60, 100 60 C126 60, 144 75, 144 105 C144 137, 127 155, 100 155 C73 155, 56 137, 56 105 Z" fill="#FDE6D4" stroke="#2D2629" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center-parted silky front hair framing cheeks -->
+  <path d="M100 50 C80 50, 56 64, 52 98 C50 116, 49 138, 53 156 C59 156, 63 148, 63 136 C61 116, 61 95, 70 79 C77 67, 89 62, 100 61 Z" fill="#3F373B" stroke="#2D2629" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 50 C120 50, 144 64, 148 98 C150 116, 151 138, 147 156 C141 156, 137 148, 137 136 C139 116, 139 95, 130 79 C123 67, 111 62, 100 61 Z" fill="#3F373B" stroke="#2D2629" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle silky hair highlights -->
+  <path d="M68 65 C76 58, 86 55, 94 54" fill="none" stroke="#63565C" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M132 65 C124 58, 114 55, 106 54" fill="none" stroke="#63565C" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Two tiny pastel pink ribbon hair clips on sides -->
+  <g transform="translate(61 77) rotate(-22)">
+    <path d="M0 0 C-5 -6, -12 -5, -12 0 C-12 5, -5 6, 0 0 Z" fill="#F7A8BE" stroke="#2D2629" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M0 0 C5 -6, 12 -5, 12 0 C12 5, 5 6, 0 0 Z" fill="#F7A8BE" stroke="#2D2629" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="3" fill="#FAD0DC" stroke="#2D2629" stroke-width="3"/>
+  </g>
+  <g transform="translate(139 77) rotate(22)">
+    <path d="M0 0 C-5 -6, -12 -5, -12 0 C-12 5, -5 6, 0 0 Z" fill="#F7A8BE" stroke="#2D2629" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M0 0 C5 -6, 12 -5, 12 0 C12 5, 5 6, 0 0 Z" fill="#F7A8BE" stroke="#2D2629" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="0" cy="0" r="3" fill="#FAD0DC" stroke="#2D2629" stroke-width="3"/>
+  </g>
+  <!-- Soft peach blush -->
+  <ellipse cx="71" cy="126" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="129" cy="126" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Signature cute feline almond sparkly eyes -->
+  <path d="M68 109 C71 102, 83 102, 87 109 C84 116, 72 117, 68 109 Z" fill="#2D2629" stroke="#2D2629" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M68 108 L63 104" fill="none" stroke="#2D2629" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="75" cy="107" r="3" fill="#FFFFFF"/>
+  <circle cx="81" cy="112" r="1.5" fill="#FFFFFF"/>
+  <path d="M132 109 C129 102, 117 102, 113 109 C116 116, 128 117, 132 109 Z" fill="#2D2629" stroke="#2D2629" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M132 108 L137 104" fill="none" stroke="#2D2629" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="121" cy="107" r="3" fill="#FFFFFF"/>
+  <circle cx="115" cy="112" r="1.5" fill="#FFFFFF"/>
+  <!-- Gentle soft brows -->
+  <path d="M70 94 C75 92, 81 92, 86 94" fill="none" stroke="#2D2629" stroke-width="3" stroke-linecap="round"/>
+  <path d="M114 94 C119 92, 125 92, 130 94" fill="none" stroke="#2D2629" stroke-width="3" stroke-linecap="round"/>
+  <!-- Gentle cat-like smile -->
+  <path d="M90 131 C93 136, 98 136, 100 132 C102 136, 107 136, 110 131" fill="none" stroke="#2D2629" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Very Large Wide Pointed Fennec Ears -->
+  <path d="M56 106 L22 44 C19 38 24 32 31 35 L86 64 Z" fill="#FBE7D5" stroke="#C49A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 98 L34 51 L78 72 Z" fill="#F8BCC6" stroke="#C49A8A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 106 L178 44 C181 38 176 32 169 35 L114 64 Z" fill="#FBE7D5" stroke="#C49A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M142 98 L166 51 L122 72 Z" fill="#F8BCC6" stroke="#C49A8A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cream-Peach Fennec Fox Head -->
+  <path d="M100 62 C132 62 152 84 156 112 L162 119 C155 129 144 142 128 153 C114 162 106 164 100 164 C94 164 86 162 72 153 C56 142 45 129 38 119 L44 112 C48 84 68 62 100 62 Z" fill="#FBE7D5" stroke="#C49A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cheek Blush -->
+  <ellipse cx="64" cy="129" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="129" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Playful Smiling Left Eye & Winking Right Eye -->
+  <path d="M68 112 C72 104 83 104 87 112" fill="none" stroke="#C49A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M131 105 L116 111 L131 117" fill="none" stroke="#C49A8A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny Dark Nose -->
+  <path d="M94 126 C94 124 106 124 106 126 C106 129 102 132 100 132 C98 132 94 129 94 126 Z" fill="#6E4F46"/>
+  <!-- Cute Playful Smirk -->
+  <path d="M89 140 C98 146 109 144 115 137" fill="none" stroke="#C49A8A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

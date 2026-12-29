@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Ears -->
+  <circle cx="51" cy="113" r="12" fill="#FDE6D4" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="149" cy="113" r="12" fill="#FDE6D4" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny gold hoop earring peeking on the right ear -->
+  <circle cx="151" cy="126" r="5.5" fill="none" stroke="#E8B85C" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="151" cy="126" r="5.5" fill="none" stroke="#B88930" stroke-width="1.2" opacity="0.45"/>
+  <!-- Tousled coral-red hair back silhouette -->
+  <path d="M47 105 C42 82, 54 55, 76 47 C84 39, 98 37, 110 42 C128 40, 146 53, 152 75 C158 84, 157 98, 151 107 Z" fill="#E87C7C" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Head shape -->
+  <path d="M55 103 C55 72, 74 58, 100 58 C126 58, 145 72, 145 103 C145 136, 126 157, 100 157 C74 157, 55 136, 55 103 Z" fill="#FDE6D4" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stylish tousled parted edgy bangs -->
+  <path d="M52 101 C49 77, 60 52, 84 46 C96 42, 108 42, 122 47 C140 53, 151 74, 148 100 C143 86, 134 75, 123 70 C125 80, 123 89, 118 96 C113 84, 106 75, 97 68 C94 79, 88 89, 80 95 C79 86, 77 77, 74 71 C65 77, 57 88, 52 101 Z" fill="#E87C7C" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Extra spiky crown tuft -->
+  <path d="M88 45 C92 38, 101 37, 106 43" fill="#E87C7C" stroke="#5A4A52" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle hair sheen -->
+  <path d="M72 59 C83 52, 97 50, 110 52" fill="none" stroke="#F4A5A5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 55 C128 58, 134 63, 138 70" fill="none" stroke="#F4A5A5" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <!-- Cute cool eyebrows peeking above perched oval sunglasses -->
+  <path d="M68 95 C74 91, 82 91, 87 94" fill="none" stroke="#5A4A52" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M113 94 C118 91, 126 91, 132 95" fill="none" stroke="#5A4A52" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Cheek blush -->
+  <ellipse cx="69" cy="128" rx="10" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="131" cy="128" rx="10" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Sleek thin retro oval sunglasses perched slightly on nose -->
+  <line x1="51" y1="109" x2="62" y2="112" stroke="#5A4A52" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="149" y1="109" x2="138" y2="112" stroke="#5A4A52" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M92 112 C96 109, 104 109, 108 112" fill="none" stroke="#5A4A52" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="77" cy="113" rx="16.5" ry="10.5" fill="#3E3A42" stroke="#5A4A52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="123" cy="113" rx="16.5" ry="10.5" fill="#3E3A42" stroke="#5A4A52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- White glint highlights on retro ovals -->
+  <path d="M68 115 L75 107" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.88"/>
+  <path d="M114 115 L121 107" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.88"/>
+  <!-- Cool playful smirk -->
+  <path d="M90 138 C98 142, 109 140, 115 133" fill="none" stroke="#5A4A52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

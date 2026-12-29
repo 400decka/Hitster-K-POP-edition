@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Main retriever head -->
+  <ellipse cx="100" cy="110" rx="54" ry="50" fill="#F5D69E" stroke="#B58A4A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Fluffy floppy ears -->
+  <path d="M54 78 C36 80 28 102 31 124 C33 136 42 142 50 137 C57 132 58 115 58 98 Z" fill="#E8BE7A" stroke="#B58A4A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M146 78 C164 80 172 102 169 124 C167 136 158 142 150 137 C143 132 142 115 142 98 Z" fill="#E8BE7A" stroke="#B58A4A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Soft head tuft -->
+  <path d="M90 61 C94 53 102 52 106 58 C110 54 114 57 111 63" fill="#F5D69E" stroke="#B58A4A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cream muzzle patch -->
+  <ellipse cx="100" cy="133" rx="25" ry="18" fill="#FFF3DC"/>
+  <!-- Cheek blush -->
+  <ellipse cx="64" cy="123" rx="10" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="123" rx="10" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Big happy sparkly dark eyes -->
+  <ellipse cx="77" cy="105" rx="9" ry="10" fill="#5A4329"/>
+  <circle cx="73.5" cy="101" r="3.4" fill="#FFFFFF"/>
+  <circle cx="80" cy="109" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="123" cy="105" rx="9" ry="10" fill="#5A4329"/>
+  <circle cx="119.5" cy="101" r="3.4" fill="#FFFFFF"/>
+  <circle cx="126" cy="109" r="1.6" fill="#FFFFFF"/>
+  <!-- Cheerful pink tongue -->
+  <path d="M94 134 C94 146 106 146 106 134 Z" fill="#F497A9" stroke="#B58A4A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Happy puppy smile -->
+  <path d="M86 130 Q93 137.5 100 128 Q107 137.5 114 130" fill="none" stroke="#B58A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny brown nose -->
+  <ellipse cx="100" cy="122" rx="7" ry="5" fill="#7A5430"/>
+  <ellipse cx="98" cy="120.5" rx="2.2" ry="1.2" fill="#A67E56"/>
+</svg>

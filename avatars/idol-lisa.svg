@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Sleek dark espresso bob hair back shape -->
+  <path d="M47 104 C46 66, 67 45, 100 45 C133 45, 154 66, 153 104 C153 134, 146 154, 133 158 L67 158 C54 154, 47 134, 47 104 Z" fill="#453835" stroke="#2F2523" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Head shape -->
+  <path d="M57 106 C57 78, 75 62, 100 62 C125 62, 143 78, 143 106 C143 137, 126 155, 100 155 C74 155, 57 137, 57 106 Z" fill="#FCE0CC" stroke="#2F2523" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Side bob framing cheeks inward -->
+  <path d="M52 94 C51 118, 56 142, 70 154 C61 142, 60 124, 62 94 Z" fill="#453835" stroke="#2F2523" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148 94 C149 118, 144 142, 130 154 C139 142, 140 124, 138 94 Z" fill="#453835" stroke="#2F2523" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Iconic thick straight full blunt bangs -->
+  <path d="M51 97 C51 64, 71 45, 100 45 C129 45, 149 64, 149 97 C134 95, 118 95, 100 95 C82 95, 66 95, 51 97 Z" fill="#453835" stroke="#2F2523" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle glossy hair sheen across bangs -->
+  <path d="M68 74 C82 71, 118 71, 132 74" fill="none" stroke="#6B5955" stroke-width="4.5" stroke-linecap="round" opacity="0.75"/>
+  <!-- Tiny natural bang parting lines -->
+  <path d="M84 95 L85 88" fill="none" stroke="#2F2523" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M116 95 L115 88" fill="none" stroke="#2F2523" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Soft rosy blush -->
+  <ellipse cx="70" cy="127" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="130" cy="127" rx="10.5" ry="6" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Big bright sparkling doe eyes with tiny lashes -->
+  <path d="M71 107 L65 103" fill="none" stroke="#2F2523" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M70 112 L64 111" fill="none" stroke="#2F2523" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="78" cy="112" rx="8" ry="9" fill="#2F2523"/>
+  <circle cx="75.5" cy="108.5" r="3.2" fill="#FFFFFF"/>
+  <circle cx="81" cy="115" r="1.6" fill="#FFFFFF"/>
+  <path d="M129 107 L135 103" fill="none" stroke="#2F2523" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M130 112 L136 111" fill="none" stroke="#2F2523" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="122" cy="112" rx="8" ry="9" fill="#2F2523"/>
+  <circle cx="119.5" cy="108.5" r="3.2" fill="#FFFFFF"/>
+  <circle cx="125" cy="115" r="1.6" fill="#FFFFFF"/>
+  <!-- Cheerful confident cute smile -->
+  <path d="M89 131 C93 139, 107 139, 111 131" fill="none" stroke="#2F2523" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

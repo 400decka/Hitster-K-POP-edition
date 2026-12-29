@@ -5,11 +5,14 @@
     SONGS,
     GENERATIONS,
     ZOE_ARTISTS,
+    ZOE_FANDOM_NAMES,
+    getSoloTopFandom,
     MusicPlayer,
     SFX,
     BeatlineGame,
     PLAYER_THEMES,
     PLAYER_EMOJIS,
+    PLAYER_AVATARS,
     MAX_TOKENS,
     getEligibleSongs,
     isGapSlotSelectable,
@@ -103,16 +106,25 @@
   };
 
   const DEFAULT_NAMES = ['Mina', 'Jungkook', 'Sora', 'Haneul'];
-  const EMOJI_POOL =
-    Array.isArray(PLAYER_EMOJIS) && PLAYER_EMOJIS.length
-      ? PLAYER_EMOJIS
-      : PLAYER_THEMES.map((t) => t.emoji);
+  const AVATAR_LIST =
+    Array.isArray(PLAYER_AVATARS) && PLAYER_AVATARS.length
+      ? PLAYER_AVATARS
+      : PLAYER_THEMES.map((t) => ({ id: t.avatar || t.emoji, name: t.name, group: '', src: `avatars/${t.avatar || t.emoji}.svg` }));
+  const AVATAR_MAP = new Map(AVATAR_LIST.map((a) => [a.id, a]));
+  const EMOJI_POOL = AVATAR_LIST.map((a) => a.id);
   const VALID_EMOJIS = new Set(EMOJI_POOL);
+
+  function renderAvatarHtml(avatarId, extraClass) {
+    const info = AVATAR_MAP.get(avatarId) || AVATAR_LIST[0];
+    if (!info) return '';
+    const cls = extraClass ? `avatar-img ${extraClass}` : 'avatar-img';
+    return `<img src="${escapeHtml(info.src)}" alt="${escapeHtml(info.name)}" class="${cls}" draggable="false" />`;
+  }
 
   function loadInitialPlayerEmojis() {
     const saved = readSessionList(PLAYER_EMOJIS_KEY);
     return PLAYER_THEMES.map((theme, idx) =>
-      saved[idx] && VALID_EMOJIS.has(saved[idx]) ? saved[idx] : theme.emoji
+      saved[idx] && VALID_EMOJIS.has(saved[idx]) ? saved[idx] : theme.avatar || theme.emoji
     );
   }
 
@@ -958,7 +970,7 @@
           aria-label="Játékos ${i + 1} ikonjának választása"
           aria-expanded="${isPickerOpen}"
         >
-          <span class="player-avatar-emoji">${escapeHtml(currentEmoji)}</span>
+          <span class="player-avatar-emoji">${renderAvatarHtml(currentEmoji)}</span>
         </button>
         <input
           type="text"
@@ -1028,17 +1040,20 @@
 
         const grid = document.createElement('div');
         grid.className = 'emoji-grid';
-        EMOJI_POOL.forEach((emoji) => {
+        EMOJI_POOL.forEach((avatarId) => {
+          const info = AVATAR_MAP.get(avatarId);
           const opt = document.createElement('button');
           opt.type = 'button';
-          const isSelected = emoji === currentEmoji;
-          const isOther = !isSelected && usedByOthers.has(emoji);
+          const isSelected = avatarId === currentEmoji;
+          const isOther = !isSelected && usedByOthers.has(avatarId);
           opt.className = `emoji-option${isSelected ? ' is-selected' : ''}${isOther ? ' is-used-by-other' : ''}`;
-          opt.textContent = emoji;
-          opt.title = isSelected ? 'Kiválasztott ikon' : isOther ? 'Másik játékosnál aktív' : 'Kiválasztás';
+          opt.innerHTML = renderAvatarHtml(avatarId);
+          const label = info ? `${info.name}${info.group ? ` (${info.group})` : ''}` : avatarId;
+          opt.title = isSelected ? `${label} — Kiválasztva` : isOther ? `${label} — Másik játékosnál aktív` : label;
+          opt.setAttribute('aria-label', label);
           opt.addEventListener('click', () => {
             SFX.click();
-            setupConfig.playerEmojis[i] = emoji;
+            setupConfig.playerEmojis[i] = avatarId;
             persistPlayerEmojis();
             openEmojiPickerIndex = null;
             renderPlayerInputs();
@@ -1113,7 +1128,7 @@
       card.innerHTML = `
         <div class="score-left">
           <div class="score-avatar" style="background:${p.theme.glow}; border:1px solid ${p.theme.color};">
-            ${p.theme.emoji}
+            ${renderAvatarHtml(p.theme.avatar || p.theme.emoji)}
           </div>
           <div class="score-name-wrap">
             <div class="score-name">${escapeHtml(p.name)}</div>
@@ -1147,7 +1162,7 @@
       card.innerHTML = `
         <div class="score-left">
           <div class="score-avatar" style="background:${p.theme.glow}; border:1px solid ${p.theme.color};">
-            ${p.theme.emoji}
+            ${renderAvatarHtml(p.theme.avatar || p.theme.emoji)}
           </div>
           <div class="score-name-wrap">
             <div class="score-name">${escapeHtml(p.name)}</div>
@@ -1192,7 +1207,7 @@
       snap.players.forEach((p) => {
         const tab = document.createElement('button');
         tab.className = `tl-tab ${p.id === viewedPlayer.id ? 'active' : ''}`;
-        tab.textContent = `${p.theme.emoji} ${p.name} (${p.timeline.length})`;
+        tab.innerHTML = `${renderAvatarHtml(p.theme.avatar || p.theme.emoji, 'avatar-img-inline')} ${escapeHtml(p.name)} (${p.timeline.length})`;
         tab.addEventListener('click', () => {
           SFX.click();
           inspectingPlayerId = p.id === active.id ? null : p.id;
@@ -1400,7 +1415,7 @@
     showScreen('game');
     const active = snap.activePlayer;
 
-    el.turnBadge.textContent = `${snap.roundNumber}. kör · ${active.theme.emoji} ${active.name}`;
+    el.turnBadge.innerHTML = `${snap.roundNumber}. kör · ${renderAvatarHtml(active.theme.avatar || active.theme.emoji, 'avatar-img-inline')} ${escapeHtml(active.name)}`;
     el.turnBadge.style.borderColor = active.theme.color;
     el.turnBadge.classList.toggle('is-final-round', Boolean(snap.finalRoundTriggered));
     el.finalRoundBadge.classList.toggle('hidden', !snap.finalRoundTriggered);
@@ -1472,7 +1487,7 @@
         btn.className = `steal-player-btn ${isSelecting ? 'selecting' : ''} ${existingSteal ? 'placed' : ''}`;
 
         if (existingSteal) {
-          btn.innerHTML = `${opp.theme.emoji} ${escapeHtml(opp.name)} — <strong>Rablás letéve ✓</strong> (visszavonás)`;
+          btn.innerHTML = `${renderAvatarHtml(opp.theme.avatar || opp.theme.emoji, 'avatar-img-inline')} ${escapeHtml(opp.name)} — <strong>Rablás letéve ✓</strong> (visszavonás)`;
           btn.addEventListener('click', () => {
             SFX.click();
             game.cancelSteal(opp.id);
@@ -1482,7 +1497,7 @@
         } else {
           const canAfford = opp.tokens >= 1;
           btn.disabled = !canAfford;
-          btn.innerHTML = `${opp.theme.emoji} ${escapeHtml(opp.name)} (${opp.tokens} 🪙) — ${
+          btn.innerHTML = `${renderAvatarHtml(opp.theme.avatar || opp.theme.emoji, 'avatar-img-inline')} ${escapeHtml(opp.name)} (${opp.tokens} 🪙) — ${
             isSelecting ? 'Válassz helyet lent!' : 'Rablás! (1 🪙)'
           }`;
           btn.addEventListener('click', () => {
@@ -1695,10 +1710,14 @@
       const attempts = correct + wrong;
       const accuracy = attempts > 0 ? Math.round((correct / attempts) * 100) : 100;
 
-      el.victoryBadge.textContent = isNewRecord
+      const topFandom = typeof getSoloTopFandom === 'function' ? getSoloTopFandom(champ) : null;
+
+      el.victoryBadge.textContent = topFandom
+        ? `${isNewRecord ? '🔥 ÚJ REKORD' : '🏆 SZÓLÓ EREDMÉNY'} · IGAZI ${topFandom.fandom.toUpperCase()}`
+        : isNewRecord
         ? '🔥 ÚJ EGYÉNI REKORD · SZÓLÓ BAJNOK'
         : '🏆 SZÓLÓ EREDMÉNY · K-POP BEATLINE';
-      el.victoryName.textContent = `${champ.theme.emoji} ${champ.name} — ${totalScore} pont!`;
+      el.victoryName.innerHTML = `${renderAvatarHtml(champ.theme.avatar || champ.theme.emoji, 'avatar-img-victory')} ${escapeHtml(champ.name)} — ${totalScore} pont!`;
       el.victorySub.textContent =
         modePrefix +
         (snap.exhaustedGameEnd
@@ -1721,12 +1740,22 @@
           : '🔁 Új kör (automatikus újrakeveréssel)';
       el.btnPlayAgainFullDeck.disabled = snap.sessionUsedCount <= 0;
 
+      const fandomCardHtml = topFandom
+        ? `
+        <div class="v-stat-card is-fandom" style="border-color:${champ.theme.color}">
+          <div class="v-stat-name">💖 Fandom rang</div>
+          <div class="v-stat-value">Igazi ${escapeHtml(topFandom.fandom)}!</div>
+          <div class="v-stat-line">Legtöbb pont: <strong>${escapeHtml(topFandom.artist)}</strong> (+${topFandom.points} pt · ${topFandom.songs} dal)</div>
+        </div>`
+        : '';
+
       el.victoryStats.innerHTML = `
         <div class="v-stat-card is-winner" style="border-color:${champ.theme.color}">
           <div class="v-stat-name">🏆 Összpontszám</div>
           <div class="v-stat-value">${totalScore} pont</div>
           <div class="v-stat-line">Egyéni rekord: <strong>${best} pt</strong>${isNewRecord ? ' 🔥' : ''} · Zseton: ${champ.tokens} 🪙</div>
         </div>
+        ${fandomCardHtml}
         <div class="v-stat-card">
           <div class="v-stat-name">📍 Idővonal pontosság</div>
           <div class="v-stat-value">${accuracy}% (${correct} / ${attempts})</div>
@@ -1753,7 +1782,7 @@
     }
 
     if (isTie) {
-      const winnerNames = formatNamesList(winners.map((w) => `${w.theme.emoji} ${w.name}`));
+      const winnerNames = formatNamesList(winners.map((w) => escapeHtml(w.name)));
       el.victoryBadge.textContent = 'MEGOSZTOTT GYŐZELEM · K-POP BEATLINE BAJNOKOK';
       el.victoryName.textContent = `👑 Megosztott győzelem! ${winnerNames} a K-Pop Beatline Bajnokok!`;
       el.victorySub.textContent =
@@ -1763,7 +1792,7 @@
           : `${winners.length} játékos egyenlő kártyaszámmal (${champ.timeline.length} kártya) zárta az utolsó kört ${snap.roundNumber} kör alatt!`);
     } else if (champ) {
       el.victoryBadge.textContent = 'GYŐZTES · K-POP BEATLINE BAJNOK';
-      el.victoryName.textContent = `👑 ${champ.theme.emoji} ${champ.name} a K-Pop Beatline Bajnok!`;
+      el.victoryName.innerHTML = `👑 ${renderAvatarHtml(champ.theme.avatar || champ.theme.emoji, 'avatar-img-victory')} ${escapeHtml(champ.name)} a K-Pop Beatline Bajnok!`;
       el.victorySub.textContent =
         modePrefix +
         (snap.exhaustedGameEnd
@@ -1794,7 +1823,7 @@
         const isWinner = winnerIdSet.has(p.id);
         return `
         <div class="v-stat-card${isWinner ? ' is-winner' : ''}" style="border-color:${isWinner ? p.theme.color : 'rgba(255,255,255,0.1)'}">
-          <div class="v-stat-name">${isWinner ? '👑 ' : `${idx + 1}. `}${p.theme.emoji} ${escapeHtml(p.name)}</div>
+          <div class="v-stat-name">${isWinner ? '👑 ' : `${idx + 1}. `}${renderAvatarHtml(p.theme.avatar || p.theme.emoji, 'avatar-img-inline')} ${escapeHtml(p.name)}</div>
           <div class="v-stat-line">Kártyák: <strong>${p.timeline.length} / ${snap.targetCards}</strong> · Zseton: ${p.tokens} 🪙</div>
           <div class="v-stat-line">Helyes: ${p.stats.correct} · Rablás: ${p.stats.stealsWon} · Bónusz: ${p.stats.bonusTokens}</div>
         </div>
@@ -1810,7 +1839,7 @@
           (w) => `
           <div class="victory-co-winner-block">
             <div class="victory-co-winner-label" style="color:${w.theme.color}">
-              👑 ${w.theme.emoji} ${escapeHtml(w.name)} (${w.timeline.length} kártya)
+              👑 ${renderAvatarHtml(w.theme.avatar || w.theme.emoji, 'avatar-img-inline')} ${escapeHtml(w.name)} (${w.timeline.length} kártya)
             </div>
             <div class="victory-timeline-row">
               ${renderTimelineCardsHtml(w.timeline)}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Ears -->
+  <path d="M56 78 L46 32 C45 27 50 24 54 27 L84 54 Z" fill="#B9C7D6" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 72 L53 40 L78 58 Z" fill="#D9E2EC" stroke="#5F6E82" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 78 L154 32 C155 27 150 24 146 27 L116 54 Z" fill="#B9C7D6" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M140 72 L147 40 L122 58 Z" fill="#D9E2EC" stroke="#5F6E82" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Fluffy Wolf Head -->
+  <path d="M100 50 C128 50 150 67 155 92 L166 102 C160 110 157 112 154 114 L161 128 C148 148 126 164 100 164 C74 164 52 148 39 128 L46 114 C43 112 40 110 34 102 L45 92 C50 67 72 50 100 50 Z" fill="#B9C7D6" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- White Muzzle and Lower Cheeks -->
+  <path d="M100 102 C110 102 120 108 131 114 C143 120 151 121 157 127 C146 146 125 162 100 162 C75 162 54 146 43 127 C49 121 57 120 69 114 C80 108 90 102 100 102 Z" fill="#FFFFFF"/>
+  <!-- Forehead Tuft -->
+  <path d="M90 52 C92 43 97 38 100 44 C103 36 110 37 109 47 C113 44 116 49 112 54" fill="#B9C7D6" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Redraw Outer Head Stroke over Muzzle seam -->
+  <path d="M100 50 C128 50 150 67 155 92 L166 102 C160 110 157 112 154 114 L161 128 C148 148 126 164 100 164 C74 164 52 148 39 128 L46 114 C43 112 40 110 34 102 L45 92 C50 67 72 50 100 50 Z" fill="none" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cheek Blush -->
+  <ellipse cx="64" cy="124" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="124" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Happy Crescent Eyes -->
+  <path d="M68 106 C72 98 83 98 87 106" fill="none" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M113 106 C117 98 128 98 132 106" fill="none" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cute Nose -->
+  <path d="M93 116 C93 113 107 113 107 116 C107 120 103 124 100 124 C97 124 93 120 93 116 Z" fill="#5F6E82"/>
+  <!-- Cute w Smile -->
+  <path d="M100 124 L100 129 M88 132 C91 138 97 137 100 129 C103 137 109 138 112 132" fill="none" stroke="#5F6E82" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

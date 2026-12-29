@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Tiny Rounded Ears -->
+  <circle cx="52" cy="68" r="16" fill="#F2C6A0" stroke="#B37C54" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="54" cy="69" r="8" fill="#E3AB80"/>
+  <circle cx="148" cy="68" r="16" fill="#F2C6A0" stroke="#B37C54" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="146" cy="69" r="8" fill="#E3AB80"/>
+  <!-- Warm Peach-Brown Quokka Head with Puffy Cheeks -->
+  <path d="M100 56 C131 56 150 75 153 102 C164 112 167 132 155 147 C144 160 124 162 100 162 C76 162 56 160 45 147 C33 132 36 112 47 102 C50 75 69 56 100 56 Z" fill="#F2C6A0" stroke="#B37C54" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cheek Blush -->
+  <ellipse cx="59" cy="129" rx="12" ry="7" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="141" cy="129" rx="12" ry="7" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Big Sparkly Dark Eyes -->
+  <ellipse cx="75" cy="107" rx="9" ry="10" fill="#5C3D2E"/>
+  <circle cx="72" cy="103" r="3.4" fill="#FFFFFF"/>
+  <circle cx="78" cy="110" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="125" cy="107" rx="9" ry="10" fill="#5C3D2E"/>
+  <circle cx="122" cy="103" r="3.4" fill="#FFFFFF"/>
+  <circle cx="128" cy="110" r="1.6" fill="#FFFFFF"/>
+  <!-- Tiny Dark Nose -->
+  <ellipse cx="100" cy="120" rx="6.5" ry="4.5" fill="#5C3D2E"/>
+  <!-- Cute Buck-Tooth Smile -->
+  <rect x="94.5" y="135" width="5.5" height="7" rx="1.2" fill="#FFFFFF" stroke="#B37C54" stroke-width="2.4" stroke-linejoin="round"/>
+  <rect x="100" y="135" width="5.5" height="7" rx="1.2" fill="#FFFFFF" stroke="#B37C54" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M100 124.5 L100 131 M84 130 C89 138 111 138 116 130" fill="none" stroke="#B37C54" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

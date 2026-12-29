@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Tall Bunny Ears -->
+  <path d="M72 86 C60 56 54 26 68 23 C82 20 88 52 88 80 Z" fill="#FDD8E1" stroke="#D97994" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M73 75 C65 54 62 35 69 33 C76 31 81 51 82 73 Z" fill="#F7A9BC"/>
+  <path d="M128 86 C140 56 146 26 132 23 C118 20 112 52 112 80 Z" fill="#FDD8E1" stroke="#D97994" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M127 75 C135 54 138 35 131 33 C124 31 119 51 118 73 Z" fill="#F7A9BC"/>
+  <!-- Pastel Pink Pig-Bunny Head -->
+  <path d="M100 72 C136 72 158 94 158 124 C158 152 134 170 100 170 C66 170 42 152 42 124 C42 94 64 72 100 72 Z" fill="#FDD8E1" stroke="#D97994" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cheek Blush -->
+  <ellipse cx="61" cy="134" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="139" cy="134" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Happy Crescent Eyes -->
+  <path d="M66 116 C70 108 81 108 85 116" fill="none" stroke="#D97994" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115 116 C119 108 130 108 134 116" fill="none" stroke="#D97994" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cute Oval Pig Snout -->
+  <ellipse cx="100" cy="132" rx="17" ry="11.5" fill="#F9A9BE" stroke="#D97994" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="94" cy="132" rx="2.6" ry="4" fill="#D97994"/>
+  <ellipse cx="106" cy="132" rx="2.6" ry="4" fill="#D97994"/>
+  <!-- Cute Smile -->
+  <path d="M90 149 C94 155 106 155 110 149" fill="none" stroke="#D97994" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

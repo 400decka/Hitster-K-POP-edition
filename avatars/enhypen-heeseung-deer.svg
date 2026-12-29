@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Small adorable rounded cream antlers -->
+  <path d="M77 67 C73 53 69 44 65 36 C63 32 58 34 60 38 C63 45 66 52 67 59 C62 56 58 53 54 51 C50 49 48 54 52 57 C58 60 64 63 70 69 Z" fill="#FFF2E2" stroke="#9E7D63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M123 67 C127 53 131 44 135 36 C137 32 142 34 140 38 C137 45 134 52 133 59 C138 56 142 53 146 51 C150 49 152 54 148 57 C142 60 136 63 130 69 Z" fill="#FFF2E2" stroke="#9E7D63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Gentle rounded ears -->
+  <path d="M53 98 C35 90 25 78 29 69 C33 61 52 64 68 78 Z" fill="#E8CCB0" stroke="#9E7D63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M147 98 C165 90 175 78 171 69 C167 61 148 64 132 78 Z" fill="#E8CCB0" stroke="#9E7D63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner ears -->
+  <path d="M54 91 C41 85 35 77 37 72 C40 68 51 71 61 81 Z" fill="#F5C4C4"/>
+  <path d="M146 91 C159 85 165 77 163 72 C160 68 149 71 139 81 Z" fill="#F5C4C4"/>
+  <!-- Deer head -->
+  <path d="M100 62 C131 62 152 84 152 115 C152 146 130 165 100 165 C70 165 48 146 48 115 C48 84 69 62 100 62 Z" fill="#E8CCB0" stroke="#9E7D63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Subtle cream forehead spots -->
+  <ellipse cx="100" cy="79" rx="5.5" ry="4" fill="#FFF2E2"/>
+  <ellipse cx="83" cy="85" rx="4.5" ry="3.2" fill="#FFF2E2"/>
+  <ellipse cx="117" cy="85" rx="4.5" ry="3.2" fill="#FFF2E2"/>
+  <!-- Cream lower muzzle patch -->
+  <ellipse cx="100" cy="138" rx="23" ry="17" fill="#FFF2E2"/>
+  <!-- Cheek blush -->
+  <ellipse cx="64" cy="127" rx="10" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="127" rx="10" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Soft big dark sparkly eyes -->
+  <ellipse cx="77" cy="112" rx="9" ry="10" fill="#4F3D31"/>
+  <circle cx="73.5" cy="108" r="3.4" fill="#FFFFFF"/>
+  <circle cx="80" cy="116" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="123" cy="112" rx="9" ry="10" fill="#4F3D31"/>
+  <circle cx="119.5" cy="108" r="3.4" fill="#FFFFFF"/>
+  <circle cx="126" cy="116" r="1.6" fill="#FFFFFF"/>
+  <!-- Tiny brown nose -->
+  <ellipse cx="100" cy="131" rx="6.5" ry="4.5" fill="#7D5841"/>
+  <ellipse cx="98" cy="129.5" rx="2" ry="1.1" fill="#A98268"/>
+  <!-- Gentle smile -->
+  <path d="M92 140 Q96 144.5 100 139.5 Q104 144.5 108 140" fill="none" stroke="#9E7D63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Ears -->
+  <circle cx="48" cy="112" r="13" fill="#FCE0CC" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 109 C47 109, 49 112, 48 116" fill="none" stroke="#2D323B" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="152" cy="112" r="13" fill="#FCE0CC" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M156 109 C153 109, 151 112, 152 116" fill="none" stroke="#2D323B" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  <!-- Hair back volume -->
+  <path d="M51 98 C49 74, 65 48, 100 48 C135 48, 151 74, 149 98 Z" fill="#414854" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Head shape (slightly rounded wide cheerful face) -->
+  <path d="M52 104 C52 72, 72 58, 100 58 C128 58, 148 72, 148 104 C148 136, 129 156, 100 156 C71 156, 52 136, 52 104 Z" fill="#FCE0CC" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Slicked-back hair front cap with widow's peak hint -->
+  <path d="M52 102 C52 76, 62 49, 100 48 C138 49, 148 76, 148 102 C145 86, 136 74, 122 69 C112 65, 105 70, 100 73 C95 70, 88 65, 78 69 C64 74, 55 86, 52 102 Z" fill="#414854" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Slick side sheen highlights -->
+  <path d="M71 61 C82 55, 96 53, 110 55" fill="none" stroke="#687285" stroke-width="4" stroke-linecap="round"/>
+  <path d="M62 72 C68 66, 76 63, 85 62" fill="none" stroke="#687285" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <!-- Cheek blush -->
+  <ellipse cx="69" cy="126" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="131" cy="126" rx="11" ry="6.5" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Iconic Gangnam Style sleek rectangular wayfarer sunglasses -->
+  <line x1="49" y1="98" x2="57" y2="99" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="151" y1="98" x2="143" y2="99" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="94" y1="98" x2="106" y2="98" stroke="#2D323B" stroke-width="5" stroke-linecap="round"/>
+  <path d="M56 96 C56 93, 58 92, 62 92 L92 92 C95 92, 97 94, 96 97 L94 111 C93 116, 89 119, 82 119 L68 119 C61 119, 57 115, 56 109 Z" fill="#343A45" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 96 C144 93, 142 92, 138 92 L108 92 C105 92, 103 94, 104 97 L106 111 C107 116, 111 119, 118 119 L132 119 C139 119, 143 115, 144 109 Z" fill="#343A45" stroke="#2D323B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Slight white frame dot accents typical of classic Gangnam Style shades -->
+  <line x1="56" y1="97" x2="62" y2="97" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <line x1="144" y1="97" x2="138" y2="97" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <!-- Crisp angled white highlight bars on lenses -->
+  <path d="M64 113 L76 97" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.88"/>
+  <path d="M72 115 L81 102" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.58"/>
+  <path d="M114 113 L126 97" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.88"/>
+  <path d="M122 115 L131 102" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.58"/>
+  <!-- Tiny cute eyebrows peeking slightly over sunglasses -->
+  <path d="M67 84 C73 81, 81 81, 87 84" fill="none" stroke="#2D323B" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M113 84 C119 81, 127 81, 133 84" fill="none" stroke="#2D323B" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Big cheerful confident grin -->
+  <path d="M81 132 C89 135, 111 135, 119 132 C117 146, 83 146, 81 132 Z" fill="#FFFFFF" stroke="#2D323B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M84 139 C91 144, 109 144, 116 139" fill="#E88B97" stroke="none"/>
+  <path d="M81 132 C89 135, 111 135, 119 132 C117 146, 83 146, 81 132 Z" fill="none" stroke="#2D323B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny cute peeking bow tie at bottom edge of chin -->
+  <path d="M100 156 L82 148 C80 147, 78 149, 78 151 L78 164 C78 166, 80 168, 82 167 L100 159 Z" fill="#414854" stroke="#2D323B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 156 L118 148 C120 147, 122 149, 122 151 L122 164 C122 166, 120 168, 118 167 L100 159 Z" fill="#414854" stroke="#2D323B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="100" cy="157.5" r="5" fill="#525B6B" stroke="#2D323B" stroke-width="4"/>
+</svg>

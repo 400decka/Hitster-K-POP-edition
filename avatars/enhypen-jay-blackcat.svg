@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" fill="#FAF6F0"/>
+  <!-- Pointed black cat ears -->
+  <path d="M51 86 L43 38 C42 32 50 29 55 34 L85 62 Z" fill="#5A6270" stroke="#39404B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M149 86 L157 38 C158 32 150 29 145 34 L115 62 Z" fill="#5A6270" stroke="#39404B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner ears -->
+  <path d="M57 76 L52 46 C52 43 55 42 58 44 L77 62 Z" fill="#D9A7B2"/>
+  <path d="M143 76 L148 46 C148 43 145 42 142 44 L123 62 Z" fill="#D9A7B2"/>
+  <!-- Main head -->
+  <ellipse cx="100" cy="112" rx="59" ry="50" fill="#5A6270" stroke="#39404B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Soft subtle cheek tufts -->
+  <path d="M44 122 L37 125 L48 134" fill="#5A6270" stroke="#39404B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M156 122 L163 125 L152 134" fill="#5A6270" stroke="#39404B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Cheek blush -->
+  <ellipse cx="64" cy="124" rx="10" ry="6.2" fill="#F7B7C4" opacity="0.55"/>
+  <ellipse cx="136" cy="124" rx="10" ry="6.2" fill="#F7B7C4" opacity="0.55"/>
+  <!-- Cool warm amber-gold sparkly eyes -->
+  <ellipse cx="76" cy="108" rx="9" ry="10" fill="#F2C166" stroke="#39404B" stroke-width="3"/>
+  <ellipse cx="76" cy="108.5" rx="4.6" ry="6.2" fill="#2F3540"/>
+  <circle cx="72.5" cy="103.5" r="2.8" fill="#FFFFFF"/>
+  <circle cx="79" cy="112.5" r="1.4" fill="#FFFFFF"/>
+  <ellipse cx="124" cy="108" rx="9" ry="10" fill="#F2C166" stroke="#39404B" stroke-width="3"/>
+  <ellipse cx="124" cy="108.5" rx="4.6" ry="6.2" fill="#2F3540"/>
+  <circle cx="120.5" cy="103.5" r="2.8" fill="#FFFFFF"/>
+  <circle cx="127" cy="112.5" r="1.4" fill="#FFFFFF"/>
+  <!-- Tiny cute pink-mauve nose -->
+  <path d="M96 119.5 Q100 116.5 104 119.5 Q100 124.2 96 119.5 Z" fill="#D9A7B2"/>
+  <!-- Cute confident smirk -->
+  <path d="M91 129.5 Q101 134 111 126" fill="none" stroke="#39404B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Tiny whiskers -->
+  <line x1="33" y1="112" x2="49" y2="115" stroke="#39404B" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="31" y1="122" x2="48" y2="122" stroke="#39404B" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="167" y1="112" x2="151" y2="115" stroke="#39404B" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="169" y1="122" x2="152" y2="122" stroke="#39404B" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

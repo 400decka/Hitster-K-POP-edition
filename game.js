@@ -26,20 +26,71 @@ window.KpopBeatline = window.KpopBeatline || {};
   ];
   const ZOE_ARTIST_SET = new Set(ZOE_ARTISTS);
 
-  const PLAYER_THEMES = [
-    { id: 'pink', name: 'Neon Pink', color: '#ff3d9a', glow: 'rgba(255, 61, 154, 0.45)', emoji: '💖' },
-    { id: 'cyan', name: 'Electric Cyan', color: '#00e5ff', glow: 'rgba(0, 229, 255, 0.45)', emoji: '⚡' },
-    { id: 'violet', name: 'Seoul Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', emoji: '💜' },
-    { id: 'gold', name: 'Lightstick Gold', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', emoji: '🌟' }
+  const ZOE_FANDOM_NAMES = {
+    'Stray Kids': 'STAY',
+    ATEEZ: 'ATINY',
+    ENHYPEN: 'ENGENE',
+    ITZY: 'MIDZY',
+    ILLIT: 'GLLIT',
+    P1Harmony: 'P1ece',
+    KATSEYE: 'EYEKONS',
+    'LE SSERAFIM': 'FEARNOT',
+    aespa: 'MY',
+    BLACKPINK: 'BLINK',
+    NMIXX: 'NSWER'
+  };
+
+  const PLAYER_AVATARS = [
+    { id: 'skz-wolfchan', name: 'Wolf Chan', group: 'Stray Kids', src: 'avatars/skz-wolfchan.svg' },
+    { id: 'skz-leebit', name: 'Leebit', group: 'Stray Kids', src: 'avatars/skz-leebit.svg' },
+    { id: 'skz-dwaekki', name: 'DWAEKKI', group: 'Stray Kids', src: 'avatars/skz-dwaekki.svg' },
+    { id: 'skz-jiniret', name: 'Jiniret', group: 'Stray Kids', src: 'avatars/skz-jiniret.svg' },
+    { id: 'skz-hanquokka', name: 'HAN QUOKKA', group: 'Stray Kids', src: 'avatars/skz-hanquokka.svg' },
+    { id: 'skz-bbokari', name: 'BbokAri', group: 'Stray Kids', src: 'avatars/skz-bbokari.svg' },
+    { id: 'skz-puppym', name: 'PuppyM', group: 'Stray Kids', src: 'avatars/skz-puppym.svg' },
+    { id: 'skz-foxiny', name: 'FoxI.Ny', group: 'Stray Kids', src: 'avatars/skz-foxiny.svg' },
+    { id: 'enhypen-jungwon-cat', name: 'Jungwon (Cica)', group: 'ENHYPEN', src: 'avatars/enhypen-jungwon-cat.svg' },
+    { id: 'enhypen-heeseung-deer', name: 'Heeseung (Szarvas)', group: 'ENHYPEN', src: 'avatars/enhypen-heeseung-deer.svg' },
+    { id: 'enhypen-jay-blackcat', name: 'Jay (Fekete cica)', group: 'ENHYPEN', src: 'avatars/enhypen-jay-blackcat.svg' },
+    { id: 'enhypen-jake-retriever', name: 'Jake (Retriever)', group: 'ENHYPEN', src: 'avatars/enhypen-jake-retriever.svg' },
+    { id: 'enhypen-sunghoon-penguin', name: 'Sunghoon (Pingvin)', group: 'ENHYPEN', src: 'avatars/enhypen-sunghoon-penguin.svg' },
+    { id: 'enhypen-sunoo-fox', name: 'Sunoo (Róka)', group: 'ENHYPEN', src: 'avatars/enhypen-sunoo-fox.svg' },
+    { id: 'enhypen-niki-cheetah', name: 'Ni-ki (Gepárd)', group: 'ENHYPEN', src: 'avatars/enhypen-niki-cheetah.svg' },
+    { id: 'idol-psy', name: 'PSY', group: 'K-pop ikon', src: 'avatars/idol-psy.svg' },
+    { id: 'idol-gdragon', name: 'G-Dragon', group: 'K-pop ikon', src: 'avatars/idol-gdragon.svg' },
+    { id: 'idol-jennie', name: 'Jennie', group: 'K-pop ikon', src: 'avatars/idol-jennie.svg' },
+    { id: 'idol-lisa', name: 'Lisa', group: 'K-pop ikon', src: 'avatars/idol-lisa.svg' },
+    { id: 'idol-chaeryeong', name: 'Chaeryeong', group: 'K-pop ikon', src: 'avatars/idol-chaeryeong.svg' }
   ];
 
-  const PLAYER_EMOJIS = [
-    '💖', '⚡', '💜', '🌟', '🎤', '🎧', '💿', '🔥',
-    '👑', '🦋', '🌸', '🍒', '🍓', '🍑', '🦊', '🐱',
-    '🐰', '🐻', '🐶', '🐼', '🐯', '🦄', '🌙', '✨',
-    '🌈', '🪩', '🎸', '🎹', '💎', '🎀', '🧸', '🍀',
-    '🧋', '🍡', '🍜', '🚀', '🛸', '🎯', '🏆', '🎭'
+  const PLAYER_AVATAR_MAP = new Map(PLAYER_AVATARS.map((a) => [a.id, a]));
+
+  const PLAYER_THEMES = [
+    { id: 'pink', name: 'Neon Pink', color: '#ff3d9a', glow: 'rgba(255, 61, 154, 0.45)', emoji: 'skz-wolfchan', avatar: 'skz-wolfchan' },
+    { id: 'cyan', name: 'Electric Cyan', color: '#00e5ff', glow: 'rgba(0, 229, 255, 0.45)', emoji: 'enhypen-jungwon-cat', avatar: 'enhypen-jungwon-cat' },
+    { id: 'violet', name: 'Seoul Violet', color: '#a855f7', glow: 'rgba(168, 85, 247, 0.45)', emoji: 'idol-jennie', avatar: 'idol-jennie' },
+    { id: 'gold', name: 'Lightstick Gold', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', emoji: 'idol-psy', avatar: 'idol-psy' }
   ];
+
+  const PLAYER_EMOJIS = PLAYER_AVATARS.map((a) => a.id);
+
+  function getSoloTopFandom(player) {
+    if (!player || !player.stats || !player.stats.artistScores) return null;
+    const entries = Object.entries(player.stats.artistScores)
+      .filter(([artist, info]) => {
+        const pts = info && typeof info.points === 'number' ? info.points : 0;
+        return Boolean(ZOE_FANDOM_NAMES[artist]) && pts > 0;
+      })
+      .map(([artist, info]) => ({
+        artist,
+        fandom: ZOE_FANDOM_NAMES[artist],
+        points: info.points || 0,
+        songs: info.songs || 0
+      }));
+    if (entries.length === 0) return null;
+    entries.sort((a, b) => b.points - a.points || b.songs - a.songs || a.artist.localeCompare(b.artist));
+    return entries[0];
+  }
 
   const GUESS_ALIAS_MAP = {
     skz: 'stray kids',
@@ -614,11 +665,12 @@ window.KpopBeatline = window.KpopBeatline || {};
       // Initialize players first so auto-reshuffle during start-card dealing knows already-dealt cards
       this.players = cleanNames.map((name, idx) => {
         const baseTheme = PLAYER_THEMES[idx % PLAYER_THEMES.length];
-        const customEmoji =
+        const rawAvatar =
           Array.isArray(playerEmojis) && typeof playerEmojis[idx] === 'string' && playerEmojis[idx].trim()
             ? playerEmojis[idx].trim()
-            : baseTheme.emoji;
-        const theme = { ...baseTheme, emoji: customEmoji };
+            : baseTheme.avatar;
+        const customAvatar = PLAYER_AVATAR_MAP.has(rawAvatar) ? rawAvatar : baseTheme.avatar;
+        const theme = { ...baseTheme, emoji: customAvatar, avatar: customAvatar };
         return {
           id: `p${idx + 1}`,
           index: idx,
@@ -639,7 +691,8 @@ window.KpopBeatline = window.KpopBeatline || {};
             datePoints: 0,
             artistHits: 0,
             titleHits: 0,
-            albumHits: 0
+            albumHits: 0,
+            artistScores: {}
           }
         };
       });
@@ -943,6 +996,14 @@ window.KpopBeatline = window.KpopBeatline || {};
 
       active.score += turnTotal;
       active.stats.datePoints += dateResult.points;
+      if (song && song.artist) {
+        if (!active.stats.artistScores) active.stats.artistScores = {};
+        if (!active.stats.artistScores[song.artist]) {
+          active.stats.artistScores[song.artist] = { points: 0, songs: 0 };
+        }
+        active.stats.artistScores[song.artist].points += turnTotal;
+        active.stats.artistScores[song.artist].songs += 1;
+      }
       if (dateResult.tier === 'exact') active.stats.exactDateHits += 1;
       else if (dateResult.tier === 'month') active.stats.closeDateHits += 1;
       else if (dateResult.tier === 'year') active.stats.yearDateHits += 1;
@@ -1025,6 +1086,13 @@ window.KpopBeatline = window.KpopBeatline || {};
       entry.awarded = nextAwarded;
       soloScoring.turnTotal = Math.max(0, soloScoring.turnTotal + delta);
       active.score = Math.max(0, active.score + delta);
+      const resArtist = this.lastResolution.song && this.lastResolution.song.artist;
+      if (resArtist && active.stats.artistScores && active.stats.artistScores[resArtist]) {
+        active.stats.artistScores[resArtist].points = Math.max(
+          0,
+          active.stats.artistScores[resArtist].points + delta
+        );
+      }
 
       const statKey = `${field}Hits`;
       if (typeof active.stats[statKey] === 'number') {
@@ -1250,8 +1318,11 @@ window.KpopBeatline = window.KpopBeatline || {};
   window.KpopBeatline.MAX_TOKENS = MAX_TOKENS;
   window.KpopBeatline.PLAYER_THEMES = PLAYER_THEMES;
   window.KpopBeatline.PLAYER_EMOJIS = PLAYER_EMOJIS;
+  window.KpopBeatline.PLAYER_AVATARS = PLAYER_AVATARS;
   window.KpopBeatline.GENERATIONS = GENERATIONS;
   window.KpopBeatline.ZOE_ARTISTS = ZOE_ARTISTS;
+  window.KpopBeatline.ZOE_FANDOM_NAMES = ZOE_FANDOM_NAMES;
+  window.KpopBeatline.getSoloTopFandom = getSoloTopFandom;
   window.KpopBeatline.isGapSlotSelectable = isGapSlotSelectable;
   window.KpopBeatline.getSandwichedYears = getSandwichedYears;
   window.KpopBeatline.normalizeTarget = normalizeTarget;
