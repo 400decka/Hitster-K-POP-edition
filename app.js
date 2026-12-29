@@ -1154,7 +1154,7 @@
 
       if (activeThiefId) {
         const thief = snap.players.find((p) => p.id === activeThiefId);
-        el.stealSelectingTip.textContent = `⚡ ${thief.name}: kattints az idővonalon egy szabad sárga helyre (vagy beékelt évre) a rablás-zsetonod letételéhez!`;
+        el.stealSelectingTip.textContent = `⚡ ${thief.name}: kattints az idővonalon egy szabad sárga helyre a rablás-zsetonod letételéhez!`;
         el.stealSelectingTip.classList.remove('hidden');
       } else {
         el.stealSelectingTip.classList.add('hidden');
