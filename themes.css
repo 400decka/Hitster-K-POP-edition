@@ -40,6 +40,19 @@ html[data-theme='neon-seoul'] {
   --theme-seg-active-border: rgba(255, 61, 154, 0.45);
   --theme-mix-active-bg: linear-gradient(135deg, rgba(0, 229, 255, 0.14), rgba(168, 85, 247, 0.18));
   --theme-mix-active-border: rgba(0, 229, 255, 0.55);
+  --theme-zoe-bg: linear-gradient(135deg, rgba(255, 61, 154, 0.13), rgba(244, 114, 182, 0.08) 55%, rgba(168, 85, 247, 0.12));
+  --theme-zoe-border: rgba(255, 110, 180, 0.44);
+  --theme-zoe-shadow: 0 0 18px rgba(255, 61, 154, 0.12), inset 0 1px 0 rgba(255, 210, 232, 0.16);
+  --theme-zoe-hover-bg: linear-gradient(135deg, rgba(255, 61, 154, 0.2), rgba(244, 114, 182, 0.13) 55%, rgba(168, 85, 247, 0.18));
+  --theme-zoe-hover-border: rgba(255, 110, 180, 0.72);
+  --theme-zoe-active-bg: linear-gradient(135deg, rgba(255, 61, 154, 0.3), rgba(236, 72, 153, 0.22) 52%, rgba(168, 85, 247, 0.28));
+  --theme-zoe-active-border: #ff5cb0;
+  --theme-zoe-active-shadow: 0 0 0 1px rgba(255, 130, 198, 0.55), 0 8px 26px rgba(255, 61, 154, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --theme-zoe-title-color: #ffd6ea;
+  --theme-zoe-active-title-color: #ffffff;
+  --theme-zoe-sub-color: #e2b8d5;
+  --theme-zoe-active-sub-color: #fce7f3;
+  --theme-zoe-sparkle: radial-gradient(circle, rgba(255, 145, 200, 0.34), transparent 70%);
   --theme-summary-bg: rgba(0, 229, 255, 0.12);
   --theme-summary-border: rgba(0, 229, 255, 0.3);
   --theme-summary-color: #a5f3fc;
@@ -112,6 +125,19 @@ html[data-theme='borahae'] {
   --theme-seg-active-border: rgba(232, 121, 249, 0.55);
   --theme-mix-active-bg: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(147, 51, 234, 0.28));
   --theme-mix-active-border: rgba(251, 191, 36, 0.55);
+  --theme-zoe-bg: linear-gradient(135deg, rgba(244, 114, 182, 0.15), rgba(232, 121, 249, 0.11) 55%, rgba(147, 51, 234, 0.16));
+  --theme-zoe-border: rgba(244, 114, 182, 0.46);
+  --theme-zoe-shadow: 0 0 18px rgba(232, 121, 249, 0.15), inset 0 1px 0 rgba(253, 215, 245, 0.16);
+  --theme-zoe-hover-bg: linear-gradient(135deg, rgba(244, 114, 182, 0.23), rgba(232, 121, 249, 0.17) 55%, rgba(147, 51, 234, 0.22));
+  --theme-zoe-hover-border: rgba(244, 114, 182, 0.72);
+  --theme-zoe-active-bg: linear-gradient(135deg, rgba(244, 114, 182, 0.32), rgba(232, 121, 249, 0.24) 50%, rgba(147, 51, 234, 0.32));
+  --theme-zoe-active-border: #f472b6;
+  --theme-zoe-active-shadow: 0 0 0 1px rgba(249, 168, 212, 0.55), 0 8px 28px rgba(232, 121, 249, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --theme-zoe-title-color: #fbcfe8;
+  --theme-zoe-active-title-color: #ffffff;
+  --theme-zoe-sub-color: #e9d5ff;
+  --theme-zoe-active-sub-color: #fdf2f8;
+  --theme-zoe-sparkle: radial-gradient(circle, rgba(244, 114, 182, 0.36), transparent 70%);
   --theme-summary-bg: rgba(251, 191, 36, 0.12);
   --theme-summary-border: rgba(251, 191, 36, 0.34);
   --theme-summary-color: #fde68a;
@@ -184,6 +210,19 @@ html[data-theme='sakura-mint'] {
   --theme-seg-active-border: rgba(255, 107, 157, 0.5);
   --theme-mix-active-bg: linear-gradient(135deg, rgba(45, 212, 191, 0.16), rgba(255, 107, 157, 0.14));
   --theme-mix-active-border: rgba(45, 212, 191, 0.56);
+  --theme-zoe-bg: linear-gradient(135deg, rgba(255, 107, 157, 0.15), rgba(244, 114, 182, 0.09) 55%, rgba(252, 211, 77, 0.08));
+  --theme-zoe-border: rgba(255, 130, 175, 0.46);
+  --theme-zoe-shadow: 0 0 18px rgba(255, 107, 157, 0.14), inset 0 1px 0 rgba(255, 218, 232, 0.16);
+  --theme-zoe-hover-bg: linear-gradient(135deg, rgba(255, 107, 157, 0.22), rgba(244, 114, 182, 0.15) 55%, rgba(252, 211, 77, 0.12));
+  --theme-zoe-hover-border: rgba(255, 130, 175, 0.72);
+  --theme-zoe-active-bg: linear-gradient(135deg, rgba(255, 107, 157, 0.32), rgba(244, 114, 182, 0.22) 55%, rgba(45, 212, 191, 0.16));
+  --theme-zoe-active-border: #ff7eb0;
+  --theme-zoe-active-shadow: 0 0 0 1px rgba(255, 165, 200, 0.52), 0 8px 26px rgba(255, 107, 157, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --theme-zoe-title-color: #ffd1e1;
+  --theme-zoe-active-title-color: #ffffff;
+  --theme-zoe-sub-color: #d7c6dc;
+  --theme-zoe-active-sub-color: #fff0f6;
+  --theme-zoe-sparkle: radial-gradient(circle, rgba(255, 130, 175, 0.36), transparent 70%);
   --theme-summary-bg: rgba(45, 212, 191, 0.14);
   --theme-summary-border: rgba(45, 212, 191, 0.34);
   --theme-summary-color: #99f6e4;
@@ -256,6 +295,19 @@ html[data-theme='golden-stage'] {
   --theme-seg-active-border: rgba(245, 197, 66, 0.55);
   --theme-mix-active-bg: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(244, 63, 94, 0.14));
   --theme-mix-active-border: rgba(245, 197, 66, 0.58);
+  --theme-zoe-bg: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(251, 113, 133, 0.08) 55%, rgba(245, 197, 66, 0.1));
+  --theme-zoe-border: rgba(251, 113, 133, 0.46);
+  --theme-zoe-shadow: 0 0 18px rgba(244, 63, 94, 0.14), inset 0 1px 0 rgba(254, 226, 226, 0.14);
+  --theme-zoe-hover-bg: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(251, 113, 133, 0.14) 55%, rgba(245, 197, 66, 0.15));
+  --theme-zoe-hover-border: rgba(251, 113, 133, 0.74);
+  --theme-zoe-active-bg: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(225, 29, 72, 0.22) 50%, rgba(245, 197, 66, 0.22));
+  --theme-zoe-active-border: #fb7185;
+  --theme-zoe-active-shadow: 0 0 0 1px rgba(253, 164, 175, 0.5), 0 8px 26px rgba(244, 63, 94, 0.35), inset 0 1px 0 rgba(254, 243, 199, 0.24);
+  --theme-zoe-title-color: #fecdd3;
+  --theme-zoe-active-title-color: #ffffff;
+  --theme-zoe-sub-color: #e2c7c2;
+  --theme-zoe-active-sub-color: #fff1f2;
+  --theme-zoe-sparkle: radial-gradient(circle, rgba(251, 113, 133, 0.34), transparent 70%);
   --theme-summary-bg: rgba(245, 197, 66, 0.14);
   --theme-summary-border: rgba(245, 197, 66, 0.35);
   --theme-summary-color: #fde68a;
@@ -328,6 +380,19 @@ html[data-theme='pastel-daylight'] {
   --theme-seg-active-border: transparent;
   --theme-mix-active-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.11), rgba(124, 58, 237, 0.11));
   --theme-mix-active-border: rgba(2, 132, 199, 0.52);
+  --theme-zoe-bg: linear-gradient(135deg, rgba(255, 232, 244, 0.94), rgba(255, 246, 251, 0.96) 55%, rgba(243, 232, 255, 0.94));
+  --theme-zoe-border: rgba(225, 29, 116, 0.44);
+  --theme-zoe-shadow: 0 4px 14px rgba(225, 29, 116, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --theme-zoe-hover-bg: linear-gradient(135deg, rgba(255, 219, 238, 0.98), rgba(255, 240, 248, 0.98) 55%, rgba(237, 224, 255, 0.96));
+  --theme-zoe-hover-border: rgba(225, 29, 116, 0.7);
+  --theme-zoe-active-bg: linear-gradient(135deg, rgba(225, 29, 116, 0.18), rgba(244, 114, 182, 0.16) 50%, rgba(124, 58, 237, 0.15));
+  --theme-zoe-active-border: #e11d74;
+  --theme-zoe-active-shadow: 0 0 0 2px rgba(225, 29, 116, 0.24), 0 8px 22px rgba(225, 29, 116, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --theme-zoe-title-color: #9d174d;
+  --theme-zoe-active-title-color: #831843;
+  --theme-zoe-sub-color: #5b3a5c;
+  --theme-zoe-active-sub-color: #4a1d3d;
+  --theme-zoe-sparkle: radial-gradient(circle, rgba(225, 29, 116, 0.22), transparent 70%);
   --theme-summary-bg: rgba(2, 132, 199, 0.11);
   --theme-summary-border: rgba(2, 132, 199, 0.32);
   --theme-summary-color: #0369a1;
@@ -438,6 +503,44 @@ html[data-theme] .seg-btn.active {
 html[data-theme] .mix-card.active {
   background: var(--theme-mix-active-bg);
   border-color: var(--theme-mix-active-border);
+}
+
+html[data-theme] .mix-card.mix-card-zoe {
+  background: var(--theme-zoe-bg);
+  border-color: var(--theme-zoe-border);
+  box-shadow: var(--theme-zoe-shadow);
+}
+
+html[data-theme] .mix-card.mix-card-zoe::after {
+  background: var(--theme-zoe-sparkle);
+}
+
+html[data-theme] .mix-card.mix-card-zoe:hover {
+  background: var(--theme-zoe-hover-bg);
+  border-color: var(--theme-zoe-hover-border);
+}
+
+html[data-theme] .mix-card.mix-card-zoe.active,
+html[data-theme] .mix-card.mix-card-zoe.active:hover {
+  background: var(--theme-zoe-active-bg);
+  border-color: var(--theme-zoe-active-border);
+  box-shadow: var(--theme-zoe-active-shadow);
+}
+
+html[data-theme] .mix-card.mix-card-zoe .mix-title {
+  color: var(--theme-zoe-title-color);
+}
+
+html[data-theme] .mix-card.mix-card-zoe.active .mix-title {
+  color: var(--theme-zoe-active-title-color);
+}
+
+html[data-theme] .mix-card.mix-card-zoe .mix-sub {
+  color: var(--theme-zoe-sub-color);
+}
+
+html[data-theme] .mix-card.mix-card-zoe.active .mix-sub {
+  color: var(--theme-zoe-active-sub-color);
 }
 
 html[data-theme] .gen-filter-section.has-exclusions,
@@ -709,14 +812,19 @@ html[data-theme='pastel-daylight'] .player-input-row input::placeholder {
   color: #7b74a1;
 }
 
-html[data-theme='pastel-daylight'] .mix-card {
+html[data-theme='pastel-daylight'] .mix-card:not(.mix-card-zoe) {
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(79, 70, 229, 0.16);
   color: #1a1638;
 }
 
-html[data-theme='pastel-daylight'] .mix-card:hover {
+html[data-theme='pastel-daylight'] .mix-card:not(.mix-card-zoe):hover {
   background: #ffffff;
+}
+
+html[data-theme='pastel-daylight'] .mix-card:not(.mix-card-zoe).active {
+  background: var(--theme-mix-active-bg);
+  border-color: var(--theme-mix-active-border);
 }
 
 /* Light-mode generation & artist filter */

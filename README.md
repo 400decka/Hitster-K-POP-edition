@@ -2,11 +2,11 @@
 
 <h1>💿 K-POP BEATLINE</h1>
 
-<p><strong>K-pop zenei idővonal társasjáték barátoknak — 2–4 játékos · Pass &amp; Play · 1st–5th Gen (1992–2025)</strong></p>
+<p><strong>K-pop zenei idővonal társasjáték barátoknak — 2–4 játékos · Pass &amp; Play · 1st–5th Gen (1992–2026)</strong></p>
 
 <p>
-  <img src="https://img.shields.io/badge/431_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="431 dal" />
-  <img src="https://img.shields.io/badge/201_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="201 előadó" />
+  <img src="https://img.shields.io/badge/573_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="573 dal" />
+  <img src="https://img.shields.io/badge/202_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="202 előadó" />
   <img src="https://img.shields.io/badge/1st%E2%80%935th_Gen-6366f1?style=for-the-badge" alt="1st–5th Gen" />
   <img src="https://img.shields.io/badge/2%E2%80%934_j%C3%A1t%C3%A9kos-00b8d4?style=for-the-badge" alt="2–4 játékos" />
   <img src="https://img.shields.io/badge/5_K--POP_t%C3%A9ma-fbbf24?style=for-the-badge" alt="5 K-POP téma" />
@@ -75,6 +75,12 @@ open index.html        # macOS
 - **Lebegő értesítések:** a toast üzenetek a képernyő felett lebegnek, így soha nem tolják el a játéktáblát.
 - **Reszponzív mobilos mód:** kisebb kijelzőkön kényelmes, görgethető elrendezésre vált vízszintes túlcsordulás nélkül.
 
+### 💖 Zoé játékmód ✨
+- **Saját kedvenc válogatás (191 dal · 13 előadó):** külön dedikált játékmód a kezdőképernyő zenei mixei között, amely kizárólag Zoé 13 kedvenc előadójának dalaiból (`158 KR · 21 EN · 12 JP`) állítja össze a paklit.
+- **Extra bőséges Stray Kids katalógus:** a **Stray Kids** messze a leggazdagabb repertoárral szerepel a játékban (**34 dal**), a klasszikusoktól a legújabb megjelenésekig.
+- **Mind a 13 szereplő előadó pontos dalszámmal:** **Stray Kids** (34), **ATEEZ** (16), **BLACKPINK** (16), **ENHYPEN** (15), **ITZY** (15), **aespa** (15), **J.Y. Park** (15), **LE SSERAFIM** (14), **NMIXX** (12), **KATSEYE** (11), **P1Harmony** (10), **ILLIT** (9) és **CORTIS** (9).
+- **Teljes szűrő- és paklikompatibilitás:** a **💖 Zoé játékmód** együttműködik a generáció- és előadó-szűrővel, a munkamenet-alapú ismétlésmentes paklival és a győzelmi képernyővel is.
+
 ### 🧬 Generáció- és 🎤 Előadó szerinti szűrés
 - **Generáció szűrés (1st–5th Gen):** a kezdőképernyőn 5 interaktív gombbal bármelyik K-pop generáció ki- és bekapcsolható élő dalszámlálóval (`sessionStorage` mentéssel).
 - **Összecsukható előadó-szűrő:** csak az aktív generációkban és mixben szereplő előadókat mutatja, gyors keresővel, egyenkénti ki-/bekapcsolással, tömeges **`✓ Mind be`** / **`✕ Mind ki`** műveletekkel és **`⇅ Dalok száma / A–Z`** rendezéssel.
@@ -111,10 +117,11 @@ A kinézet a kezdőképernyő gyors témasávjáról és játék közben a fels�
 - **Forgó bakelitlemez & vizualizáló:** a rejtélyes dal alatt kérdőjel forog a lemezen, felfedéskor pedig megjelenik az eredeti albumborító.
 - **Előtöltés & gyorsítótár:** a következő dal előnézetét a háttérben előtölti, a feloldott iTunes adatokat 12 óráig gyorsítótárazza; hiba esetén **`🎲 Ingyenes új dal húzása`** érhető el zsetonvesztés nélkül.
 - **Web Audio hangeffektek & konfetti:** beépített szintetizált hangeffektek (`🔊`/`🔇` gombbal némítható) és konfetti-ünneplés.
-- **3 választható zenei mix:**
-  - 🌏 **Teljes K-Pop Mix** — minden nyelv (KR + JP + EN + CN)
+- **4 választható zenei mix:**
+  - 🌏 **Teljes K-Pop Mix** — minden nyelv (`KR + JP + EN + CN`, összesen **573 dal**)
   - 🗼 **JP & EN Extra Mix** — minden második dal japán, angol vagy kínai kiadás
-  - ✈️ **Csak Nem-Koreai K-Pop** — kizárólag JP, EN és CN nyelvű kiadások
+  - ✈️ **Csak Nem-Koreai K-Pop** — kizárólag JP, EN és CN nyelvű kiadások (**109 dal**)
+  - 💖 **Zoé játékmód** — kizárólag Zoé 13 kedvenc előadójának **191 dala**, extra bőséges **Stray Kids** válogatással (**34 dal**), valamint ATEEZ, ENHYPEN, ITZY, ILLIT, CORTIS, P1Harmony, KATSEYE, LE SSERAFIM, aespa, J.Y. Park, BLACKPINK és NMIXX slágerekkel
 
 ---
 
@@ -130,17 +137,17 @@ A kinézet a kezdőképernyő gyors témasávjáról és játék közben a fels�
 
 ---
 
-## 💿 Zenei katalógus (431 dal · 201 előadó · 5 generáció)
+## 💿 Zenei katalógus (573 dal · 202 előadó · 5 generáció)
 
-A moduláris katalógus **431 gondosan válogatott, valós K-pop dalt** tartalmaz **201 előadótól**, **1992 és 2025** között — koreai (`🇰🇷 342 KR`), japán (`🇯🇵 51 JP`), angol (`🇬🇧 31 EN`) és kínai (`🇨🇳 7 CN`) kiadásokkal, pontos eredeti megjelenési évekkel és magyar érdekességekkel:
+A moduláris katalógus **573 gondosan válogatott, valós K-pop dalt** tartalmaz **202 előadótól**, **1992 és 2026** között — koreai (`🇰🇷 464 KR`), japán (`🇯🇵 57 JP`), angol (`🇬🇧 45 EN`) és kínai (`🇨🇳 7 CN`) kiadásokkal, pontos eredeti megjelenési évekkel és magyar érdekességekkel (köztük Zoé 13 kedvenc előadójának **191 dalával**, ebből **34 Stray Kids** slágerrel):
 
 | Generáció | Dalok | Fájl | Tartalom |
 | :--- | :---: | :--- | :--- |
-| **1st Gen** | **86** | [`songs-gen1.js`](songs-gen1.js) | A K-pop úttörői: H.O.T., S.E.S., BoA, Sechs Kies, Fin.K.L, Shinhwa, g.o.d, Rain, Seo Taiji, Uhm Jung-hwa, Turbo, Park Ji-yoon, Fly to the Sky, Lee Hyori és mások |
+| **1st Gen** | **99** | [`songs-gen1.js`](songs-gen1.js) | A K-pop úttörői: J.Y. Park, H.O.T., S.E.S., BoA, Sechs Kies, Fin.K.L, Shinhwa, g.o.d, Rain, Seo Taiji, Uhm Jung-hwa, Turbo, Park Ji-yoon, Fly to the Sky, Lee Hyori és mások |
 | **2nd Gen** | **85** | [`songs-gen2.js`](songs-gen2.js) | Az aranykor legendái: BIGBANG, Girls' Generation, SHINee, TVXQ!, KARA, 2NE1, Super Junior, Wonder Girls, IU, PSY, INFINITE, BEAST, SISTAR, TAEYEON, G-DRAGON és mások |
-| **3rd Gen** | **90** | [`songs-gen3.js`](songs-gen3.js) | A globális áttörés: BTS, TWICE, BLACKPINK, EXO, Red Velvet, SEVENTEEN, MAMAMOO, GOT7, GFRIEND, WINNER, DAY6, NCT, Dreamcatcher, MONSTA X és szóló slágerek |
-| **4th Gen** | **85** | [`songs-gen4.js`](songs-gen4.js) | A modern hullám: Stray Kids, aespa, NewJeans, IVE, LE SSERAFIM, (G)I-DLE, ITZY, TXT, ENHYPEN, ATEEZ, IZ*ONE, STAYC, NMIXX, XG és mások |
-| **5th Gen** | **85** | [`songs-gen5.js`](songs-gen5.js) | Az új generáció: ZEROBASEONE, RIIZE, ILLIT, BABYMONSTER, KISS OF LIFE, TWS, BOYNEXTDOOR, NCT WISH, tripleS, PLAVE, QWER, KATSEYE, MEOVV, Hearts2Hearts és mások |
+| **3rd Gen** | **100** | [`songs-gen3.js`](songs-gen3.js) | A globális áttörés: BTS, TWICE, BLACKPINK, EXO, Red Velvet, SEVENTEEN, MAMAMOO, GOT7, GFRIEND, WINNER, DAY6, NCT, Dreamcatcher, MONSTA X és szóló slágerek |
+| **4th Gen** | **183** | [`songs-gen4.js`](songs-gen4.js) | A modern hullám: Stray Kids (34 dal), ATEEZ, ENHYPEN, ITZY, aespa, LE SSERAFIM, NMIXX, P1Harmony, NewJeans, IVE, (G)I-DLE, TXT, IZ\*ONE, STAYC, XG és mások |
+| **5th Gen** | **106** | [`songs-gen5.js`](songs-gen5.js) | Az új generáció: CORTIS, KATSEYE, ILLIT, ZEROBASEONE, RIIZE, BABYMONSTER, KISS OF LIFE, TWS, BOYNEXTDOOR, NCT WISH, tripleS, PLAVE, QWER, MEOVV, Hearts2Hearts és mások |
 
 ---
 
@@ -157,14 +164,14 @@ A moduláris katalógus **431 gondosan válogatott, valós K-pop dalt** tartalma
 
 | Fájl | Szerepe |
 | :--- | :--- |
-| [`index.html`](index.html) | Fő oldal: kezdőképernyő, generáció- és előadó-szűrő, munkamenet-pakli sáv, játéktábla, megosztási sáv, győzelmi képernyő és szabályok ablak |
+| [`index.html`](index.html) | Fő oldal: kezdőképernyő, zenei mixek (köztük 💖 Zoé játékmód), generáció- és előadó-szűrő, munkamenet-pakli sáv, játéktábla, megosztási sáv, győzelmi képernyő és szabályok ablak |
 | [`styles.css`](styles.css) | Alap neon / glassmorphism dizájn, képernyőre illeszkedő (`100dvh`) játéktér, bakelit- és kártya-animációk |
 | [`themes.css`](themes.css) | Mind az 5 K-POP téma stílusdefiníciói (beleértve a `Pastel Daylight` világos mód kontraszt-szabályait) |
 | [`themes.js`](themes.js) | Önálló témakezelő (`ThemeManager`), `localStorage` mentés, felső sáv és kezdőképernyő témaválasztó |
-| [`songs-gen1.js`](songs-gen1.js) – [`songs-gen5.js`](songs-gen5.js) | Generációnként moduláris K-pop dalgyűjtemények (80+ dal / generáció) |
-| [`songs.js`](songs.js) | A 5 generációs katalógust egyesítő `SONGS` és `GENERATIONS` export |
+| [`songs-gen1.js`](songs-gen1.js) – [`songs-gen5.js`](songs-gen5.js) | Generációnként moduláris K-pop dalgyűjtemények (85–183 dal / generáció, összesen 573 dal) |
+| [`songs.js`](songs.js) | Az 5 generációs katalógust egyesítő `SONGS` és `GENERATIONS` export |
 | [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó (iTunes track linkkel), 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
-| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): szigorú idővonal-rések, beékelt pontos év, egyenlő utolsó kör, generáció-/előadó-szűrés és munkamenet-pakli |
+| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): szigorú idővonal-rések, beékelt pontos év, egyenlő utolsó kör, generáció-/előadó-szűrés, 💖 Zoé játékmód és munkamenet-pakli |
 | [`app.js`](app.js) | UI vezérlő: szűrők, idővonal, Beatline rablás, link másolás, utolsó kör értesítések, többes győzelmi képernyő, konfetti és `sessionStorage` szinkron |
 | [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript |
 | [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript |

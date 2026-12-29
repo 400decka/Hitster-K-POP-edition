@@ -963,5 +963,149 @@ window.KpopBeatline.SONGS_GEN1 = [
     note: 'Minden idők egyik leghíresebb szóló színpadi K-pop himnusza',
     query: 'Rain Rainism',
     store: 'US'
+  },
+  // ===================== J.Y. PARK EXPANDED CATALOG =====================
+  {
+    id: 'jyp-elevator-1995',
+    title: 'Elevator (엘리베이터)',
+    artist: 'J.Y. Park',
+    year: 1995,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'J.Y. Park merész, funky korai slágere a 90-es évek közepéről',
+    query: 'J.Y. Park Elevator',
+    store: 'US'
+  },
+  {
+    id: 'jyp-she-was-pretty-1997',
+    title: 'She Was Pretty (그녀는 예뻤다)',
+    artist: 'J.Y. Park',
+    year: 1997,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Fülbemászó retró dance-funk klasszikus a 3. stúdióalbumról',
+    query: 'J.Y. Park She Was Pretty',
+    store: 'US'
+  },
+  {
+    id: 'jyp-swing-baby-2001',
+    title: 'Swing Baby',
+    artist: 'J.Y. Park',
+    year: 2001,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Big band és swing ritmusokra épülő vidám JYP-klasszikus',
+    query: 'J.Y. Park Swing Baby',
+    store: 'US'
+  },
+  {
+    id: 'jyp-kiss-2007',
+    title: 'Kiss (니가 사는 그 집)',
+    artist: 'J.Y. Park',
+    year: 2007,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'A 6 éves szólószünet utáni nagy visszatérés R&B/funk slágere',
+    query: 'J.Y. Park The House You Live In',
+    store: 'US'
+  },
+  {
+    id: 'jyp-no-love-no-more-2009',
+    title: 'No Love No More',
+    artist: 'J.Y. Park',
+    year: 2009,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Drámai, sötét hangulatú elektropop J.Y. Park kislemez',
+    query: 'J.Y. Park No Love No More',
+    store: 'US'
+  },
+  {
+    id: 'jyp-whos-your-mama-2015',
+    title: "Who's Your Mama? (feat. Jessi)",
+    artist: 'J.Y. Park',
+    year: 2015,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'All-Kill slágerlista-vezető funky bulidal Jessivel',
+    query: "J.Y. Park Who's Your Mama Jessi",
+    store: 'US'
+  },
+  {
+    id: 'jyp-fever-2019',
+    title: 'FEVER (feat. Superbee, BIBI)',
+    artist: 'J.Y. Park',
+    year: 2019,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Vaudeville és hip-hop ötvözetű retró show-dal BIBI-vel',
+    query: 'J.Y. Park FEVER BIBI',
+    store: 'US'
+  },
+  {
+    id: 'jyp-when-we-disco-2020',
+    title: 'When We Disco (Duet with SUNMI)',
+    artist: 'J.Y. Park',
+    year: 2020,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: '80-as évekbeli Eurodisco hangulatú hatalmas duett SUNMI-val',
+    query: 'J.Y. Park When We Disco SUNMI',
+    store: 'US'
+  },
+  {
+    id: 'jyp-groove-back-2022',
+    title: 'Groove Back (feat. Gaeko)',
+    artist: 'J.Y. Park',
+    year: 2022,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Utcai táncos kihívással indult funky-diszkó visszatérés',
+    query: 'J.Y. Park Groove Back Gaeko',
+    store: 'US'
+  },
+  {
+    id: 'jyp-changed-man-2023',
+    title: 'Changed Man',
+    artist: 'J.Y. Park',
+    year: 2023,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: '80-as évek szintipop hangzású, Kim Wan-sunnal forgatott klipes dal',
+    query: 'J.Y. Park Changed Man',
+    store: 'US'
+  },
+  {
+    id: 'jyp-like-magic-2024',
+    title: 'Like Magic (with Stray Kids, ITZY, NMIXX)',
+    artist: 'J.Y. Park',
+    year: 2024,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'A JYP-család közös slágere a Stray Kids, az ITZY és az NMIXX közreműködésével',
+    query: 'J.Y. Park Like Magic Stray Kids ITZY NMIXX',
+    store: 'US'
+  },
+  {
+    id: 'jyp-easy-lover-2024',
+    title: 'Easy Lover',
+    artist: 'J.Y. Park',
+    year: 2024,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'J.Y. Park 30 éves karrierjét ünneplő soul-funk visszatérő kislemeze',
+    query: 'J.Y. Park Easy Lover',
+    store: 'US'
+  },
+  {
+    id: 'jyp-happy-hour-2025',
+    title: 'Happy Hour (feat. Kwon Jin Ah)',
+    artist: 'J.Y. Park',
+    year: 2025,
+    lang: 'KR',
+    gen: '1st Gen',
+    note: 'Meleg, nosztalgikus hangulatú duett Kwon Jin Ah énekesnővel',
+    query: 'J.Y. Park Happy Hour Kwon Jin Ah',
+    store: 'US'
   }
 ];
