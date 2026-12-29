@@ -9,6 +9,23 @@ window.KpopBeatline = window.KpopBeatline || {};
 
   const GENERATIONS = ['1st Gen', '2nd Gen', '3rd Gen', '4th Gen', '5th Gen'];
 
+  const ZOE_ARTISTS = [
+    'Stray Kids',
+    'ATEEZ',
+    'ENHYPEN',
+    'ITZY',
+    'ILLIT',
+    'CORTIS',
+    'P1Harmony',
+    'KATSEYE',
+    'LE SSERAFIM',
+    'aespa',
+    'J.Y. Park',
+    'BLACKPINK',
+    'NMIXX'
+  ];
+  const ZOE_ARTIST_SET = new Set(ZOE_ARTISTS);
+
   const PLAYER_THEMES = [
     { id: 'pink', name: 'Neon Pink', color: '#ff3d9a', glow: 'rgba(255, 61, 154, 0.45)', emoji: '💖' },
     { id: 'cyan', name: 'Electric Cyan', color: '#00e5ff', glow: 'rgba(0, 229, 255, 0.45)', emoji: '⚡' },
@@ -131,6 +148,8 @@ window.KpopBeatline = window.KpopBeatline || {};
       pool = pool.filter((s) => s.lang === 'KR');
     } else if (mixMode === 'jp_en_only') {
       pool = pool.filter((s) => s.lang !== 'KR');
+    } else if (mixMode === 'zoe_mode') {
+      pool = pool.filter((s) => ZOE_ARTIST_SET.has(s.artist));
     }
     return pool;
   }
@@ -773,6 +792,7 @@ window.KpopBeatline = window.KpopBeatline || {};
   window.KpopBeatline.MAX_TOKENS = MAX_TOKENS;
   window.KpopBeatline.PLAYER_THEMES = PLAYER_THEMES;
   window.KpopBeatline.GENERATIONS = GENERATIONS;
+  window.KpopBeatline.ZOE_ARTISTS = ZOE_ARTISTS;
   window.KpopBeatline.isGapSlotSelectable = isGapSlotSelectable;
   window.KpopBeatline.getSandwichedYears = getSandwichedYears;
   window.KpopBeatline.normalizeTarget = normalizeTarget;

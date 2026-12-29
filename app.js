@@ -4,6 +4,7 @@
   const {
     SONGS,
     GENERATIONS,
+    ZOE_ARTISTS,
     MusicPlayer,
     SFX,
     BeatlineGame,
@@ -137,6 +138,7 @@
     catalogStats: $('catalogStats'),
     mixCountAll: $('mixCountAll'),
     mixCountNonKr: $('mixCountNonKr'),
+    mixCountZoe: $('mixCountZoe'),
     btnStartGame: $('btnStartGame'),
 
     // Game board
@@ -672,8 +674,20 @@
     }
     const nonKrEligible = allCounts.JP + allCounts.EN + allCounts.CN;
 
+    const zoeEligible = getEligibleSongs(
+      SONGS,
+      'zoe_mode',
+      setupConfig.excludedArtists,
+      setupConfig.excludedGenerations
+    );
+    const skzCount = zoeEligible.filter((s) => s.artist === 'Stray Kids').length;
+    const zoeArtistCount = Array.isArray(ZOE_ARTISTS) && ZOE_ARTISTS.length ? ZOE_ARTISTS.length : 13;
+
     el.mixCountAll.textContent = `${allEligible.length} dal (${allCounts.KR} KR · ${allCounts.JP} JP · ${allCounts.EN} EN · ${allCounts.CN} CN)`;
     el.mixCountNonKr.textContent = `${nonKrEligible} dal kizárólag japán, angol és kínai kiadásokból`;
+    if (el.mixCountZoe) {
+      el.mixCountZoe.textContent = `${zoeEligible.length} dal Zoé ${zoeArtistCount} kedvencéből (${skzCount} Stray Kids + ATEEZ, ENHYPEN, CORTIS, KATSEYE, J.Y. Park...)`;
+    }
 
     // Active pool stats for current mixMode + excludedArtists + excludedGenerations
     const activeEligible = getEligibleSongs(
@@ -1241,20 +1255,25 @@
     const winnerIdSet = new Set(winners.map((w) => w.id));
     const isTie = winners.length > 1;
     const champ = winners[0] || snap.players[0];
+    const modePrefix = snap.mixMode === 'zoe_mode' ? '💖 Zoé játékmód · ' : '';
 
     if (isTie) {
       const winnerNames = formatNamesList(winners.map((w) => `${w.theme.emoji} ${w.name}`));
       el.victoryBadge.textContent = 'MEGOSZTOTT GYŐZELEM · K-POP BEATLINE BAJNOKOK';
       el.victoryName.textContent = `👑 Megosztott győzelem! ${winnerNames} a K-Pop Beatline Bajnokok!`;
-      el.victorySub.textContent = snap.exhaustedGameEnd
-        ? `Elfogyott az összes szabad dal a pakliból! ${winners.length} játékos holtversenyben végzett az élen (${champ.timeline.length} kártya) ${snap.roundNumber} kör alatt!`
-        : `${winners.length} játékos egyenlő kártyaszámmal (${champ.timeline.length} kártya) zárta az utolsó kört ${snap.roundNumber} kör alatt!`;
+      el.victorySub.textContent =
+        modePrefix +
+        (snap.exhaustedGameEnd
+          ? `Elfogyott az összes szabad dal a pakliból! ${winners.length} játékos holtversenyben végzett az élen (${champ.timeline.length} kártya) ${snap.roundNumber} kör alatt!`
+          : `${winners.length} játékos egyenlő kártyaszámmal (${champ.timeline.length} kártya) zárta az utolsó kört ${snap.roundNumber} kör alatt!`);
     } else if (champ) {
       el.victoryBadge.textContent = 'GYŐZTES · K-POP BEATLINE BAJNOK';
       el.victoryName.textContent = `👑 ${champ.theme.emoji} ${champ.name} a K-Pop Beatline Bajnok!`;
-      el.victorySub.textContent = snap.exhaustedGameEnd
-        ? `Elfogyott az összes szabad dal a pakliból! ${champ.name} nyert a legtöbb kártyával (${champ.timeline.length} kártya, ${champ.tokens} zseton) ${snap.roundNumber} kör alatt!`
-        : `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`;
+      el.victorySub.textContent =
+        modePrefix +
+        (snap.exhaustedGameEnd
+          ? `Elfogyott az összes szabad dal a pakliból! ${champ.name} nyert a legtöbb kártyával (${champ.timeline.length} kártya, ${champ.tokens} zseton) ${snap.roundNumber} kör alatt!`
+          : `${champ.timeline.length} kártyát gyűjtött össze ${snap.roundNumber} kör alatt!`);
     }
 
     el.victoryDeckStatus.textContent =

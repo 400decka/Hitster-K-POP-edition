@@ -1003,5 +1003,116 @@ window.KpopBeatline.SONGS_GEN3 = [
     note: 'A Ruby album angol-koreai klubhimnusza',
     query: 'JENNIE like JENNIE',
     store: 'US'
+  },
+  // ===================== BLACKPINK EXPANDED CATALOG =====================
+  {
+    id: 'blackpink-whistle-2016',
+    title: 'WHISTLE (휘파람)',
+    artist: 'BLACKPINK',
+    year: 2016,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'A BOOMBAYAH mellett megjelent fütyülős debütáló Perfect All-Kill dal',
+    query: 'BLACKPINK Whistle',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-playing-with-fire-2016',
+    title: 'PLAYING WITH FIRE (불장난)',
+    artist: 'BLACKPINK',
+    year: 2016,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'Tropical house zongorariffel hódító korai BLACKPINK-klasszikus',
+    query: 'BLACKPINK Playing With Fire',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-stay-2016',
+    title: 'STAY',
+    artist: 'BLACKPINK',
+    year: 2016,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'Akusztikus gitáros, érzelmes folk-pop ballada a Square Two korszakból',
+    query: 'BLACKPINK STAY',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-forever-young-2018',
+    title: 'Forever Young',
+    artist: 'BLACKPINK',
+    year: 2018,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'A Square Up minialbum közönségkedvenc, nyári moombahton B-side slágere',
+    query: 'BLACKPINK Forever Young',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-kill-this-love-2019',
+    title: 'Kill This Love',
+    artist: 'BLACKPINK',
+    year: 2019,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'Harsonákkal nyitó stadionhimnusz, amely a Coachella színpadát is meghódította',
+    query: 'BLACKPINK Kill This Love',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-lovesick-girls-2020',
+    title: 'Lovesick Girls',
+    artist: 'BLACKPINK',
+    year: 2020,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'A The Album gitáros-himnikus címadója Jisoo és Jennie dalszerzői munkájával',
+    query: 'BLACKPINK Lovesick Girls',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-pretty-savage-2020',
+    title: 'Pretty Savage',
+    artist: 'BLACKPINK',
+    year: 2020,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'Kemény trap-ütésű koncertfavorit a The Album lemezről',
+    query: 'BLACKPINK Pretty Savage',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-shut-down-2022',
+    title: 'Shut Down',
+    artist: 'BLACKPINK',
+    year: 2022,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'Paganini La Campanella hegedűmotívumára épülő BORN PINK címadó dal',
+    query: 'BLACKPINK Shut Down',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-typa-girl-2022',
+    title: 'Typa Girl',
+    artist: 'BLACKPINK',
+    year: 2022,
+    lang: 'EN',
+    gen: '3rd Gen',
+    note: 'Angol nyelvű, önbizalommal teli hip-hop B-side sláger a BORN PINK albumról',
+    query: 'BLACKPINK Typa Girl',
+    store: 'US'
+  },
+  {
+    id: 'blackpink-jump-2025',
+    title: 'JUMP',
+    artist: 'BLACKPINK',
+    year: 2025,
+    lang: 'KR',
+    gen: '3rd Gen',
+    note: 'A BLACKPINK 2025 nyarán megjelent kirobbanó közös visszatérő kislemeze',
+    query: 'BLACKPINK JUMP',
+    store: 'US'
   }
 ];

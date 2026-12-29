@@ -944,5 +944,239 @@ window.KpopBeatline.SONGS_GEN5 = [
     note: 'A FAMOUS mellett megjelent, kemény trap és bass house ihletésű dupla debütáló dal',
     query: 'ALLDAY PROJECT WICKED',
     store: 'US'
+  },
+  // ===================== ILLIT EXPANDED CATALOG =====================
+  {
+    id: 'illit-lucky-girl-syndrome-2024',
+    title: 'Lucky Girl Syndrome',
+    artist: 'ILLIT',
+    year: 2024,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Vidám, fütyülős pozitív energiájú sláger a SUPER REAL ME debütáló EP-ről',
+    query: 'ILLIT Lucky Girl Syndrome',
+    store: 'US'
+  },
+  {
+    id: 'illit-midnight-fiction-2024',
+    title: 'Midnight Fiction',
+    artist: 'ILLIT',
+    year: 2024,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Álmodozó, éjszakai mesebeli hangulatú közönségkedvenc a debütáló lemezről',
+    query: 'ILLIT Midnight Fiction',
+    store: 'US'
+  },
+  {
+    id: 'illit-tick-tack-2024',
+    title: 'Tick-Tack',
+    artist: 'ILLIT',
+    year: 2024,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Chiptune-hangzású, szuper fülbemászó TikTok-sláger az I\'LL LIKE YOU EP-ről',
+    query: 'ILLIT Tick-Tack',
+    store: 'US'
+  },
+  {
+    id: 'illit-toki-yo-tomare-jp-2025',
+    title: 'Toki Yo Tomare (時よ止まれ)',
+    artist: 'ILLIT',
+    year: 2025,
+    lang: 'JP',
+    gen: '5th Gen',
+    note: 'Az ILLIT csillogó 2025-ös japán eredeti kislemeze',
+    query: 'ILLIT Toki Yo Tomare',
+    store: 'JP'
+  },
+  {
+    id: 'illit-not-cute-anymore-2025',
+    title: 'NOT CUTE ANYMORE',
+    artist: 'ILLIT',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Az ILLIT merészebb, vagányabb oldalát mutató 2025-ös kislemeze',
+    query: 'ILLIT NOT CUTE ANYMORE',
+    store: 'US'
+  },
+  // ===================== KATSEYE EXPANDED CATALOG =====================
+  {
+    id: 'katseye-my-way-2024',
+    title: 'My Way',
+    artist: 'KATSEYE',
+    year: 2024,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'A SIS (Soft Is Strong) EP magabiztos, alternatív pop himnusza',
+    query: 'KATSEYE My Way',
+    store: 'US'
+  },
+  {
+    id: 'katseye-im-pretty-2024',
+    title: "I'm Pretty",
+    artist: 'KATSEYE',
+    year: 2024,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'Önbizalmat sugárzó, harmonikus R&B-pop szám a debütáló EP-ről',
+    query: "KATSEYE I'm Pretty",
+    store: 'US'
+  },
+  {
+    id: 'katseye-tonight-i-might-2024',
+    title: 'Tonight I Might',
+    artist: 'KATSEYE',
+    year: 2024,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'Pörgős, lányos esti készülődős dance-pop sláger a SIS lemezről',
+    query: 'KATSEYE Tonight I Might',
+    store: 'US'
+  },
+  {
+    id: 'katseye-flame-2024',
+    title: 'Flame',
+    artist: 'KATSEYE',
+    year: 2024,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'A Netflix Jentry Chau vs. the Underworld animációs sorozat tüzes főcímdala',
+    query: 'KATSEYE Flame',
+    store: 'US'
+  },
+  {
+    id: 'katseye-gameboy-2025',
+    title: 'Gameboy',
+    artist: 'KATSEYE',
+    year: 2025,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'Játékos, pimasz 2000-es évek ihlette kislemez a Beautiful Chaos EP-ről',
+    query: 'KATSEYE Gameboy',
+    store: 'US'
+  },
+  {
+    id: 'katseye-mean-girls-2025',
+    title: 'Mean Girls',
+    artist: 'KATSEYE',
+    year: 2025,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'A Beautiful Chaos EP fülbemászó, attitűdös pop-slágere',
+    query: 'KATSEYE Mean Girls',
+    store: 'US'
+  },
+  {
+    id: 'katseye-mia-2025',
+    title: 'M.I.A.',
+    artist: 'KATSEYE',
+    year: 2025,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'Lüktető klubhangzású, magával ragadó Beautiful Chaos kedvenc',
+    query: 'KATSEYE M.I.A.',
+    store: 'US'
+  },
+  // ===================== CORTIS CATALOG =====================
+  {
+    id: 'cortis-what-you-want-2025',
+    title: 'What You Want',
+    artist: 'CORTIS',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'A BIGHIT MUSIC önállóan alkotó öttagú csapatának pszichedelikus-hiphop debütálása',
+    query: 'CORTIS What You Want',
+    store: 'US'
+  },
+  {
+    id: 'cortis-go-2025',
+    title: 'GO!',
+    artist: 'CORTIS',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'A COLOR OUTSIDE THE LINES debütáló EP kirobbanó fő dala',
+    query: 'CORTIS GO',
+    store: 'US'
+  },
+  {
+    id: 'cortis-fashion-2025',
+    title: 'FaSHioN',
+    artist: 'CORTIS',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Stílusos, trendteremtő alternatív hip-hop dal a debütáló lemezről',
+    query: 'CORTIS FaSHioN',
+    store: 'US'
+  },
+  {
+    id: 'cortis-joyride-2025',
+    title: 'JoyRide',
+    artist: 'CORTIS',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'Szabad, lendületes hangulatú dal a COLOR OUTSIDE THE LINES EP-ről',
+    query: 'CORTIS JoyRide',
+    store: 'US'
+  },
+  {
+    id: 'cortis-lullaby-2025',
+    title: 'Lullaby',
+    artist: 'CORTIS',
+    year: 2025,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'A CORTIS lágyabb, atmoszférikus oldalát mutató záródal',
+    query: 'CORTIS Lullaby',
+    store: 'US'
+  },
+  {
+    id: 'cortis-mention-me-2026',
+    title: 'Mention Me',
+    artist: 'CORTIS',
+    year: 2026,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'A GOAT című filmhez készült angol nyelvű CORTIS betétdal',
+    query: 'CORTIS Mention Me',
+    store: 'US'
+  },
+  {
+    id: 'cortis-redred-2026',
+    title: 'REDRED',
+    artist: 'CORTIS',
+    year: 2026,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'A Circle Digital Chart #1 helyéig szárnyaló 2026-os CORTIS megasláger',
+    query: 'CORTIS REDRED',
+    store: 'US'
+  },
+  {
+    id: 'cortis-tnt-2026',
+    title: 'TNT',
+    artist: 'CORTIS',
+    year: 2026,
+    lang: 'KR',
+    gen: '5th Gen',
+    note: 'A GREENGREEN minialbum robbanékony nyitó kislemeze',
+    query: 'CORTIS TNT',
+    store: 'US'
+  },
+  {
+    id: 'cortis-motion-2026',
+    title: 'MOTION (feat. Juicy J)',
+    artist: 'CORTIS',
+    year: 2026,
+    lang: 'EN',
+    gen: '5th Gen',
+    note: 'Nemzetközi hip-hop kollaboráció a legendás Juicy J közreműködésével',
+    query: 'CORTIS MOTION Juicy J',
+    store: 'US'
   }
 ];
