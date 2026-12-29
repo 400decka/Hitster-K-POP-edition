@@ -46,31 +46,13 @@ window.KpopBeatline = window.KpopBeatline || {};
     if (!Array.isArray(timeline) || !Number.isInteger(slotIndex)) return false;
     if (slotIndex < 0 || slotIndex > timeline.length) return false;
     if (slotIndex === 0 || slotIndex === timeline.length) return true;
-    return timeline[slotIndex].year - timeline[slotIndex - 1].year >= 2;
+    // Allow gaps between consecutive or further-apart years, disallow only identical years (e.g. 2011–2011)
+    return timeline[slotIndex].year > timeline[slotIndex - 1].year;
   }
 
-  function getSandwichedYears(timeline) {
-    if (!Array.isArray(timeline) || timeline.length < 3) return [];
-    const bounds = new Map();
-    for (let i = 0; i < timeline.length; i++) {
-      const y = timeline[i].year;
-      if (!bounds.has(y)) {
-        bounds.set(y, { firstIdx: i, lastIdx: i });
-      } else {
-        bounds.get(y).lastIdx = i;
-      }
-    }
-    const sandwiched = [];
-    for (const [year, { firstIdx, lastIdx }] of bounds.entries()) {
-      const leftClosed = firstIdx > 0 && timeline[firstIdx].year - timeline[firstIdx - 1].year <= 1;
-      const rightClosed =
-        lastIdx < timeline.length - 1 && timeline[lastIdx + 1].year - timeline[lastIdx].year <= 1;
-      if (leftClosed && rightClosed) {
-        sandwiched.push(year);
-      }
-    }
-    sandwiched.sort((a, b) => a - b);
-    return sandwiched;
+  function getSandwichedYears() {
+    // Every distinct year has an open gap slot adjacent to it, so no year is ever sandwiched.
+    return [];
   }
 
   function normalizeTarget(target) {

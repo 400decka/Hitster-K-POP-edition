@@ -86,9 +86,9 @@ open index.html        # macOS
 - **Összecsukható előadó-szűrő:** csak az aktív generációkban és mixben szereplő előadókat mutatja, gyors keresővel, egyenkénti ki-/bekapcsolással, tömeges **`✓ Mind be`** / **`✕ Mind ki`** műveletekkel és **`⇅ Dalok száma / A–Z`** rendezéssel.
 - **Azonnali frissítés:** minden szűrőváltás élőben frissíti a katalógus-statisztikákat, a mix-számlálókat és a munkamenet-paklit.
 
-### 🎯 Szigorú idővonal-rések & Beékelt azonos év gomb
-- **Nincs felesleges rés:** egymást követő évek (pl. `2018–2019`) vagy azonos évek (pl. `2011–2011`) közé a játék nem rajzol `+ Ide teszem` gombot.
-- **Beékelt pontos év támogatás:** ha egy év mindkét oldalról szomszédos évekkel határolt (pl. `2019` a `2018` és `2020` között), a kártyán megjelenik egy kattintható **`= 2019 (Azonos év)`** gomb — mind a tippelés, mind a **Beatline Rablás** fázisban!
+### 🎯 Tiszta idővonal-rések
+- **Nincs felesleges rés azonos évek között:** azonos évszámú kártyák (pl. `2011–2011`) közé a játék nem rajzol `+ Ide teszem` gombot.
+- **Egymást követő évek között választható hely:** két egymást követő év (pl. `2012–2013`) között megmarad a választható rés, amely mindkét szomszédos évvel azonos dalt elfogad!
 
 ### 🏁 Egyenlő körök (Utolsó kör) & Megosztott győzelem
 - **Igazságos befejezés:** ha egy játékos eléri a célszámot a kör közepén (helyes tippel, rablással vagy kártyavásárlással), a játék nem ér véget azonnal — megjelenik a **`🏁 UTOLSÓ KÖR!`** jelvény, és a kör hátralévő játékosai még egyenlíthetnek.
@@ -128,7 +128,7 @@ A kinézet a kezdőképernyő gyors témasávjáról és játék közben a fels�
 ## 📖 Játékszabályok
 
 1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 Beatline-zsetonnal** indul. Cél: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártya összegyűjtése. Ha valaki eléri a célszámot, az **utolsó kör** végéig mindenki sorra kerül — holtverseny esetén megosztott győzelem születik!
-2. **Idővonal & pontos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy nyitott **`+ Ide teszem`** helyre — vagy beékelt évnél a **`= Év (Azonos év)`** gombra! Azonos évű dal elé és mögé nyitott résbe téve is helyes.
+2. **Idővonal & azonos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy **`+ Ide teszem`** helyre az idővonaladon! Azonos évszámok közé nem nyílik felesleges rés; ha a dal éve megegyezik egy már lent lévő kártyáéval, elé és mögé téve is helyes.
 3. **Beatline-zsetonok (maximum 5 db / játékos):**
    - **+1 🪙 Bónusz zseton:** Ha a felfedés előtt hangosan eltalálod az **előadót ÉS a dal címét** is, a többiek jóváhagyásával bónusz zsetont kapsz.
    - **1 🪙 Dal cseréje:** A hely rögzítése előtt 1 zsetonért új rejtélyes dalt húzhatsz.
@@ -171,7 +171,7 @@ A moduláris katalógus **573 gondosan válogatott, valós K-pop dalt** tartalma
 | [`songs-gen1.js`](songs-gen1.js) – [`songs-gen5.js`](songs-gen5.js) | Generációnként moduláris K-pop dalgyűjtemények (85–183 dal / generáció, összesen 573 dal) |
 | [`songs.js`](songs.js) | Az 5 generációs katalógust egyesítő `SONGS` és `GENERATIONS` export |
 | [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó (iTunes track linkkel), 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
-| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): szigorú idővonal-rések, beékelt pontos év, egyenlő utolsó kör, generáció-/előadó-szűrés, 💖 Zoé játékmód és munkamenet-pakli |
+| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): tiszta idővonal-rések, egyenlő utolsó kör, generáció-/előadó-szűrés, 💖 Zoé játékmód és munkamenet-pakli |
 | [`app.js`](app.js) | UI vezérlő: szűrők, idővonal, Beatline rablás, link másolás, utolsó kör értesítések, többes győzelmi képernyő, konfetti és `sessionStorage` szinkron |
 | [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript |
 | [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript |
