@@ -9,6 +9,7 @@
     SFX,
     BeatlineGame,
     PLAYER_THEMES,
+    PLAYER_EMOJIS,
     MAX_TOKENS,
     getEligibleSongs,
     isGapSlotSelectable,
@@ -19,6 +20,7 @@
   const SESSION_USED_KEY = 'kpop_beatline_session_used_v1';
   const EXCLUDED_ARTISTS_KEY = 'kpop_beatline_excluded_artists_v1';
   const EXCLUDED_GENS_KEY = 'kpop_beatline_excluded_gens_v1';
+  const PLAYER_EMOJIS_KEY = 'kpop_beatline_player_emojis_v1';
   const DEFAULT_DECK_HINT =
     'Megnyitástól bezárásig nem ismétlődnek a kihúzott dalok; ha elfogy a pakli, automatikusan újrakeveredik.';
 
@@ -66,6 +68,18 @@
   };
 
   const DEFAULT_NAMES = ['Mina', 'Jungkook', 'Sora', 'Haneul'];
+  const EMOJI_POOL =
+    Array.isArray(PLAYER_EMOJIS) && PLAYER_EMOJIS.length
+      ? PLAYER_EMOJIS
+      : PLAYER_THEMES.map((t) => t.emoji);
+  const VALID_EMOJIS = new Set(EMOJI_POOL);
+
+  function loadInitialPlayerEmojis() {
+    const saved = readSessionList(PLAYER_EMOJIS_KEY);
+    return PLAYER_THEMES.map((theme, idx) =>
+      saved[idx] && VALID_EMOJIS.has(saved[idx]) ? saved[idx] : theme.emoji
+    );
+  }
 
   const game = new BeatlineGame(SONGS, {
     initialUsedIds: readSessionList(SESSION_USED_KEY).filter((id) => VALID_SONG_IDS.has(id)),
@@ -77,11 +91,13 @@
   let setupConfig = {
     playerCount: 2,
     playerNames: [...DEFAULT_NAMES],
+    playerEmojis: loadInitialPlayerEmojis(),
     targetCards: 10,
     mixMode: 'all',
     excludedArtists: new Set(readSessionList(EXCLUDED_ARTISTS_KEY).filter((a) => VALID_ARTISTS.has(a))),
     excludedGenerations: new Set(readSessionList(EXCLUDED_GENS_KEY).filter((g) => VALID_GENS.has(g)))
   };
+  let openEmojiPickerIndex = null;
   let artistFilterOpen = false;
   let artistSearchQuery = '';
   let artistSortMode = 'count'; // 'count' | 'alpha'
@@ -110,6 +126,7 @@
 
     // Setup
     playerCountPicker: $('playerCountPicker'),
+    btnRandomAllIcons: $('btnRandomAllIcons'),
     playerInputs: $('playerInputs'),
     targetCardsPicker: $('targetCardsPicker'),
     mixModePicker: $('mixModePicker'),
@@ -762,16 +779,76 @@
     renderSetupStats();
   }
 
+  function persistPlayerEmojis() {
+    writeSessionList(PLAYER_EMOJIS_KEY, setupConfig.playerEmojis);
+  }
+
+  function pickRandomEmojiFor(playerIdx) {
+    const current = setupConfig.playerEmojis[playerIdx];
+    const usedByOthers = new Set(
+      setupConfig.playerEmojis
+        .slice(0, setupConfig.playerCount)
+        .filter((_, idx) => idx !== playerIdx)
+    );
+    const preferred = EMOJI_POOL.filter((e) => e !== current && !usedByOthers.has(e));
+    const fallback = EMOJI_POOL.filter((e) => e !== current);
+    const pool = preferred.length > 0 ? preferred : fallback.length > 0 ? fallback : EMOJI_POOL;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    setupConfig.playerEmojis[playerIdx] = chosen;
+    persistPlayerEmojis();
+    return chosen;
+  }
+
+  function randomizeAllPlayerEmojis() {
+    const shuffled = EMOJI_POOL.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const count = setupConfig.playerEmojis.length;
+    for (let i = 0; i < count; i++) {
+      const candidate = shuffled.find((e) => e !== setupConfig.playerEmojis[i]) || shuffled[i % shuffled.length];
+      setupConfig.playerEmojis[i] = candidate;
+      const idxInShuffled = shuffled.indexOf(candidate);
+      if (idxInShuffled !== -1) shuffled.splice(idxInShuffled, 1);
+    }
+    persistPlayerEmojis();
+  }
+
+  function closeEmojiPicker() {
+    if (openEmojiPickerIndex === null) return;
+    openEmojiPickerIndex = null;
+    el.playerInputs.querySelectorAll('.emoji-picker-popover').forEach((p) => p.remove());
+    el.playerInputs.querySelectorAll('.player-input-wrap.picker-open').forEach((w) => w.classList.remove('picker-open'));
+    el.playerInputs.querySelectorAll('.player-avatar-btn.active').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
   function renderPlayerInputs() {
     el.playerInputs.innerHTML = '';
     for (let i = 0; i < setupConfig.playerCount; i++) {
       const theme = PLAYER_THEMES[i % PLAYER_THEMES.length];
+      const currentEmoji = setupConfig.playerEmojis[i] || theme.emoji;
+      const isPickerOpen = openEmojiPickerIndex === i;
+
+      const wrap = document.createElement('div');
+      wrap.className = `player-input-wrap${isPickerOpen ? ' picker-open' : ''}`;
+
       const row = document.createElement('div');
       row.className = 'player-input-row';
       row.innerHTML = `
-        <div class="player-avatar-dot" style="background:${theme.glow}; border:1px solid ${theme.color};">
-          ${theme.emoji}
-        </div>
+        <button
+          type="button"
+          class="player-avatar-dot player-avatar-btn${isPickerOpen ? ' active' : ''}"
+          style="background:${theme.glow}; border:1px solid ${theme.color};"
+          title="Ikon választása"
+          aria-label="Játékos ${i + 1} ikonjának választása"
+          aria-expanded="${isPickerOpen}"
+        >
+          <span class="player-avatar-emoji">${escapeHtml(currentEmoji)}</span>
+        </button>
         <input
           type="text"
           maxlength="18"
@@ -779,12 +856,89 @@
           value="${escapeHtml(setupConfig.playerNames[i] || '')}"
           data-idx="${i}"
         />
+        <button
+          type="button"
+          class="btn-random-icon"
+          title="Véletlenszerű ikon húzása"
+          aria-label="Véletlenszerű ikon játékos ${i + 1} számára"
+        >🎲</button>
       `;
+
+      const avatarBtn = row.querySelector('.player-avatar-btn');
+      avatarBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.click();
+        openEmojiPickerIndex = isPickerOpen ? null : i;
+        renderPlayerInputs();
+      });
+
       const input = row.querySelector('input');
       input.addEventListener('input', (e) => {
         setupConfig.playerNames[i] = e.target.value;
       });
-      el.playerInputs.appendChild(row);
+      input.addEventListener('focus', () => {
+        closeEmojiPicker();
+      });
+
+      const randomBtn = row.querySelector('.btn-random-icon');
+      randomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        SFX.click();
+        pickRandomEmojiFor(i);
+        renderPlayerInputs();
+      });
+
+      wrap.appendChild(row);
+
+      if (isPickerOpen) {
+        const usedByOthers = new Set(
+          setupConfig.playerEmojis
+            .slice(0, setupConfig.playerCount)
+            .filter((_, idx) => idx !== i)
+        );
+        const popover = document.createElement('div');
+        popover.className = 'emoji-picker-popover';
+        popover.setAttribute('role', 'dialog');
+        popover.setAttribute('aria-label', `Ikon választása: ${setupConfig.playerNames[i] || `Játékos ${i + 1}`}`);
+        popover.addEventListener('click', (e) => e.stopPropagation());
+
+        const header = document.createElement('div');
+        header.className = 'emoji-picker-header';
+        header.innerHTML = `
+          <span>Válassz ikont</span>
+          <button type="button" class="btn-ghost btn-xs emoji-picker-random-btn">🎲 Random</button>
+        `;
+        header.querySelector('.emoji-picker-random-btn').addEventListener('click', () => {
+          SFX.click();
+          pickRandomEmojiFor(i);
+          renderPlayerInputs();
+        });
+        popover.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'emoji-grid';
+        EMOJI_POOL.forEach((emoji) => {
+          const opt = document.createElement('button');
+          opt.type = 'button';
+          const isSelected = emoji === currentEmoji;
+          const isOther = !isSelected && usedByOthers.has(emoji);
+          opt.className = `emoji-option${isSelected ? ' is-selected' : ''}${isOther ? ' is-used-by-other' : ''}`;
+          opt.textContent = emoji;
+          opt.title = isSelected ? 'Kiválasztott ikon' : isOther ? 'Másik játékosnál aktív' : 'Kiválasztás';
+          opt.addEventListener('click', () => {
+            SFX.click();
+            setupConfig.playerEmojis[i] = emoji;
+            persistPlayerEmojis();
+            openEmojiPickerIndex = null;
+            renderPlayerInputs();
+          });
+          grid.appendChild(opt);
+        });
+        popover.appendChild(grid);
+        wrap.appendChild(popover);
+      }
+
+      el.playerInputs.appendChild(wrap);
     }
   }
 
@@ -1489,7 +1643,9 @@
   });
 
   function launchGame() {
+    closeEmojiPicker();
     const names = setupConfig.playerNames.slice(0, setupConfig.playerCount);
+    const emojis = setupConfig.playerEmojis.slice(0, setupConfig.playerCount);
     inspectingPlayerId = null;
     activeThiefId = null;
     lastRevealSongId = null;
@@ -1497,6 +1653,7 @@
     clearToast();
     const startResult = game.startGame({
       playerNames: names,
+      playerEmojis: emojis,
       targetCards: setupConfig.targetCards,
       mixMode: setupConfig.mixMode,
       excludedArtists: Array.from(setupConfig.excludedArtists),
@@ -1755,6 +1912,22 @@
     if (e.target === el.rulesModal) el.rulesModal.classList.add('hidden');
   });
 
+  if (el.btnRandomAllIcons) {
+    el.btnRandomAllIcons.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SFX.click();
+      randomizeAllPlayerEmojis();
+      openEmojiPickerIndex = null;
+      renderPlayerInputs();
+    });
+  }
+
+  document.addEventListener('click', () => {
+    if (openEmojiPickerIndex !== null) {
+      closeEmojiPicker();
+    }
+  });
+
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
@@ -1764,6 +1937,11 @@
         el.artistSearchInput.value = '';
         renderArtistFilter();
       }
+      return;
+    }
+
+    if (e.code === 'Escape' && openEmojiPickerIndex !== null) {
+      closeEmojiPicker();
       return;
     }
 

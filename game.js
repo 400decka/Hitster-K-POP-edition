@@ -33,6 +33,14 @@ window.KpopBeatline = window.KpopBeatline || {};
     { id: 'gold', name: 'Lightstick Gold', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.45)', emoji: '🌟' }
   ];
 
+  const PLAYER_EMOJIS = [
+    '💖', '⚡', '💜', '🌟', '🎤', '🎧', '💿', '🔥',
+    '👑', '🦋', '🌸', '🍒', '🍓', '🍑', '🦊', '🐱',
+    '🐰', '🐻', '🐶', '🐼', '🐯', '🦄', '🌙', '✨',
+    '🌈', '🪩', '🎸', '🎹', '💎', '🎀', '🧸', '🍀',
+    '🧋', '🍡', '🍜', '🚀', '🛸', '🎯', '🏆', '🎭'
+  ];
+
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -317,6 +325,7 @@ window.KpopBeatline = window.KpopBeatline || {};
 
     startGame({
       playerNames,
+      playerEmojis = [],
       targetCards = 10,
       mixMode = 'all',
       excludedArtists = [],
@@ -353,7 +362,12 @@ window.KpopBeatline = window.KpopBeatline || {};
 
       // Initialize players first so auto-reshuffle during start-card dealing knows already-dealt cards
       this.players = cleanNames.map((name, idx) => {
-        const theme = PLAYER_THEMES[idx % PLAYER_THEMES.length];
+        const baseTheme = PLAYER_THEMES[idx % PLAYER_THEMES.length];
+        const customEmoji =
+          Array.isArray(playerEmojis) && typeof playerEmojis[idx] === 'string' && playerEmojis[idx].trim()
+            ? playerEmojis[idx].trim()
+            : baseTheme.emoji;
+        const theme = { ...baseTheme, emoji: customEmoji };
         return {
           id: `p${idx + 1}`,
           index: idx,
@@ -773,6 +787,7 @@ window.KpopBeatline = window.KpopBeatline || {};
 
   window.KpopBeatline.MAX_TOKENS = MAX_TOKENS;
   window.KpopBeatline.PLAYER_THEMES = PLAYER_THEMES;
+  window.KpopBeatline.PLAYER_EMOJIS = PLAYER_EMOJIS;
   window.KpopBeatline.GENERATIONS = GENERATIONS;
   window.KpopBeatline.ZOE_ARTISTS = ZOE_ARTISTS;
   window.KpopBeatline.isGapSlotSelectable = isGapSlotSelectable;
