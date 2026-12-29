@@ -1,12 +1,18 @@
-// K-Pop Beatline — iTunes JSONP Audio Resolver & Web Audio SFX Engine
-// Uses JSONP so it works seamlessly from both file:// and http://localhost with zero CORS issues.
+// K-Pop Beatline — Resilient Multi-Source Audio Resolver (iTunes + Deezer MP3 fallback) & iOS-Safe Audio Engine
+// Works seamlessly on iOS Safari (iPhone/iPad), macOS Safari, Chrome, Firefox, and local file://.
 
 window.KpopBeatline = window.KpopBeatline || {};
 
 (function () {
-  const CACHE_KEY = 'kpop_beatline_itunes_cache_v1';
+  const CACHE_KEY = 'kpop_beatline_audio_cache_v2';
   const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours (preview URLs stay fresh)
+  const SILENT_WAV_DATA_URI =
+    'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
   let jsonpSeq = 0;
+
+  function toHttps(url) {
+    return typeof url === 'string' ? url.replace(/^http:\/\//i, 'https://') : '';
+  }
 
   function loadCache() {
     try {
@@ -18,9 +24,10 @@ window.KpopBeatline = window.KpopBeatline || {};
       for (const [k, v] of Object.entries(parsed)) {
         if (v && v.ts && now - v.ts < CACHE_TTL_MS && v.previewUrl) {
           cleaned[k] = {
-            previewUrl: v.previewUrl,
-            artworkUrl: v.artworkUrl || '',
-            itunesTrackUrl: v.itunesTrackUrl || '',
+            previewUrl: toHttps(v.previewUrl),
+            artworkUrl: toHttps(v.artworkUrl || ''),
+            itunesTrackUrl: toHttps(v.itunesTrackUrl || ''),
+            source: v.source || 'itunes',
             ts: v.ts
           };
         }
@@ -35,7 +42,7 @@ window.KpopBeatline = window.KpopBeatline || {};
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
     } catch {
-      // ignore storage quota issues
+      // ignore storage quota or private browsing issues
     }
   }
 
@@ -52,7 +59,26 @@ window.KpopBeatline = window.KpopBeatline || {};
       .trim();
   }
 
-  function jsonpRequest(url, timeoutMs = 8000) {
+  async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
+    if (typeof fetch !== 'function') {
+      throw new Error('fetch unavailable');
+    }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        mode: 'cors',
+        credentials: 'omit',
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function jsonpRequest(url, timeoutMs = 9500) {
     return new Promise((resolve, reject) => {
       const cbName = `__kpopBeatlineCb_${Date.now()}_${++jsonpSeq}`;
       const script = document.createElement('script');
@@ -71,7 +97,7 @@ window.KpopBeatline = window.KpopBeatline || {};
         if (!settled) {
           settled = true;
           cleanup();
-          reject(new Error('iTunes időtúllépés'));
+          reject(new Error('Időtúllépés az előnézet betöltésekor'));
         }
       }, timeoutMs);
 
@@ -84,18 +110,19 @@ window.KpopBeatline = window.KpopBeatline || {};
         }
       };
 
+      script.async = true;
       script.onerror = () => {
         if (!settled) {
           settled = true;
           clearTimeout(timer);
           cleanup();
-          reject(new Error('Hálózati hiba az iTunes betöltésekor'));
+          reject(new Error('Hálózati hiba az előnézet betöltésekor'));
         }
       };
 
       const sep = url.includes('?') ? '&' : '?';
       script.src = `${url}${sep}callback=${cbName}`;
-      document.head.appendChild(script);
+      (document.head || document.documentElement).appendChild(script);
     });
   }
 
@@ -154,7 +181,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       if (artistTokens.length > 0) score += Math.round((matched / artistTokens.length) * 32);
     }
 
-    // Prefer Japanese / English version match when relevant
+    // Prefer Japanese / English / Chinese version match when relevant
     if (song.lang === 'EN' && (trackRaw.includes('english') || trackRaw.includes('twin'))) {
       score += 12;
     }
@@ -176,104 +203,329 @@ window.KpopBeatline = window.KpopBeatline || {};
   async function searchItunes(term, country) {
     const encoded = encodeURIComponent(term);
     const url = `https://itunes.apple.com/search?term=${encoded}&media=music&entity=song&limit=12&country=${country}`;
-    const res = await jsonpRequest(url);
+    // Try direct CORS fetch first (more reliable on modern iOS Safari when script tags are filtered),
+    // then gracefully fall back to JSONP (works on file:// and browsers blocking iTunes CORS).
+    try {
+      const res = await fetchJsonWithTimeout(url, 6000);
+      if (res && Array.isArray(res.results)) return res.results;
+    } catch {
+      // fall through to JSONP
+    }
+    const res = await jsonpRequest(url, 9000);
     return Array.isArray(res && res.results) ? res.results : [];
   }
 
-  async function resolveTrack(song) {
-    if (memoryCache[song.id]) {
-      return memoryCache[song.id];
-    }
+  async function searchDeezer(term) {
+    const encoded = encodeURIComponent(term);
+    const url = `https://api.deezer.com/search?q=${encoded}&limit=12&output=jsonp`;
+    const res = await jsonpRequest(url, 9000);
+    const list = Array.isArray(res && res.data) ? res.data : [];
+    return list
+      .filter((item) => item && item.preview)
+      .map((item) => ({
+        trackName: item.title || item.title_short || '',
+        artistName: (item.artist && item.artist.name) || '',
+        collectionName: (item.album && item.album.title) || '',
+        previewUrl: toHttps(item.preview),
+        artworkUrl100: toHttps(
+          (item.album && (item.album.cover_big || item.album.cover_medium || item.album.cover)) || ''
+        ),
+        trackViewUrl: '',
+        _source: 'deezer'
+      }));
+  }
 
+  function pickBestCandidate(song, candidates, currentBest) {
+    let best = currentBest ? currentBest.item : null;
+    let bestScore = currentBest ? currentBest.score : -9999;
+    for (const item of candidates || []) {
+      const s = scoreCandidate(song, item);
+      if (s > bestScore) {
+        bestScore = s;
+        best = item;
+      }
+    }
+    return { item: best, score: bestScore };
+  }
+
+  function buildSimpleQuery(song) {
+    return `${song.artist.split('&')[0].trim()} ${song.title.replace(/\([^)]*\)/g, '').trim()}`;
+  }
+
+  async function resolveFromItunes(song) {
     const primaryStore = song.store || 'US';
     const secondaryStore = primaryStore === 'JP' ? 'US' : 'JP';
+    const query = song.query || `${song.artist} ${song.title}`;
 
-    let candidates = [];
+    let result = { item: null, score: -9999 };
     try {
-      candidates = await searchItunes(song.query || `${song.artist} ${song.title}`, primaryStore);
+      const candidates = await searchItunes(query, primaryStore);
+      result = pickBestCandidate(song, candidates, result);
     } catch {
-      candidates = [];
+      // continue to fallbacks
     }
 
-    let best = null;
-    let bestScore = -9999;
-
-    const evaluate = (list) => {
-      for (const item of list) {
-        const s = scoreCandidate(song, item);
-        if (s > bestScore) {
-          bestScore = s;
-          best = item;
-        }
-      }
-    };
-
-    evaluate(candidates);
-
-    // Fallback to alternate storefront if weak match
-    if (!best || bestScore < 45) {
+    if (!result.item || result.score < 45) {
       try {
-        const alt = await searchItunes(song.query || `${song.artist} ${song.title}`, secondaryStore);
-        evaluate(alt);
+        const alt = await searchItunes(query, secondaryStore);
+        result = pickBestCandidate(song, alt, result);
       } catch {
         // ignore fallback failure
       }
     }
 
-    // Last resort: simpler artist + core title search
-    if (!best || bestScore < 20) {
+    if (!result.item || result.score < 20) {
       try {
-        const simple = `${song.artist.split('&')[0].trim()} ${song.title.replace(/\([^)]*\)/g, '').trim()}`;
-        const alt2 = await searchItunes(simple, 'US');
-        evaluate(alt2);
+        const alt2 = await searchItunes(buildSimpleQuery(song), 'US');
+        result = pickBestCandidate(song, alt2, result);
       } catch {
         // ignore
       }
     }
 
-    if (!best || !best.previewUrl || bestScore < 0) {
+    if (!result.item || !result.item.previewUrl || result.score < 0) {
       return null;
     }
 
-    const artwork = (best.artworkUrl100 || '').replace('100x100bb', '400x400bb');
-    const resolved = {
-      previewUrl: best.previewUrl,
+    const artwork = toHttps((result.item.artworkUrl100 || '').replace('100x100bb', '400x400bb'));
+    return {
+      previewUrl: toHttps(result.item.previewUrl),
       artworkUrl: artwork,
-      itunesTrackUrl: best.trackViewUrl || '',
+      itunesTrackUrl: toHttps(result.item.trackViewUrl || ''),
+      source: 'itunes',
       ts: Date.now()
     };
+  }
+
+  async function resolveFromDeezer(song) {
+    const query = song.query || `${song.artist} ${song.title}`;
+    let result = { item: null, score: -9999 };
+
+    try {
+      const candidates = await searchDeezer(query);
+      result = pickBestCandidate(song, candidates, result);
+    } catch {
+      // try simplified query below
+    }
+
+    if (!result.item || result.score < 25) {
+      try {
+        const alt = await searchDeezer(buildSimpleQuery(song));
+        result = pickBestCandidate(song, alt, result);
+      } catch {
+        // ignore
+      }
+    }
+
+    if (!result.item || !result.item.previewUrl || result.score < 0) {
+      return null;
+    }
+
+    return {
+      previewUrl: toHttps(result.item.previewUrl),
+      artworkUrl: toHttps(result.item.artworkUrl100 || ''),
+      itunesTrackUrl: '',
+      source: 'deezer',
+      ts: Date.now()
+    };
+  }
+
+  async function resolveTrack(song, options = {}) {
+    const { forceRefresh = false, preferProvider = 'itunes' } = options;
+
+    if (!forceRefresh && memoryCache[song.id]) {
+      return memoryCache[song.id];
+    }
+
+    let resolved = null;
+    if (preferProvider === 'deezer') {
+      resolved = (await resolveFromDeezer(song)) || (await resolveFromItunes(song));
+    } else {
+      resolved = (await resolveFromItunes(song)) || (await resolveFromDeezer(song));
+    }
+
+    if (!resolved || !resolved.previewUrl) {
+      return null;
+    }
 
     memoryCache[song.id] = resolved;
     saveCache(memoryCache);
     return resolved;
   }
 
-  // ===================== HTML5 Audio Player Controller =====================
+  // ===================== HTML5 Audio Player Controller (iOS Safari safe) =====================
   class MusicPlayer {
     constructor() {
-      this.audio = new Audio();
-      this.audio.preload = 'auto';
-      this.audio.volume = 0.85;
+      this.audio = document.createElement('audio');
+      this.audio.preload = 'metadata';
+      this.audio.playsInline = true;
+      this.audio.setAttribute('playsinline', '');
+      this.audio.setAttribute('webkit-playsinline', '');
+      this.audio.style.display = 'none';
+      this._setVolumeSafe(0.85);
+      this._mountAudioElement();
+
+      this.currentSong = null;
       this.currentSongId = null;
+      this.currentSource = null;
+      this._unlocked = false;
+      this._isUnlocking = false;
+      this._retriedFallback = false;
+      this._loadSeq = 0;
+
       this.listeners = {
         state: [],
         progress: [],
         error: []
       };
 
-      this.audio.addEventListener('play', () => this._emit('state', 'playing'));
-      this.audio.addEventListener('pause', () => {
-        if (!this.audio.ended) this._emit('state', 'paused');
+      this.audio.addEventListener('play', () => {
+        if (this._isUnlocking) return;
+        this._emit('state', 'playing');
       });
-      this.audio.addEventListener('ended', () => this._emit('state', 'ended'));
+
+      this.audio.addEventListener('pause', () => {
+        if (this._isUnlocking) return;
+        if (!this.audio.ended && this.currentSongId) {
+          this._emit('state', 'paused');
+        }
+      });
+
+      this.audio.addEventListener('ended', () => {
+        if (this._isUnlocking) return;
+        this._emit('state', 'ended');
+      });
+
       this.audio.addEventListener('timeupdate', () => {
+        if (this._isUnlocking || !this.currentSongId) return;
         const cur = this.audio.currentTime || 0;
-        const dur = this.audio.duration || 30;
+        const dur = Number.isFinite(this.audio.duration) && this.audio.duration > 0 ? this.audio.duration : 30;
         this._emit('progress', { current: cur, duration: dur, pct: Math.min(100, (cur / dur) * 100) });
       });
+
       this.audio.addEventListener('error', () => {
-        this._emit('error', 'A hangfájl lejátszása sikertelen.');
+        if (this._isUnlocking || !this.currentSongId || !this.audio.getAttribute('src')) return;
+        this._handlePlaybackError();
       });
+    }
+
+    _mountAudioElement() {
+      const mount = () => {
+        if (document.body && !this.audio.parentNode) {
+          document.body.appendChild(this.audio);
+        }
+      };
+      if (document.body) {
+        mount();
+      } else {
+        document.addEventListener('DOMContentLoaded', mount, { once: true });
+      }
+    }
+
+    _setVolumeSafe(val) {
+      try {
+        this.audio.volume = Math.max(0, Math.min(1, val));
+      } catch {
+        // iOS Safari treats volume as read-only; ignore safely
+      }
+    }
+
+    _safeResetTime() {
+      try {
+        if (this.audio.readyState > 0) {
+          this.audio.currentTime = 0;
+        }
+      } catch {
+        // Prevent iOS Safari InvalidStateError when metadata isn't ready
+      }
+    }
+
+    // Call synchronously inside any user click/tap handler to unlock iOS Safari audio playback
+    unlock() {
+      this._mountAudioElement();
+      if (window.KpopBeatline && window.KpopBeatline.SFX) {
+        window.KpopBeatline.SFX._ensureCtx();
+      }
+      if (this._unlocked || this._isUnlocking) return;
+      // Only run silent unlock pulse when no real track is actively playing
+      if (this.currentSongId && !this.audio.paused) {
+        this._unlocked = true;
+        return;
+      }
+      this._isUnlocking = true;
+      const unlockSeq = this._loadSeq;
+      const hadSrc = this.audio.getAttribute('src');
+      try {
+        if (!hadSrc) {
+          this.audio.src = SILENT_WAV_DATA_URI;
+        }
+        const p = this.audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            this._unlocked = true;
+            if (this._loadSeq === unlockSeq && !this.currentSongId) {
+              try {
+                this.audio.pause();
+              } catch {
+                // ignore
+              }
+              if (!hadSrc) {
+                this.audio.removeAttribute('src');
+              }
+            }
+            this._isUnlocking = false;
+          }).catch(() => {
+            if (this._loadSeq === unlockSeq && !this.currentSongId && !hadSrc) {
+              this.audio.removeAttribute('src');
+            }
+            this._isUnlocking = false;
+          });
+        } else {
+          this._unlocked = true;
+          this._isUnlocking = false;
+        }
+      } catch {
+        if (this._loadSeq === unlockSeq && !this.currentSongId && !hadSrc) {
+          this.audio.removeAttribute('src');
+        }
+        this._isUnlocking = false;
+      }
+    }
+
+    async _handlePlaybackError() {
+      const song = this.currentSong;
+      const seq = this._loadSeq;
+      if (song && !this._retriedFallback) {
+        this._retriedFallback = true;
+        const altProvider = this.currentSource === 'deezer' ? 'itunes' : 'deezer';
+        delete memoryCache[song.id];
+        saveCache(memoryCache);
+        this._emit('state', 'loading');
+        try {
+          const fallback = await resolveTrack(song, {
+            forceRefresh: true,
+            preferProvider: altProvider
+          });
+          if (seq !== this._loadSeq || !this.currentSong || this.currentSong.id !== song.id) return;
+          if (fallback && fallback.previewUrl) {
+            this.currentSource = fallback.source || altProvider;
+            this.audio.src = fallback.previewUrl;
+            this.audio.load();
+            try {
+              await this.audio.play();
+            } catch {
+              this._emit('state', 'paused');
+            }
+            return;
+          }
+        } catch {
+          // fall through to error state
+        }
+      }
+
+      if (seq !== this._loadSeq) return;
+      this._emit('state', 'error');
+      this._emit('error', 'A hangfájl lejátszása sikertelen.');
     }
 
     on(event, fn) {
@@ -284,29 +536,43 @@ window.KpopBeatline = window.KpopBeatline || {};
       (this.listeners[event] || []).forEach((fn) => fn(payload));
     }
 
-    async loadSong(song, autoplay = true) {
+    async loadSong(song, autoplay = true, options = {}) {
+      const seq = ++this._loadSeq;
       this.stop();
+      this.currentSong = song;
       this.currentSongId = song.id;
+      this.currentSource = null;
+      this._retriedFallback = false;
       this._emit('state', 'loading');
 
-      const resolved = await resolveTrack(song);
-      if (this.currentSongId !== song.id) return null; // stale load
+      let resolved = null;
+      try {
+        resolved = await resolveTrack(song, options);
+      } catch {
+        resolved = null;
+      }
 
-      if (!resolved) {
+      if (seq !== this._loadSeq || this.currentSongId !== song.id) return null; // stale load
+
+      if (!resolved || !resolved.previewUrl) {
         this._emit('state', 'error');
         return null;
       }
 
+      this.currentSource = resolved.source || 'itunes';
+      this._isUnlocking = false;
       this.audio.src = resolved.previewUrl;
-      this.audio.currentTime = 0;
+      this.audio.load();
       this._emit('progress', { current: 0, duration: 30, pct: 0 });
 
       if (autoplay) {
         try {
           await this.audio.play();
         } catch {
-          // Browser autoplay policy blocked; user can click play
-          this._emit('state', 'paused');
+          // iOS Safari / browser autoplay policy blocked; leave Play button enabled for 1 tap
+          if (seq === this._loadSeq) {
+            this._emit('state', 'paused');
+          }
         }
       } else {
         this._emit('state', 'paused');
@@ -316,13 +582,19 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
 
     async togglePlay() {
-      if (!this.audio.src) return;
+      if (!this.audio.getAttribute('src')) return;
       if (this.audio.paused) {
-        if (this.audio.ended) this.audio.currentTime = 0;
+        if (this.audio.ended) this._safeResetTime();
         try {
           await this.audio.play();
         } catch {
-          this._emit('state', 'paused');
+          // Retry once after explicit load() in case iOS dropped the buffered stream
+          try {
+            this.audio.load();
+            await this.audio.play();
+          } catch {
+            this._emit('state', 'paused');
+          }
         }
       } else {
         this.audio.pause();
@@ -330,8 +602,8 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
 
     async replay() {
-      if (!this.audio.src) return;
-      this.audio.currentTime = 0;
+      if (!this.audio.getAttribute('src')) return;
+      this._safeResetTime();
       try {
         await this.audio.play();
       } catch {
@@ -340,18 +612,26 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
 
     seek(pct) {
-      if (!this.audio.src || !this.audio.duration) return;
-      this.audio.currentTime = (pct / 100) * this.audio.duration;
+      if (!this.audio.getAttribute('src') || !Number.isFinite(this.audio.duration) || this.audio.duration <= 0) {
+        return;
+      }
+      try {
+        this.audio.currentTime = (pct / 100) * this.audio.duration;
+      } catch {
+        // ignore iOS seek errors before metadata ready
+      }
     }
 
     setVolume(val) {
-      this.audio.volume = Math.max(0, Math.min(1, val));
+      this._setVolumeSafe(val);
     }
 
     stop() {
+      this.currentSongId = null;
+      this.currentSong = null;
       try {
         this.audio.pause();
-        this.audio.currentTime = 0;
+        this._safeResetTime();
       } catch {
         // ignore
       }
