@@ -21,6 +21,7 @@
   const EXCLUDED_ARTISTS_KEY = 'kpop_beatline_excluded_artists_v1';
   const EXCLUDED_GENS_KEY = 'kpop_beatline_excluded_gens_v1';
   const PLAYER_EMOJIS_KEY = 'kpop_beatline_player_emojis_v1';
+  const SOLO_BEST_KEY = 'kpop_beatline_solo_best_v1';
   const DEFAULT_DECK_HINT =
     'Megnyitástól bezárásig nem ismétlődnek a kihúzott dalok; ha elfogy a pakli, automatikusan újrakeveredik.';
 
@@ -52,6 +53,40 @@
     } catch {
       // Ignore storage quota or private browsing errors
     }
+  }
+
+  function readSoloBest() {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return 0;
+      const val = Number(window.localStorage.getItem(SOLO_BEST_KEY));
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveSoloBest(score) {
+    const num = Math.max(0, Math.floor(Number(score) || 0));
+    const prevBest = readSoloBest();
+    const isNewRecord = num > 0 && num > prevBest;
+    const best = Math.max(prevBest, num);
+    if (isNewRecord) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(SOLO_BEST_KEY, String(best));
+        }
+      } catch {
+        // Ignore storage quota or private browsing errors
+      }
+    }
+    return { best, prevBest, isNewRecord };
+  }
+
+  function formatHuDate(isoDate) {
+    if (!isoDate || typeof isoDate !== 'string') return '';
+    const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return isoDate;
+    return `${m[1]}. ${m[2]}. ${m[3]}.`;
   }
 
   const LANG_META = {
@@ -107,6 +142,7 @@
   let currentArtworkUrl = '';
   let currentTrackMeta = null;
   let lastRevealSongId = null;
+  let soloVictoryRecord = null;
   let toastTimer = null;
   let confettiAnimId = null;
   const shareResetTimers = {};
@@ -128,6 +164,8 @@
     playerCountPicker: $('playerCountPicker'),
     btnRandomAllIcons: $('btnRandomAllIcons'),
     playerInputs: $('playerInputs'),
+    soloModeBanner: $('soloModeBanner'),
+    soloBannerBest: $('soloBannerBest'),
     targetCardsPicker: $('targetCardsPicker'),
     mixModePicker: $('mixModePicker'),
     genFilterSection: $('genFilterSection'),
@@ -187,8 +225,10 @@
     // Panels
     panelListen: $('panelListen'),
     panelSteal: $('panelSteal'),
+    panelSoloGuess: $('panelSoloGuess'),
     panelReveal: $('panelReveal'),
     listenHeading: $('listenHeading'),
+    listenHint: $('listenHint'),
     placementPreview: $('placementPreview'),
     btnLockPlacement: $('btnLockPlacement'),
 
@@ -198,11 +238,20 @@
     btnBackToPlace: $('btnBackToPlace'),
     btnRevealNow: $('btnRevealNow'),
 
+    soloGuessPlacementNote: $('soloGuessPlacementNote'),
+    soloDateInput: $('soloDateInput'),
+    soloArtistInput: $('soloArtistInput'),
+    soloTitleInput: $('soloTitleInput'),
+    soloAlbumInput: $('soloAlbumInput'),
+    btnSoloBackToPlace: $('btnSoloBackToPlace'),
+    btnSoloReveal: $('btnSoloReveal'),
+
     revealBanner: $('revealBanner'),
     revealYear: $('revealYear'),
     revealBadges: $('revealBadges'),
     revealTitle: $('revealTitle'),
     revealArtist: $('revealArtist'),
+    revealMeta: $('revealMeta'),
     revealNote: $('revealNote'),
     revealShareBar: $('revealShareBar'),
     btnCopyYoutube: $('btnCopyYoutube'),
@@ -215,6 +264,9 @@
     bonusQuestion: $('bonusQuestion'),
     btnBonusYes: $('btnBonusYes'),
     btnBonusNo: $('btnBonusNo'),
+    soloScoreCard: $('soloScoreCard'),
+    soloScoreHeader: $('soloScoreHeader'),
+    soloScoreChips: $('soloScoreChips'),
     btnNextTurn: $('btnNextTurn'),
 
     toastBanner: $('toastBanner'),
@@ -467,6 +519,42 @@
     el.audioFallbackRow.classList.remove('hidden');
   });
 
+  function clearSoloGuessInputs() {
+    if (el.soloDateInput) el.soloDateInput.value = '';
+    if (el.soloArtistInput) el.soloArtistInput.value = '';
+    if (el.soloTitleInput) el.soloTitleInput.value = '';
+    if (el.soloAlbumInput) el.soloAlbumInput.value = '';
+  }
+
+  function renderRevealMetadata(song, trackMeta) {
+    if (!el.revealMeta) return;
+    const soloScoring = game.lastResolution && game.lastResolution.soloScoring;
+    const actualDate =
+      (trackMeta && trackMeta.releaseDate) ||
+      (soloScoring && soloScoring.dateResult && soloScoring.dateResult.actualDate) ||
+      '';
+    const albumName =
+      (trackMeta && trackMeta.albumName) ||
+      (soloScoring && soloScoring.album && soloScoring.album.actual) ||
+      '';
+
+    const parts = [];
+    if (actualDate) {
+      parts.push(`<span class="reveal-meta-item">📅 ${escapeHtml(formatHuDate(actualDate))}</span>`);
+    }
+    if (albumName) {
+      parts.push(`<span class="reveal-meta-item">💿 Album: <strong>${escapeHtml(albumName)}</strong></span>`);
+    }
+
+    if (parts.length > 0) {
+      el.revealMeta.innerHTML = parts.join('<span class="reveal-meta-sep" aria-hidden="true">·</span>');
+      el.revealMeta.classList.remove('hidden');
+    } else {
+      el.revealMeta.innerHTML = '';
+      el.revealMeta.classList.add('hidden');
+    }
+  }
+
   async function loadCurrentSongAudio(autoplay = true, options = {}) {
     const song = game.currentSong;
     if (!song) return;
@@ -487,6 +575,7 @@
       if (game.phase === 'reveal') {
         if (currentArtworkUrl) revealVinylArtwork();
         updateShareLinks(song);
+        renderRevealMetadata(song, currentTrackMeta);
       }
     }
 
@@ -775,7 +864,27 @@
     }
   }
 
+  function renderSoloModeSetupBanner() {
+    const isSolo = setupConfig.playerCount === 1;
+    if (el.btnRandomAllIcons) {
+      el.btnRandomAllIcons.classList.toggle('hidden', isSolo);
+    }
+    if (!el.soloModeBanner) return;
+    el.soloModeBanner.classList.toggle('hidden', !isSolo);
+    if (isSolo && el.soloBannerBest) {
+      const best = readSoloBest();
+      if (best > 0) {
+        el.soloBannerBest.textContent = `⭐ Egyéni rekordod: ${best} pont`;
+        el.soloBannerBest.classList.remove('hidden');
+      } else {
+        el.soloBannerBest.textContent = '';
+        el.soloBannerBest.classList.add('hidden');
+      }
+    }
+  }
+
   function refreshSetupUI() {
+    renderSoloModeSetupBanner();
     renderGenerationFilter();
     renderArtistFilter();
     renderSetupStats();
@@ -978,6 +1087,52 @@
 
   function renderScoreboard(snap) {
     el.scoreboard.innerHTML = '';
+    el.scoreboard.classList.toggle('is-solo', Boolean(snap.isSoloMode));
+
+    if (snap.isSoloMode) {
+      const p = snap.players[0];
+      if (!p) return;
+      const card = document.createElement('div');
+      card.className = 'score-card is-active';
+      card.style.setProperty('--player-color', p.theme.color);
+      card.style.setProperty('--player-glow', p.theme.glow);
+
+      const tokensHtml = Array.from({ length: MAX_TOKENS }, (_, i) =>
+        `<span style="opacity:${i < p.tokens ? 1 : 0.2}">🪙</span>`
+      ).join('');
+      const currentScore = p.score || 0;
+      const savedBest = readSoloBest();
+      const beatBest = savedBest > 0 && currentScore > savedBest;
+      const bestPillHtml =
+        savedBest > 0
+          ? `<span class="score-best-pill${beatBest ? ' is-new-record' : ''}">${
+              beatBest ? `🔥 Új rekord! (${savedBest} pt felett)` : `⭐ Rekord: ${savedBest} pt`
+            }</span>`
+          : '';
+
+      card.innerHTML = `
+        <div class="score-left">
+          <div class="score-avatar" style="background:${p.theme.glow}; border:1px solid ${p.theme.color};">
+            ${p.theme.emoji}
+          </div>
+          <div class="score-name-wrap">
+            <div class="score-name">${escapeHtml(p.name)}</div>
+            <div class="score-active-tag">🏆 Szóló Pontvadászat</div>
+          </div>
+        </div>
+        <div class="score-solo-meta">
+          <span class="score-points-pill">🏆 ${currentScore} pont</span>
+          ${bestPillHtml}
+        </div>
+        <div class="score-right">
+          <div class="score-cards-count" style="color:${p.theme.color}">${p.timeline.length} / ${snap.targetCards}</div>
+          <div class="score-tokens" title="${p.tokens} Beatline-zseton">${tokensHtml}</div>
+        </div>
+      `;
+      el.scoreboard.appendChild(card);
+      return;
+    }
+
     snap.players.forEach((p) => {
       const isActive = p.id === snap.activePlayer.id;
       const card = document.createElement('div');
@@ -1018,9 +1173,9 @@
 
   function renderTimeline(snap) {
     const active = snap.activePlayer;
-    // During steal phase, always show the active player's timeline so stealers can place tokens
+    // During steal or solo_guess phase, always show the active player's timeline
     const viewedPlayer =
-      snap.phase === 'steal' || !inspectingPlayerId
+      snap.phase === 'steal' || snap.phase === 'solo_guess' || !inspectingPlayerId
         ? active
         : snap.players.find((p) => p.id === inspectingPlayerId) || active;
 
@@ -1031,9 +1186,9 @@
     el.timelineOwnerTitle.textContent = `${viewedPlayer.name} idővonala`;
     el.timelineCount.textContent = `${viewedPlayer.timeline.length} / ${snap.targetCards} kártya`;
 
-    // Tabs to switch inspected timeline quickly
+    // Tabs to switch inspected timeline quickly (hidden in solo mode & steal phase)
     el.timelineTabs.innerHTML = '';
-    if (snap.phase !== 'steal') {
+    if (snap.phase !== 'steal' && snap.players.length > 1) {
       snap.players.forEach((p) => {
         const tab = document.createElement('button');
         tab.className = `tl-tab ${p.id === viewedPlayer.id ? 'active' : ''}`;
@@ -1049,7 +1204,8 @@
 
     el.timelineTrack.innerHTML = '';
     const tl = viewedPlayer.timeline;
-    const showSlots = isViewingActive && (snap.phase === 'listen' || snap.phase === 'steal');
+    const showSlots =
+      isViewingActive && (snap.phase === 'listen' || snap.phase === 'steal' || snap.phase === 'solo_guess');
     const sandwichedYears = new Set(showSlots ? getSandwichedYears(tl) : []);
     const renderedExactYears = new Set();
 
@@ -1066,11 +1222,15 @@
       if (!isGapSlotSelectable(tl, slotIdx)) return;
 
       const target = { kind: 'slot', index: slotIdx };
+      const isActiveSelected = placementEquals(snap.selectedTarget, target);
+
+      // During solo_guess, show ONLY the player's locked slot cleanly
+      if (snap.phase === 'solo_guess' && !isActiveSelected) return;
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tl-slot';
 
-      const isActiveSelected = placementEquals(snap.selectedTarget, target);
       const stealAtSlot = snap.steals.find((s) => placementEquals(s.target, target));
 
       let rangeLabel = '';
@@ -1078,7 +1238,15 @@
       else if (slotIdx === tl.length && tl.length > 0) rangeLabel = `≥ ${tl[tl.length - 1].year}`;
       else if (tl.length > 0) rangeLabel = `${tl[slotIdx - 1].year}–${tl[slotIdx].year}`;
 
-      if (snap.phase === 'listen') {
+      if (snap.phase === 'solo_guess') {
+        btn.classList.add('selected-active');
+        btn.disabled = true;
+        btn.innerHTML = `
+          <span class="slot-plus">🔒</span>
+          <span>RÖGZÍTVE</span>
+          <span class="slot-range">${rangeLabel}</span>
+        `;
+      } else if (snap.phase === 'listen') {
         if (isActiveSelected) {
           btn.classList.add('selected-active');
           btn.innerHTML = `
@@ -1254,10 +1422,18 @@
     // Phase panels visibility
     el.panelListen.classList.toggle('hidden', snap.phase !== 'listen');
     el.panelSteal.classList.toggle('hidden', snap.phase !== 'steal');
+    if (el.panelSoloGuess) {
+      el.panelSoloGuess.classList.toggle('hidden', snap.phase !== 'solo_guess');
+    }
     el.panelReveal.classList.toggle('hidden', snap.phase !== 'reveal');
 
     if (snap.phase === 'listen') {
       el.listenHeading.textContent = `${active.name}, hová kerül ez a dal?`;
+      if (el.listenHint) {
+        el.listenHint.innerHTML = snap.isSoloMode
+          ? 'Kattints az idővonalon egy <strong>+ Ide teszem</strong> helyre! Rögzítés után tippelhetsz a <strong>pontos dátumra, előadóra, dalcímre és albumra</strong> extra pontokért!'
+          : 'Kattints az alábbi idővonalon egy <strong>+ Ide teszem</strong> helyre! Ha biztos vagy az <strong>előadóban és a dal címében</strong>, mondd ki hangosan a többieknek, hogy bónusz Beatline-zsetont kapj!';
+      }
       if (snap.selectedTarget) {
         const desc = describeTarget(active.timeline, snap.selectedTarget);
         el.placementPreview.textContent = `📍 Kiválasztott hely: ${desc}`;
@@ -1270,6 +1446,16 @@
           : 'Kattints egy "+ Ide teszem" helyre az idővonalon!';
         el.placementPreview.classList.remove('chosen');
         el.btnLockPlacement.disabled = true;
+      }
+    }
+
+    if (snap.phase === 'solo_guess') {
+      inspectingPlayerId = null;
+      if (el.soloGuessPlacementNote) {
+        const desc = describeTarget(active.timeline, snap.selectedTarget);
+        el.soloGuessPlacementNote.textContent = desc
+          ? `📍 Rögzített hely: ${desc} — Töltsd ki, amit ismersz, vagy nyomj Enter-t a felfedéshez!`
+          : 'Töltsd ki, amiben biztos vagy, vagy hagyd üresen — minden találat extra pontot ér!';
       }
     }
 
@@ -1330,7 +1516,19 @@
       updateShareLinks(song);
 
       el.revealBanner.className = 'reveal-banner';
-      if (res.outcome === 'active_won') {
+      if (snap.isSoloMode && res.soloScoring) {
+        const turnPts = res.soloScoring.turnTotal || 0;
+        if (res.outcome === 'active_won') {
+          el.revealBanner.classList.add('win');
+          el.revealBanner.textContent = `🎉 TELITALÁLAT! Jó helyre tetted — +${turnPts} pont ebben a körben!`;
+        } else {
+          el.revealBanner.classList.add('miss');
+          el.revealBanner.textContent =
+            turnPts > 0
+              ? `😬 Az idővonal most nem talált, de +${turnPts} bónusz pontot szereztél!`
+              : '😬 Nem talált! A kártya eldobásra került — jöhet a következő dal!';
+        }
+      } else if (res.outcome === 'active_won') {
         el.revealBanner.classList.add('win');
         el.revealBanner.textContent = `🎉 TELITALÁLAT! ${res.activePlayerName} jó helyre tette, és megtartja a kártyát!`;
       } else if (res.outcome === 'stolen') {
@@ -1348,21 +1546,93 @@
       `;
       el.revealTitle.textContent = song.title;
       el.revealArtist.textContent = song.artist;
+      renderRevealMetadata(song, currentTrackMeta);
       el.revealNote.textContent = song.note || '';
 
-      // Bonus token toggle
-      const atMax = active.tokens >= MAX_TOKENS && !snap.bonusAwardedThisTurn;
-      el.bonusQuestion.textContent = atMax
-        ? `${active.name} már elérte a maximum ${MAX_TOKENS} Beatline-zsetont.`
-        : `Eltalálta ${active.name} az előadót ÉS a dal címét?`;
-      el.btnBonusYes.disabled = atMax;
-      el.btnBonusYes.classList.toggle('active', snap.bonusAwardedThisTurn);
-      el.btnBonusNo.classList.toggle('active', !snap.bonusAwardedThisTurn);
+      if (snap.isSoloMode && res.soloScoring && el.soloScoreCard) {
+        el.bonusBox.classList.add('hidden');
+        el.soloScoreCard.classList.remove('hidden');
+
+        const s = res.soloScoring;
+        el.soloScoreHeader.innerHTML = `
+          <div class="solo-score-summary">
+            🏆 <strong>+${s.turnTotal} pont</strong> ebben a körben · Összesen: <strong class="solo-total-accent">${active.score || 0} pont</strong>
+            ${snap.bonusAwardedThisTurn ? '<span class="solo-token-earned">+1 🪙</span>' : ''}
+          </div>
+          <span class="solo-override-hint" title="Kattints az Előadó, Dalcím vagy Album gombra a kézi +1 pt módosításához">Kézi javítás ✎</span>
+        `;
+
+        el.soloScoreChips.innerHTML = '';
+
+        // 1. Timeline chip
+        const tlChip = document.createElement('span');
+        tlChip.className = `solo-score-chip${s.timelinePts > 0 ? ' is-hit' : ''}`;
+        tlChip.textContent = `📍 Idővonal: ${s.timelinePts > 0 ? `+${s.timelinePts} pt` : '0 pt'}`;
+        el.soloScoreChips.appendChild(tlChip);
+
+        // 2. Date accuracy chip
+        const dr = s.dateResult || { points: 0, label: '📅 Dátum: 0 pt', actualDate: '' };
+        const formattedActual = dr.actualDate ? formatHuDate(dr.actualDate) : '';
+        const labelStr = String(dr.label || `📅 Dátum: +${dr.points || 0} pt`);
+        const hasDateInLabel =
+          formattedActual && (labelStr.includes(dr.actualDate) || labelStr.includes(formattedActual));
+        const dateChip = document.createElement('span');
+        dateChip.className = `solo-score-chip${dr.points > 0 ? ' is-hit' : ''}`;
+        dateChip.textContent =
+          formattedActual && !hasDateInLabel ? `${labelStr} (${formattedActual})` : labelStr;
+        dateChip.title = s.dateGuess
+          ? `Tipped: ${formatHuDate(s.dateGuess)} · Valós: ${formattedActual || song.year}`
+          : `Nem adtál meg dátumtippet · Valós: ${formattedActual || song.year}`;
+        el.soloScoreChips.appendChild(dateChip);
+
+        // 3. Clickable override toggle chips: artist, title, album (ALWAYS toggleable!)
+        const toggleDefs = [
+          { key: 'artist', icon: '🎤', label: 'Előadó', data: s.artist, fallbackActual: song.artist },
+          { key: 'title', icon: '🎵', label: 'Dalcím', data: s.title, fallbackActual: song.title },
+          { key: 'album', icon: '💿', label: 'Album', data: s.album, fallbackActual: '' }
+        ];
+
+        toggleDefs.forEach(({ key, icon, label, data, fallbackActual }) => {
+          const awarded = Boolean(data && data.awarded);
+          const guess = (data && data.guess) || '';
+          const actual = (data && data.actual) || fallbackActual;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `solo-score-chip solo-score-toggle${awarded ? ' is-awarded' : ''}`;
+          btn.setAttribute('aria-pressed', String(awarded));
+          btn.textContent = `${icon} ${label} (${awarded ? '+1 ✓' : '+1'})`;
+          btn.title = actual
+            ? `Tipped: ${guess || '—'} · Valós: ${actual} (kattints a kézi váltáshoz)`
+            : `Tipped: ${guess || '—'} · Album adat nem volt elérhető, kattints a kézi jóváíráshoz`;
+          btn.addEventListener('click', () => {
+            if (typeof game.toggleSoloFieldAward === 'function') {
+              game.toggleSoloFieldAward(key);
+              SFX.click();
+              renderGame();
+            }
+          });
+          el.soloScoreChips.appendChild(btn);
+        });
+      } else {
+        el.bonusBox.classList.remove('hidden');
+        if (el.soloScoreCard) el.soloScoreCard.classList.add('hidden');
+
+        // Bonus token toggle (multiplayer)
+        const atMax = active.tokens >= MAX_TOKENS && !snap.bonusAwardedThisTurn;
+        el.bonusQuestion.textContent = atMax
+          ? `${active.name} már elérte a maximum ${MAX_TOKENS} Beatline-zsetont.`
+          : `Eltalálta ${active.name} az előadót ÉS a dal címét?`;
+        el.btnBonusYes.disabled = atMax;
+        el.btnBonusYes.classList.toggle('active', snap.bonusAwardedThisTurn);
+        el.btnBonusNo.classList.toggle('active', !snap.bonusAwardedThisTurn);
+      }
 
       if (snap.isFinalTurnOfRound) {
         el.btnNextTurn.textContent = '🏆 Eredményhirdetés!';
       } else if (snap.finalRoundTriggered) {
         el.btnNextTurn.textContent = 'Következő játékos (Utolsó kör) →';
+      } else if (snap.isSoloMode) {
+        el.btnNextTurn.textContent = 'Következő dal →';
       } else {
         el.btnNextTurn.textContent = 'Következő kör →';
       }
@@ -1412,6 +1682,75 @@
     const isTie = winners.length > 1;
     const champ = winners[0] || snap.players[0];
     const modePrefix = snap.mixMode === 'zoe_mode' ? '💖 Zoé játékmód · ' : '';
+
+    if (snap.isSoloMode && champ) {
+      if (!soloVictoryRecord) {
+        soloVictoryRecord = saveSoloBest(champ.score || 0);
+      }
+      const { best, prevBest, isNewRecord } = soloVictoryRecord;
+      const totalScore = champ.score || 0;
+      const st = champ.stats || {};
+      const correct = st.correct || 0;
+      const wrong = st.wrong || 0;
+      const attempts = correct + wrong;
+      const accuracy = attempts > 0 ? Math.round((correct / attempts) * 100) : 100;
+
+      el.victoryBadge.textContent = isNewRecord
+        ? '🔥 ÚJ EGYÉNI REKORD · SZÓLÓ BAJNOK'
+        : '🏆 SZÓLÓ EREDMÉNY · K-POP BEATLINE';
+      el.victoryName.textContent = `${champ.theme.emoji} ${champ.name} — ${totalScore} pont!`;
+      el.victorySub.textContent =
+        modePrefix +
+        (snap.exhaustedGameEnd
+          ? `Elfogyott az összes szabad dal a pakliból! ${champ.timeline.length} kártyát gyűjtöttél ${snap.roundNumber} kör alatt.`
+          : `${champ.timeline.length} / ${snap.targetCards} kártyát gyűjtöttél ${snap.roundNumber} kör alatt!`) +
+        (isNewRecord && prevBest > 0
+          ? ` Megdöntötted a korábbi ${prevBest} pontos rekordodat!`
+          : best > 0
+          ? ` Egyéni rekord: ${best} pont.`
+          : '');
+
+      el.victoryDeckStatus.textContent =
+        snap.sessionRemainingCount > 0
+          ? `🃏 Munkamenet pakli: ${snap.sessionRemainingCount} / ${snap.deckTotalEligible} fel nem használt dal maradt (${snap.sessionUsedCount} már lejátszva).`
+          : `🃏 Mind a ${snap.deckTotalEligible} aktív dal sorra került ebben a munkamenetben — a következő kör automatikusan újrakeveri a teljes paklit!`;
+
+      el.btnPlayAgainSame.textContent =
+        snap.sessionRemainingCount > 0
+          ? '🔁 Új kör (maradék pakliból)'
+          : '🔁 Új kör (automatikus újrakeveréssel)';
+      el.btnPlayAgainFullDeck.disabled = snap.sessionUsedCount <= 0;
+
+      el.victoryStats.innerHTML = `
+        <div class="v-stat-card is-winner" style="border-color:${champ.theme.color}">
+          <div class="v-stat-name">🏆 Összpontszám</div>
+          <div class="v-stat-value">${totalScore} pont</div>
+          <div class="v-stat-line">Egyéni rekord: <strong>${best} pt</strong>${isNewRecord ? ' 🔥' : ''} · Zseton: ${champ.tokens} 🪙</div>
+        </div>
+        <div class="v-stat-card">
+          <div class="v-stat-name">📍 Idővonal pontosság</div>
+          <div class="v-stat-value">${accuracy}% (${correct} / ${attempts})</div>
+          <div class="v-stat-line">Kártyák: <strong>${champ.timeline.length} / ${snap.targetCards}</strong>${st.cardsBought ? ` · Vásárolt: ${st.cardsBought}` : ''}</div>
+        </div>
+        <div class="v-stat-card">
+          <div class="v-stat-name">📅 Dátum pontosság</div>
+          <div class="v-stat-value">+${st.datePoints || 0} pont</div>
+          <div class="v-stat-line">Nap: <strong>${st.exactDateHits || 0}</strong> · Hónap/±31n: <strong>${st.closeDateHits || 0}</strong> · Év: <strong>${st.yearDateHits || 0}</strong></div>
+        </div>
+        <div class="v-stat-card">
+          <div class="v-stat-name">🎤 Zenei felismerés</div>
+          <div class="v-stat-value">${(st.artistHits || 0) + (st.titleHits || 0) + (st.albumHits || 0)} találat</div>
+          <div class="v-stat-line">Előadó: <strong>${st.artistHits || 0}</strong> · Cím: <strong>${st.titleHits || 0}</strong> · Album: <strong>${st.albumHits || 0}</strong></div>
+        </div>
+      `;
+
+      el.victoryTimelineHeading.textContent = 'Az idővonalad';
+      el.victoryTimeline.classList.remove('is-multi');
+      el.victoryTimeline.innerHTML = renderTimelineCardsHtml(champ.timeline);
+
+      startConfetti();
+      return;
+    }
 
     if (isTie) {
       const winnerNames = formatNamesList(winners.map((w) => `${w.theme.emoji} ${w.name}`));
@@ -1652,6 +1991,8 @@
     inspectingPlayerId = null;
     activeThiefId = null;
     lastRevealSongId = null;
+    soloVictoryRecord = null;
+    clearSoloGuessInputs();
     resetShareButtonStates();
     clearToast();
     const startResult = game.startGame({
@@ -1708,6 +2049,7 @@
     SFX.click();
     player.stop();
     clearToast();
+    clearSoloGuessInputs();
     game.reset();
     refreshSetupUI();
     showScreen('setup');
@@ -1717,6 +2059,7 @@
     if (confirm('Biztosan visszamész a kezdőképernyőre és új játékot indítasz?')) {
       player.stop();
       clearToast();
+      clearSoloGuessInputs();
       game.reset();
       refreshSetupUI();
       showScreen('setup');
@@ -1774,6 +2117,7 @@
       return;
     }
     SFX.click();
+    clearSoloGuessInputs();
     renderGame();
     checkAndNotifyReshuffle('🎲 Ingyenes dalcsere — új rejtélyes dal érkezik!', 3600);
     loadCurrentSongAudio(true);
@@ -1788,41 +2132,30 @@
       return;
     }
     SFX.token();
+    clearSoloGuessInputs();
     renderGame();
-    checkAndNotifyReshuffle('🪙 1 Beatline-zseton felhasználva — új rejtélyes dal érkezik!', 3200);
+    checkAndNotifyReshuffle(
+      '🪙 1 zseton felhasználva — a dal visszakerült a pakliba, új rejtélyes dal érkezik!',
+      3600
+    );
     if (game.phase === 'listen') {
       loadCurrentSongAudio(true);
     }
   });
 
   el.btnBuyCard.addEventListener('click', () => {
+    player.unlock();
     const out = game.spendTokensToBuyCard();
     if (!out.ok) {
       showToast(out.reason, 2800);
       return;
     }
     SFX.correct();
+    clearSoloGuessInputs();
+    inspectingPlayerId = null;
+    activeThiefId = null;
 
-    const boughtLabel = `🪙 3 zsetonért vásárolt kártya: ${out.song.artist} – ${out.song.title} (${out.song.year})`;
-
-    if (out.finalRoundAdvanced) {
-      inspectingPlayerId = null;
-      activeThiefId = null;
-      renderGame();
-      const finalNotice =
-        typeof game.consumeFinalRoundNotice === 'function' ? game.consumeFinalRoundNotice() : null;
-      const reshuffleNotice = game.consumeReshuffleNotice();
-      const parts = [boughtLabel];
-      if (finalNotice) parts.push(buildFinalRoundMessage(finalNotice));
-      if (reshuffleNotice) {
-        parts.push(`🔄 Pakli újrakeverve (${reshuffleNotice.deckSize} dal)`);
-      }
-      showToast(parts.join(' · '), 6400);
-      if (game.phase === 'listen') {
-        loadCurrentSongAudio(true);
-      }
-      return;
-    }
+    const boughtMsg = `🪙 3 zsetonért megvásároltad az aktuális dalt: ${out.song.artist} – ${out.song.title} (${out.song.year})!`;
 
     renderGame();
     if (out.winner || (Array.isArray(out.winners) && out.winners.length > 0)) {
@@ -1831,13 +2164,24 @@
       return;
     }
 
-    const buyMsg = `${boughtLabel} bekerült az idővonaladra!`;
-    if (!checkAndNotifyFinalRound(buyMsg, 6000)) {
-      checkAndNotifyReshuffle(buyMsg, 5000);
+    const finalNotice =
+      typeof game.consumeFinalRoundNotice === 'function' ? game.consumeFinalRoundNotice() : null;
+    const reshuffleNotice = game.consumeReshuffleNotice();
+    const parts = [boughtMsg];
+    if (finalNotice) parts.push(buildFinalRoundMessage(finalNotice));
+    if (reshuffleNotice) {
+      parts.push(
+        `🔄 Elfogyott a pakli — automatikusan újrakevertük a szabad dalokat (${reshuffleNotice.deckSize} dal)!`
+      );
+    }
+    showToast(parts.join(' · '), finalNotice || reshuffleNotice ? 6200 : 5000);
+
+    if ((out.needsNewSong || out.finalRoundAdvanced) && game.phase === 'listen') {
+      loadCurrentSongAudio(true);
     }
   });
 
-  // Placement & Steal & Reveal controls
+  // Placement & Steal & Solo Guess & Reveal controls
   el.btnLockPlacement.addEventListener('click', () => {
     const out = game.lockPlacement();
     if (!out.ok) {
@@ -1861,6 +2205,44 @@
     activeThiefId = null;
     game.backToPlacement();
     renderGame();
+  });
+
+  function submitSoloGuess() {
+    if (game.phase !== 'solo_guess') return;
+    if (typeof game.submitSoloGuessAndReveal !== 'function') return;
+    const guessPayload = {
+      dateGuess: el.soloDateInput ? el.soloDateInput.value.trim() : '',
+      artistGuess: el.soloArtistInput ? el.soloArtistInput.value.trim() : '',
+      titleGuess: el.soloTitleInput ? el.soloTitleInput.value.trim() : '',
+      albumGuess: el.soloAlbumInput ? el.soloAlbumInput.value.trim() : ''
+    };
+    const out = game.submitSoloGuessAndReveal(guessPayload, currentTrackMeta);
+    if (!out || !out.ok) return;
+    playRevealSfx();
+    renderGame();
+    checkAndNotifyFinalRound();
+  }
+
+  if (el.btnSoloBackToPlace) {
+    el.btnSoloBackToPlace.addEventListener('click', () => {
+      SFX.click();
+      game.backToPlacement();
+      renderGame();
+    });
+  }
+
+  if (el.btnSoloReveal) {
+    el.btnSoloReveal.addEventListener('click', submitSoloGuess);
+  }
+
+  [el.soloDateInput, el.soloArtistInput, el.soloTitleInput, el.soloAlbumInput].forEach((inp) => {
+    if (!inp) return;
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitSoloGuess();
+      }
+    });
   });
 
   function playRevealSfx() {
@@ -1904,6 +2286,7 @@
     SFX.click();
     inspectingPlayerId = null;
     activeThiefId = null;
+    clearSoloGuessInputs();
     const snap = game.nextTurn();
     renderGame();
     if (snap.phase === 'listen') {

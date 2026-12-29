@@ -41,6 +41,252 @@ window.KpopBeatline = window.KpopBeatline || {};
     '🧋', '🍡', '🍜', '🚀', '🛸', '🎯', '🏆', '🎭'
   ];
 
+  const GUESS_ALIAS_MAP = {
+    skz: 'stray kids',
+    lsf: 'le sserafim',
+    lesserafim: 'le sserafim',
+    bp: 'blackpink',
+    txt: 'tomorrow x together',
+    zb1: 'zerobaseone',
+    jyp: 'j y park',
+    gidle: 'g i dle',
+    kiof: 'kiss of life',
+    svt: 'seventeen',
+    snsd: 'girls generation',
+    rv: 'red velvet',
+    bnd: 'boynextdoor',
+    enha: 'enhypen',
+    atz: 'ateez',
+    p1h: 'p1harmony'
+  };
+
+  function stripParentheticalsAll(str) {
+    return String(str || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
+  }
+
+  function normalizeGuessText(str) {
+    if (typeof str !== 'string') return '';
+    let text = str.trim();
+    if (!text) return '';
+
+    // Remove Hangul / Kana / CJK parentheticals before NFD (NFD decomposes Hangul syllables into Jamo)
+    text = text.replace(
+      /\([^)]*[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7af][^)]*\)/g,
+      ' '
+    );
+    text = text.replace(
+      /\[[^\]]*[\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u4e00-\u9fff\uac00-\ud7af][^\]]*\]/g,
+      ' '
+    );
+
+    text = text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+    // Remove common feature / version parentheticals
+    text = text.replace(/\(\s*(?:feat\.?|ft\.?|with)\b[^)]*\)/gi, ' ');
+    text = text.replace(/\[\s*(?:feat\.?|ft\.?|with)\b[^\]]*\]/gi, ' ');
+    text = text.replace(/\([^)]*\b(?:ver\.?|version)\b[^)]*\)/gi, ' ');
+    text = text.replace(/\[[^\]]*\b(?:ver\.?|version)\b[^\]]*\]/gi, ' ');
+
+    // Remove trailing release-format suffixes (e.g. " - EP", " - Single", " - The 3rd Mini Album")
+    text = text.replace(
+      /\s*[-–—]\s*(?:(?:the\s+)?\d+(?:st|nd|rd|th)\s+(?:mini\s+album|full\s+album|studio\s+album|repackage\s+album|single\s+album|album|ep|single)|mini\s+album|single\s+album|repackage|deluxe|ep|single)\b.*$/i,
+      ''
+    );
+
+    // Strip apostrophes cleanly so "God's Menu" === "Gods Menu" and "Girls' Generation" === "Girls Generation"
+    text = text.replace(/['’`]/g, '');
+
+    // Replace remaining punctuation with spaces & collapse whitespace
+    text = text.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    return text;
+  }
+
+  function isWithinOneEdit(a, b) {
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0;
+    let j = 0;
+    let edits = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) {
+        i++;
+        j++;
+      } else {
+        edits++;
+        if (edits > 1) return false;
+        if (la > lb) i++;
+        else if (lb > la) j++;
+        else {
+          i++;
+          j++;
+        }
+      }
+    }
+    if (i < la || j < lb) edits++;
+    return edits <= 1;
+  }
+
+  function buildGuessVariants(raw, applyAliases) {
+    const variants = new Set();
+    const full = normalizeGuessText(raw);
+    const stripped = normalizeGuessText(stripParentheticalsAll(raw));
+    if (full) variants.add(full);
+    if (stripped) variants.add(stripped);
+
+    if (applyAliases) {
+      for (const v of Array.from(variants)) {
+        const compact = v.replace(/\s+/g, '');
+        if (GUESS_ALIAS_MAP[v]) variants.add(GUESS_ALIAS_MAP[v]);
+        if (GUESS_ALIAS_MAP[compact]) variants.add(GUESS_ALIAS_MAP[compact]);
+      }
+    }
+    return Array.from(variants);
+  }
+
+  function matchSongField(guess, actual) {
+    if (typeof guess !== 'string' || typeof actual !== 'string') return false;
+    const rawGuess = guess.trim().toLowerCase().replace(/\s+/g, ' ');
+    const rawActual = actual.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!rawGuess || !rawActual) return false;
+    if (rawGuess === rawActual) return true;
+
+    const guessVariants = buildGuessVariants(guess, true);
+    const actualVariants = buildGuessVariants(actual, false);
+    if (guessVariants.length === 0 || actualVariants.length === 0) return false;
+
+    for (const g of guessVariants) {
+      const gCompact = g.replace(/\s+/g, '');
+      const gTokens = g.split(' ').filter(Boolean);
+
+      for (const a of actualVariants) {
+        if (g === a) return true;
+
+        const aCompact = a.replace(/\s+/g, '');
+        if (gCompact.length >= 3 && gCompact === aCompact) return true;
+
+        if (gCompact.length >= 4 && aCompact.length >= 4) {
+          // Strong substring match (prevent short accidental hits like "love" in "love scenario")
+          if (aCompact.includes(gCompact) || gCompact.includes(aCompact)) {
+            const minLen = Math.min(gCompact.length, aCompact.length);
+            const maxLen = Math.max(gCompact.length, aCompact.length);
+            if (minLen / maxLen >= 0.7) return true;
+          }
+
+          // Strong token match (>= 80% token overlap)
+          const aTokens = a.split(' ').filter(Boolean);
+          const aTokenSet = new Set(aTokens);
+          const maxTokens = Math.max(gTokens.length, aTokens.length);
+          if (maxTokens > 0) {
+            let matched = 0;
+            for (const tok of gTokens) {
+              if (aTokenSet.has(tok)) matched++;
+            }
+            if (matched / maxTokens >= 0.8) return true;
+          }
+
+          // Tolerate 1 minor typo on longer names (e.g. "enhyphen" -> "enhypen")
+          if (gCompact.length >= 7 && aCompact.length >= 7 && isWithinOneEdit(gCompact, aCompact)) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function parseYmdUtc(str) {
+    if (typeof str !== 'string') return null;
+    const trimmed = str.trim();
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    if (!match) return null;
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    const d = Number(match[3]);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const utc = Date.UTC(y, m - 1, d);
+    const dt = new Date(utc);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+      return null;
+    }
+    return { y, m, d, utc, str: trimmed };
+  }
+
+  function scoreReleaseDateGuess(guessDateStr, actualDateStr, fallbackYear) {
+    const actualParsed = parseYmdUtc(actualDateStr);
+    const guessParsed = parseYmdUtc(guessDateStr);
+
+    if (!guessParsed) {
+      return {
+        points: 0,
+        tier: 'none',
+        diffDays: null,
+        label: 'Nem adtál meg dátumot',
+        actualDate: actualParsed ? actualParsed.str : actualDateStr || null
+      };
+    }
+
+    if (actualParsed) {
+      const diffDays = Math.round(Math.abs(guessParsed.utc - actualParsed.utc) / 86400000);
+      if (diffDays === 0) {
+        return {
+          points: 3,
+          tier: 'exact',
+          diffDays: 0,
+          label: '🎯 Napra pontos! (+3 pont)',
+          actualDate: actualParsed.str
+        };
+      }
+      if (diffDays <= 31 || (guessParsed.y === actualParsed.y && guessParsed.m === actualParsed.m)) {
+        return {
+          points: 2,
+          tier: 'month',
+          diffDays,
+          label: `📅 Nagyon közeli (${diffDays} nap eltérés · +2 pont)`,
+          actualDate: actualParsed.str
+        };
+      }
+      if (guessParsed.y === actualParsed.y) {
+        return {
+          points: 1,
+          tier: 'year',
+          diffDays,
+          label: `🗓️ Pontos év (${diffDays} nap eltérés · +1 pont)`,
+          actualDate: actualParsed.str
+        };
+      }
+      return {
+        points: 0,
+        tier: 'miss',
+        diffDays,
+        label: `Eltérés: ${diffDays} nap (0 pont)`,
+        actualDate: actualParsed.str
+      };
+    }
+
+    if (guessParsed.y === fallbackYear) {
+      return {
+        points: 1,
+        tier: 'year',
+        diffDays: null,
+        label: '🗓️ Pontos év (pontos nap nem elérhető · +1 pont)',
+        actualDate: null
+      };
+    }
+
+    return {
+      points: 0,
+      tier: 'miss',
+      diffDays: null,
+      label: `Eltérő év (${guessParsed.y} ≠ ${fallbackYear} · 0 pont)`,
+      actualDate: null
+    };
+  }
+
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -175,7 +421,8 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
 
     reset() {
-      this.phase = 'setup'; // setup | listen | steal | reveal | gameover
+      this.phase = 'setup'; // setup | listen | steal | solo_guess | reveal | gameover
+      this.isSoloMode = false;
       this.targetCards = 10;
       this.mixMode = 'all';
       this.players = [];
@@ -276,7 +523,11 @@ window.KpopBeatline = window.KpopBeatline || {};
       excludedArtists = this.excludedArtists,
       excludedGenerations = this.excludedGenerations
     } = {}) {
-      const midGame = this.phase === 'listen' || this.phase === 'steal' || this.phase === 'reveal';
+      const midGame =
+        this.phase === 'listen' ||
+        this.phase === 'steal' ||
+        this.phase === 'solo_guess' ||
+        this.phase === 'reveal';
       if (midGame) {
         const inPlay = this._getInPlaySongIds();
         const eligible = this._getEligibleSongs(
@@ -373,6 +624,7 @@ window.KpopBeatline = window.KpopBeatline || {};
           index: idx,
           name,
           theme,
+          score: 0,
           tokens: STARTING_TOKENS,
           timeline: [],
           stats: {
@@ -380,10 +632,19 @@ window.KpopBeatline = window.KpopBeatline || {};
             wrong: 0,
             stealsWon: 0,
             bonusTokens: 0,
-            cardsBought: 0
+            cardsBought: 0,
+            exactDateHits: 0,
+            closeDateHits: 0,
+            yearDateHits: 0,
+            datePoints: 0,
+            artistHits: 0,
+            titleHits: 0,
+            albumHits: 0
           }
         };
       });
+
+      this.isSoloMode = this.players.length === 1;
 
       for (const p of this.players) {
         const startCard = this._drawFromDeck();
@@ -483,6 +744,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       if (this.phase !== 'listen') return { ok: false, reason: 'Csak hallgatás közben cserélhetsz dalt.' };
       const active = this.getActivePlayer();
       if (!active || active.tokens < 1) return { ok: false, reason: 'Nincs elég zsetonod!' };
+      if (!this.currentSong) return { ok: false, reason: 'Nincs aktív dal a cseréhez!' };
 
       if (this.deck.length === 0) {
         const inPlay = this._getInPlaySongIds();
@@ -492,26 +754,37 @@ window.KpopBeatline = window.KpopBeatline || {};
         }
       }
 
+      const skippedSong = this.currentSong;
       active.tokens -= 1;
-      if (this.currentSong) this.discard.push(this.currentSong);
+
+      // Draw next song FIRST while skippedSong is still in inPlay / sessionUsedIds so it is never immediately redrawn
       this.drawNextSong();
-      return { ok: true, song: this.currentSong };
+
+      if (skippedSong) {
+        const minIdx = this.deck.length > 0 ? 1 : 0;
+        const insertAt = minIdx + Math.floor(Math.random() * (this.deck.length - minIdx + 1));
+        this.deck.splice(insertAt, 0, skippedSong);
+        this.sessionUsedIds.delete(skippedSong.id);
+        this._notifySessionChange();
+      }
+
+      return { ok: true, song: this.currentSong, skippedSong };
     }
 
     spendTokensToBuyCard() {
       if (this.phase !== 'listen') return { ok: false, reason: 'Csak a köröd elején vehetsz kártyát.' };
       const active = this.getActivePlayer();
       if (!active || active.tokens < 3) return { ok: false, reason: '3 zseton szükséges egy kártya megvásárlásához!' };
-
-      const boughtSong = this._drawFromDeck();
-      if (!boughtSong) return { ok: false, reason: 'Elfogyott a pakli!' };
+      if (!this.currentSong) return { ok: false, reason: 'Nincs aktív dal a megvásárláshoz!' };
 
       active.tokens -= 3;
+      const boughtSong = this.currentSong;
       const { timeline, insertedIndex } = insertChronologically(active.timeline, boughtSong);
       active.timeline = timeline;
       active.stats.cardsBought += 1;
       this.selectedTarget = null; // reset any pending target since timeline changed
-      this.buyCardNotice = {
+
+      const notice = {
         playerName: active.name,
         song: boughtSong,
         insertedIndex
@@ -521,14 +794,17 @@ window.KpopBeatline = window.KpopBeatline || {};
       if (active.timeline.length >= this.targetCards) {
         this.finalRoundTriggered = true;
         if (this.activePlayerIndex === this.players.length - 1) {
+          this.currentSong = null;
           this._resolveFinalWinners();
           this.phase = 'gameover';
+          this.buyCardNotice = notice;
           return {
             ok: true,
             song: boughtSong,
             winner: this.winner,
             winners: this.winners,
-            finalRoundAdvanced: false
+            finalRoundAdvanced: false,
+            needsNewSong: false
           };
         }
 
@@ -537,22 +813,31 @@ window.KpopBeatline = window.KpopBeatline || {};
           isLastPlayerInRound: false,
           boughtFinalCard: true
         };
-        if (this.currentSong) {
-          this.discard.push(this.currentSong);
-        }
         this.activePlayerIndex += 1;
         this.phase = 'listen';
         this.drawNextSong();
+        this.buyCardNotice = notice;
         return {
           ok: true,
           song: boughtSong,
           winner: this.winner,
           winners: this.winners,
-          finalRoundAdvanced: this.phase !== 'gameover'
+          finalRoundAdvanced: this.phase !== 'gameover',
+          needsNewSong: this.phase === 'listen'
         };
       }
 
-      return { ok: true, song: boughtSong, winner: null, winners: [], finalRoundAdvanced: false };
+      // Draw a fresh mystery song for the player's continuing turn and preserve buyCardNotice
+      this.drawNextSong();
+      this.buyCardNotice = notice;
+      return {
+        ok: true,
+        song: boughtSong,
+        winner: this.winner,
+        winners: this.winners,
+        finalRoundAdvanced: false,
+        needsNewSong: this.phase === 'listen'
+      };
     }
 
     lockPlacement() {
@@ -563,6 +848,11 @@ window.KpopBeatline = window.KpopBeatline || {};
       if (!active || !isTargetSelectable(active.timeline, this.selectedTarget)) {
         this.selectedTarget = null;
         return { ok: false, reason: 'Ez a hely jelenleg nem választható az idővonalon!' };
+      }
+
+      if (this.isSoloMode) {
+        this.phase = 'solo_guess';
+        return { ok: true, phase: 'solo_guess' };
       }
 
       // Check if any opponent actually has tokens to steal
@@ -581,15 +871,186 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
 
     backToPlacement() {
-      if (this.phase !== 'steal') return false;
-      // Refund any steals placed during this window
-      for (const s of this.steals) {
-        const p = this.players.find((pl) => pl.id === s.playerId);
-        if (p) p.tokens = Math.min(MAX_TOKENS, p.tokens + 1);
+      if (this.phase !== 'steal' && this.phase !== 'solo_guess') return false;
+      if (this.phase === 'steal') {
+        // Refund any steals placed during this window
+        for (const s of this.steals) {
+          const p = this.players.find((pl) => pl.id === s.playerId);
+          if (p) p.tokens = Math.min(MAX_TOKENS, p.tokens + 1);
+        }
+        this.steals = [];
       }
-      this.steals = [];
       this.phase = 'listen';
       return true;
+    }
+
+    submitSoloGuessAndReveal(
+      { dateGuess = '', artistGuess = '', titleGuess = '', albumGuess = '' } = {},
+      trackMeta = null
+    ) {
+      if (!this.isSoloMode || (this.phase !== 'solo_guess' && this.phase !== 'listen')) {
+        return { ok: false, reason: 'Szóló értékelés csak szóló módban érhető el.' };
+      }
+      const active = this.getActivePlayer();
+      const song = this.currentSong;
+      if (!active || !song || this.selectedTarget === null) {
+        return { ok: false, reason: 'Előbb válassz egy helyet az idővonalon!' };
+      }
+
+      const meta = trackMeta || this.currentTrackMeta || null;
+      const activeCorrect = isValidPlacement(active.timeline, song.year, this.selectedTarget);
+
+      let outcome = 'missed';
+      let cardRecipient = null;
+      let insertedIndex = -1;
+      let timelinePts = 0;
+
+      if (activeCorrect) {
+        outcome = 'active_won';
+        const res = insertChronologically(active.timeline, song);
+        active.timeline = res.timeline;
+        insertedIndex = res.insertedIndex;
+        active.stats.correct += 1;
+        cardRecipient = active;
+        timelinePts = 2;
+      } else {
+        active.stats.wrong += 1;
+        this.discard.push(song);
+        timelinePts = 0;
+      }
+
+      const dateGuessStr = typeof dateGuess === 'string' ? dateGuess.trim() : '';
+      const artistGuessStr = typeof artistGuess === 'string' ? artistGuess.trim() : '';
+      const titleGuessStr = typeof titleGuess === 'string' ? titleGuess.trim() : '';
+      const albumGuessStr = typeof albumGuess === 'string' ? albumGuess.trim() : '';
+
+      const dateResult = scoreReleaseDateGuess(
+        dateGuessStr,
+        meta && meta.releaseDate ? meta.releaseDate : '',
+        song.year
+      );
+      const artistMatched = matchSongField(artistGuessStr, song.artist);
+      const titleMatched = matchSongField(titleGuessStr, song.title);
+      const actualAlbum = (meta && typeof meta.albumName === 'string' ? meta.albumName : '').trim();
+      const albumMatched = actualAlbum ? matchSongField(albumGuessStr, actualAlbum) : false;
+
+      const turnTotal =
+        timelinePts +
+        dateResult.points +
+        (artistMatched ? 1 : 0) +
+        (titleMatched ? 1 : 0) +
+        (albumMatched ? 1 : 0);
+
+      active.score += turnTotal;
+      active.stats.datePoints += dateResult.points;
+      if (dateResult.tier === 'exact') active.stats.exactDateHits += 1;
+      else if (dateResult.tier === 'month') active.stats.closeDateHits += 1;
+      else if (dateResult.tier === 'year') active.stats.yearDateHits += 1;
+
+      if (artistMatched) active.stats.artistHits += 1;
+      if (titleMatched) active.stats.titleHits += 1;
+      if (albumMatched) active.stats.albumHits += 1;
+
+      this.bonusAwardedThisTurn = false;
+      if (artistMatched && titleMatched && active.tokens < MAX_TOKENS) {
+        active.tokens += 1;
+        active.stats.bonusTokens += 1;
+        this.bonusAwardedThisTurn = true;
+      }
+
+      const soloScoring = {
+        timelinePts,
+        dateGuess: dateGuessStr,
+        dateResult,
+        artist: { guess: artistGuessStr, actual: song.artist, awarded: artistMatched },
+        title: { guess: titleGuessStr, actual: song.title, awarded: titleMatched },
+        album: { guess: albumGuessStr, actual: actualAlbum, awarded: albumMatched },
+        turnTotal
+      };
+
+      this.lastResolution = {
+        outcome,
+        activePlayerId: active.id,
+        activePlayerName: active.name,
+        cardRecipientId: cardRecipient ? cardRecipient.id : null,
+        cardRecipientName: cardRecipient ? cardRecipient.name : null,
+        insertedIndex,
+        song,
+        activeTarget: this.selectedTarget,
+        stealsCount: 0,
+        soloScoring
+      };
+
+      this.phase = 'reveal';
+
+      if (active.timeline.length >= this.targetCards && !this.finalRoundTriggered) {
+        this.finalRoundTriggered = true;
+        this.pendingFinalRoundNotice = {
+          names: [active.name],
+          isLastPlayerInRound: true,
+          boughtFinalCard: false
+        };
+      }
+
+      return {
+        ok: true,
+        resolution: this.lastResolution,
+        winner: this.winner,
+        winners: this.winners,
+        finalRoundTriggered: this.finalRoundTriggered
+      };
+    }
+
+    toggleSoloFieldAward(field) {
+      if (
+        this.phase !== 'reveal' ||
+        !this.isSoloMode ||
+        !this.lastResolution ||
+        !this.lastResolution.soloScoring
+      ) {
+        return { ok: false };
+      }
+      if (field !== 'artist' && field !== 'title' && field !== 'album') {
+        return { ok: false };
+      }
+      const active = this.getActivePlayer();
+      if (!active) return { ok: false };
+
+      const soloScoring = this.lastResolution.soloScoring;
+      const entry = soloScoring[field];
+      if (!entry) return { ok: false };
+
+      const nextAwarded = !entry.awarded;
+      const delta = nextAwarded ? 1 : -1;
+      entry.awarded = nextAwarded;
+      soloScoring.turnTotal = Math.max(0, soloScoring.turnTotal + delta);
+      active.score = Math.max(0, active.score + delta);
+
+      const statKey = `${field}Hits`;
+      if (typeof active.stats[statKey] === 'number') {
+        active.stats[statKey] = Math.max(0, active.stats[statKey] + delta);
+      }
+
+      if (field === 'artist' || field === 'title') {
+        const bothAwarded = Boolean(soloScoring.artist.awarded && soloScoring.title.awarded);
+        if (bothAwarded && !this.bonusAwardedThisTurn) {
+          if (active.tokens < MAX_TOKENS) {
+            active.tokens += 1;
+            active.stats.bonusTokens += 1;
+            this.bonusAwardedThisTurn = true;
+          }
+        } else if (!bothAwarded && this.bonusAwardedThisTurn) {
+          active.tokens = Math.max(0, active.tokens - 1);
+          active.stats.bonusTokens = Math.max(0, active.stats.bonusTokens - 1);
+          this.bonusAwardedThisTurn = false;
+        }
+      }
+
+      return {
+        ok: true,
+        soloScoring,
+        score: active.score
+      };
     }
 
     placeSteal(playerId, target) {
@@ -754,6 +1215,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       const sessionStats = this.getSessionDeckStats();
       return {
         phase: this.phase,
+        isSoloMode: this.isSoloMode,
         targetCards: this.targetCards,
         mixMode: this.mixMode,
         players: this.players,
@@ -796,6 +1258,9 @@ window.KpopBeatline = window.KpopBeatline || {};
   window.KpopBeatline.placementEquals = placementEquals;
   window.KpopBeatline.isTargetSelectable = isTargetSelectable;
   window.KpopBeatline.isValidPlacement = isValidPlacement;
+  window.KpopBeatline.normalizeGuessText = normalizeGuessText;
+  window.KpopBeatline.matchSongField = matchSongField;
+  window.KpopBeatline.scoreReleaseDateGuess = scoreReleaseDateGuess;
   window.KpopBeatline.getEligibleSongs = getEligibleSongs;
   window.KpopBeatline.buildDeck = buildDeck;
   window.KpopBeatline.BeatlineGame = BeatlineGame;

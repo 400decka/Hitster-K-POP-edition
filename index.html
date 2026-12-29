@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2.2.0" />
-  <link rel="stylesheet" href="themes.css?v=2.2.0" />
+  <link rel="stylesheet" href="styles.css?v=2.3.0" />
+  <link rel="stylesheet" href="themes.css?v=2.3.0" />
 </head>
 <body>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
@@ -40,11 +40,12 @@
     <!-- ===================== 1. SETUP SCREEN ===================== -->
     <section id="screenSetup" class="screen setup-screen">
       <div class="hero-card glass-panel">
-        <div class="hero-badge">💿 K-POP ZENEI IDŐVONAL JÁTÉK · 2–4 JÁTÉKOS · 1992–2026</div>
+        <div class="hero-badge">💿 K-POP ZENEI IDŐVONAL JÁTÉK · 1–4 JÁTÉKOS · 1992–2026</div>
         <h1 class="hero-title">Építsd fel a végső <span class="accent-gradient">K-Pop Idővonalat!</span></h1>
         <p class="hero-desc">
           Hallgasd meg a 30 másodperces rejtélyes dalrészletet, tippeld meg a megjelenés évét,
-          gyűjts <strong>Beatline-zsetonokat</strong> az előadó és cím eltalálásával, és <strong>rabolj</strong> mások körében!
+          gyűjts <strong>Beatline-zsetonokat</strong> az előadó és cím eltalálásával, <strong>rabolj</strong> mások körében,
+          vagy teszteld magad <strong>1 fős Szóló Pontvadászat</strong> módban!
           Koreai slágerek, japán eredeti kiadások és angol/kínai K-pop dalok az 1. generációtól az 5. generációig.
         </p>
 
@@ -52,7 +53,8 @@
           <!-- Player Count & Names -->
           <div class="setup-block">
             <label class="setup-label">Játékosok száma</label>
-            <div class="segmented-control" id="playerCountPicker">
+            <div class="segmented-control segmented-4" id="playerCountPicker">
+              <button class="seg-btn" data-count="1">1 (Szóló)</button>
               <button class="seg-btn active" data-count="2">2 játékos</button>
               <button class="seg-btn" data-count="3">3 játékos</button>
               <button class="seg-btn" data-count="4">4 játékos</button>
@@ -65,6 +67,13 @@
               </button>
             </div>
             <div class="player-inputs" id="playerInputs"></div>
+
+            <div class="solo-mode-banner hidden" id="soloModeBanner">
+              <div class="solo-banner-main">
+                🏆 <strong>Szóló Pontvadászat:</strong> Idővonal (+2 pt) · Dátum pontosság (+1–3 pt) · Előadó (+1 pt) · Dal címe (+1 pt) · Album (+1 pt)
+              </div>
+              <div class="solo-banner-best hidden" id="soloBannerBest"></div>
+            </div>
           </div>
 
           <!-- Game Settings -->
@@ -259,12 +268,12 @@
 
           <!-- Token Powerups (only in listen phase) -->
           <div class="token-actions" id="tokenActions">
-            <button class="btn-token" id="btnSkipSong" title="1 Beatline-zsetonért új rejtélyes dalt húzol">
+            <button class="btn-token" id="btnSkipSong" title="1 zsetonért új rejtélyes dalt húzol (a mostani visszakerül a pakliba)">
               <span class="token-cost">🪙 1</span>
               <span class="token-sep" aria-hidden="true">·</span>
               <span>Dal cseréje</span>
             </button>
-            <button class="btn-token btn-token-gold" id="btnBuyCard" title="3 Beatline-zsetonért azonnal kapsz 1 kártyát az idővonaladra">
+            <button class="btn-token btn-token-gold" id="btnBuyCard" title="3 zsetonért azonnal megveszed az éppen lejátszott dalt az idővonaladra">
               <span class="token-cost">🪙 3</span>
               <span class="token-sep" aria-hidden="true">·</span>
               <span>Kártya vásárlása</span>
@@ -278,7 +287,7 @@
           <div id="panelListen" class="phase-panel">
             <div class="phase-eyebrow">1. LÉPÉS · HALLGASD ÉS TIPPELJ</div>
             <h2 class="phase-title" id="listenHeading">Hová kerül a dal az idővonaladon?</h2>
-            <p class="phase-hint">
+            <p class="phase-hint" id="listenHint">
               Kattints az alábbi idővonalon egy <strong>+ Ide teszem</strong> helyre!
               Ha biztos vagy az <strong>előadóban és a dal címében</strong>, mondd ki hangosan a többieknek, hogy bónusz Beatline-zsetont kapj!
             </p>
@@ -313,6 +322,41 @@
             </div>
           </div>
 
+          <!-- SOLO PRECISION GUESS PANEL -->
+          <div id="panelSoloGuess" class="phase-panel hidden">
+            <div class="phase-eyebrow solo-eyebrow">2. LÉPÉS · SZÓLÓ BÓNUSZ TIPPEK (OPCIONÁLIS)</div>
+            <h2 class="phase-title">Tudod a pontos dátumot és a részleteket?</h2>
+            <p class="phase-hint solo-guess-hint" id="soloGuessPlacementNote">
+              Töltsd ki, amiben biztos vagy, vagy hagyd üresen — minden találat extra pontot ér!
+            </p>
+
+            <div class="solo-guess-grid">
+              <label class="solo-field" for="soloDateInput">
+                <span class="solo-field-label">📅 Megjelenés napja <span class="solo-pts-tag">+1–3 pt</span></span>
+                <input type="date" id="soloDateInput" class="solo-input" min="1990-01-01" max="2027-12-31" />
+              </label>
+              <label class="solo-field" for="soloArtistInput">
+                <span class="solo-field-label">🎤 Előadó <span class="solo-pts-tag">+1 pt</span></span>
+                <input type="text" id="soloArtistInput" class="solo-input" placeholder="pl. Stray Kids" autocomplete="off" />
+              </label>
+              <label class="solo-field" for="soloTitleInput">
+                <span class="solo-field-label">🎵 Dal címe <span class="solo-pts-tag">+1 pt</span></span>
+                <input type="text" id="soloTitleInput" class="solo-input" placeholder="pl. God's Menu" autocomplete="off" />
+              </label>
+              <label class="solo-field" for="soloAlbumInput">
+                <span class="solo-field-label">💿 Album neve <span class="solo-pts-tag">+1 pt</span></span>
+                <input type="text" id="soloAlbumInput" class="solo-input" placeholder="pl. GO LIVE" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="phase-cta-row">
+              <button type="button" class="btn-ghost" id="btnSoloBackToPlace">← Módosítás</button>
+              <button type="button" class="btn-primary btn-lg btn-reveal-glow" id="btnSoloReveal">
+                ✨ Felfedés és pontozás!
+              </button>
+            </div>
+          </div>
+
           <!-- REVEAL PHASE PANEL -->
           <div id="panelReveal" class="phase-panel hidden">
             <div class="reveal-banner" id="revealBanner"></div>
@@ -323,6 +367,7 @@
                 <div class="reveal-badges" id="revealBadges"></div>
                 <h3 class="reveal-title" id="revealTitle">Song Title</h3>
                 <div class="reveal-artist" id="revealArtist">Artist</div>
+                <div class="reveal-meta hidden" id="revealMeta"></div>
                 <p class="reveal-note" id="revealNote"></p>
               </div>
             </div>
@@ -358,7 +403,7 @@
               </div>
             </div>
 
-            <!-- Bonus Token Check (Artist + Title) -->
+            <!-- Bonus Token Check (Artist + Title, Multiplayer) -->
             <div class="bonus-box" id="bonusBox">
               <div class="bonus-text">
                 <strong>🪙 Bónusz Beatline-zseton:</strong>
@@ -368,6 +413,12 @@
                 <button class="btn-bonus" id="btnBonusYes">✓ Igen (+1 🪙)</button>
                 <button class="btn-bonus-no active" id="btnBonusNo">✕ Nem</button>
               </div>
+            </div>
+
+            <!-- Solo Precision Scoring Breakdown (1-Player Mode) -->
+            <div class="solo-score-card hidden" id="soloScoreCard">
+              <div class="solo-score-header" id="soloScoreHeader"></div>
+              <div class="solo-score-chips" id="soloScoreChips"></div>
             </div>
 
             <div class="phase-cta-row">
@@ -452,11 +503,28 @@
           <div>
             <strong>Beatline-zsetonok (max. 5 db):</strong>
             <ul>
-              <li><strong>+1 zseton (Bónusz):</strong> Ha a dal felfedése előtt hangosan eltalálod az <em>előadót ÉS a dal címét</em>!</li>
-              <li><strong>1 zseton — Dal cseréje:</strong> Ha fogalmad sincs, húzhatsz egy új dalt a hely rögzítése előtt.</li>
-              <li><strong>1 zseton — BEATLINE RABLÁS!</strong> Más játékos körében, miután ő rögzítette a tippjét, feltehetsz 1 zsetont egy másik szabad helyre az ő idővonalán. Ha ő tévedett, de a te helyed jó, <strong>te kapod meg a kártyát</strong> a saját idővonaladra!</li>
-              <li><strong>3 zseton — Kártya vásárlása:</strong> A köröd elején 3 zsetonért azonnal vehetsz 1 kártyát a pakliból, amely automatikusan jó helyre kerül nálad.</li>
+              <li><strong>+1 zseton (Bónusz):</strong> Ha a dal felfedése előtt eltalálod az <em>előadót ÉS a dal címét</em>!</li>
+              <li><strong>1 zseton — Dal cseréje:</strong> Ha fogalmad sincs, húzhatsz egy új rejtélyes dalt a hely rögzítése előtt — a mostani dal <strong>visszakerül a pakliba</strong>!</li>
+              <li><strong>1 zseton — BEATLINE RABLÁS!</strong> Többjátékos módban más játékos körében, miután ő rögzítette a tippjét, feltehetsz 1 zsetont egy másik szabad helyre az ő idővonalán. Ha ő tévedett, de a te helyed jó, <strong>te kapod meg a kártyát</strong> a saját idővonaladra!</li>
+              <li><strong>3 zseton — Kártya vásárlása:</strong> A köröd elején 3 zsetonért azonnal megveheted az <strong>éppen lejátszott dalt</strong> az idővonaladra, amely automatikusan jó helyre kerül, majd rögtön új rejtélyes dal indul!</li>
             </ul>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">🏆</span>
+          <div>
+            <strong>1 fős Szóló Pontvadászat mód:</strong> Egyedül is játszhatsz! A hely rögzítése után opcionálisan megadhatod a dal pontos adatait extra pontokért, és a játék elmenti az egyéni rekordodat:
+            <ul>
+              <li><strong>Idővonal találat:</strong> +2 pont (és a kártya bekerül az idővonaladra).</li>
+              <li><strong>Megjelenés napja:</strong> napra pontos = <strong>+3 pt</strong> · ±31 napon belül / pontos hónap = <strong>+2 pt</strong> · pontos év = <strong>+1 pt</strong>.</li>
+              <li><strong>Előadó (+1 pt), Dal címe (+1 pt), Album neve (+1 pt):</strong> okos, elírás-tűrő ellenőrzéssel és felfedéskori kézi jóváhagyási/módosítási gombbal! (Előadó + dalcím találat esetén +1 🪙 bónusz zseton is jár.)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">🎨</span>
+          <div>
+            <strong>10 választható K-POP téma &amp; egyéni ikonok:</strong> A felső sávban vagy a kezdőképernyőn <strong>10 téma</strong> közül választhatsz (7 sötét + 3 világos mód), és minden játékos választhat vagy randomizálhat saját emoji ikont is.
           </div>
         </div>
         <div class="rule-item">
@@ -494,15 +562,15 @@
   <!-- Confetti Canvas -->
   <canvas id="confettiCanvas" class="confetti-canvas hidden"></canvas>
 
-  <script defer src="songs-gen1.js?v=2.2.0"></script>
-  <script defer src="songs-gen2.js?v=2.2.0"></script>
-  <script defer src="songs-gen3.js?v=2.2.0"></script>
-  <script defer src="songs-gen4.js?v=2.2.0"></script>
-  <script defer src="songs-gen5.js?v=2.2.0"></script>
-  <script defer src="songs.js?v=2.2.0"></script>
-  <script defer src="audio.js?v=2.2.0"></script>
-  <script defer src="game.js?v=2.2.0"></script>
-  <script defer src="app.js?v=2.2.0"></script>
-  <script defer src="themes.js?v=2.2.0"></script>
+  <script defer src="songs-gen1.js?v=2.3.0"></script>
+  <script defer src="songs-gen2.js?v=2.3.0"></script>
+  <script defer src="songs-gen3.js?v=2.3.0"></script>
+  <script defer src="songs-gen4.js?v=2.3.0"></script>
+  <script defer src="songs-gen5.js?v=2.3.0"></script>
+  <script defer src="songs.js?v=2.3.0"></script>
+  <script defer src="audio.js?v=2.3.0"></script>
+  <script defer src="game.js?v=2.3.0"></script>
+  <script defer src="app.js?v=2.3.0"></script>
+  <script defer src="themes.js?v=2.3.0"></script>
 </body>
 </html>

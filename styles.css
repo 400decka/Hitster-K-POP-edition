@@ -342,6 +342,17 @@ button:disabled {
   border: 1px solid var(--border-subtle);
 }
 
+.segmented-control.segmented-4 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.segmented-control.segmented-4 .seg-btn {
+  padding: 10px 4px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
 .seg-btn {
   padding: 10px 8px;
   border-radius: 10px;
@@ -382,6 +393,40 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.solo-mode-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.13), rgba(255, 61, 154, 0.11));
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: popIn 0.22s ease;
+}
+
+.solo-banner-main {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.solo-banner-main strong {
+  color: var(--gold);
+}
+
+.solo-banner-best {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 .player-input-wrap {
@@ -1129,6 +1174,62 @@ button:disabled {
   margin-bottom: 18px;
 }
 
+.scoreboard.is-solo {
+  grid-template-columns: 1fr;
+}
+
+.scoreboard.is-solo .score-card {
+  cursor: default;
+}
+
+.scoreboard.is-solo .score-card:hover {
+  transform: none;
+}
+
+.score-solo-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.score-points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(255, 61, 154, 0.22));
+  border: 1px solid rgba(251, 191, 36, 0.58);
+  color: #fef08a;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: 0.94rem;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.24);
+  white-space: nowrap;
+}
+
+.score-best-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.score-best-pill.is-new-record {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
 .score-card {
   padding: 14px 16px;
   border-radius: 18px;
@@ -1647,6 +1748,75 @@ button:disabled {
   color: var(--gold);
 }
 
+.solo-eyebrow {
+  color: var(--gold);
+}
+
+.solo-guess-hint {
+  font-size: 0.88rem;
+}
+
+.solo-guess-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.solo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.solo-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.solo-pts-tag {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.solo-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.solo-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.72;
+  font-weight: 500;
+}
+
+.solo-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.16);
+  background: rgba(0, 0, 0, 0.42);
+}
+
 .phase-title {
   font-size: clamp(1.45rem, 2.3vw, 1.95rem);
   font-weight: 900;
@@ -1802,6 +1972,25 @@ button:disabled {
   margin-top: 2px;
 }
 
+.reveal-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.reveal-meta-item strong {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.reveal-meta-sep {
+  opacity: 0.5;
+}
+
 .reveal-note {
   font-size: 0.84rem;
   color: var(--text-muted);
@@ -1943,6 +2132,104 @@ button:disabled {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Solo Mode Score Breakdown Card */
+.solo-score-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(168, 85, 247, 0.08));
+  border: 1px solid rgba(251, 191, 36, 0.36);
+}
+
+.solo-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.solo-score-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.solo-total-accent {
+  color: var(--gold);
+}
+
+.solo-token-earned {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #86efac;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.solo-override-hint {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.solo-score-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.solo-score-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.solo-score-chip.is-hit {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+.solo-score-toggle {
+  cursor: pointer;
+  border-style: dashed;
+  opacity: 0.76;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, color 0.16s ease;
+}
+
+.solo-score-toggle:hover {
+  opacity: 1;
+  border-color: var(--cyan);
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.solo-score-toggle.is-awarded {
+  border-style: solid;
+  opacity: 1;
+  background: rgba(34, 197, 94, 0.22);
+  border-color: var(--green);
+  color: #86efac;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
 }
 
 /* Toast Banner (Floating Overlay — Never Pushes Layout) */
@@ -2314,6 +2601,14 @@ button:disabled {
   margin-bottom: 4px;
 }
 
+.v-stat-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 2px 0 4px;
+}
+
 .v-stat-line {
   font-size: 0.82rem;
   color: var(--text-muted);
@@ -2598,6 +2893,16 @@ button:disabled {
     gap: 2px;
   }
 
+  body.in-game .score-points-pill {
+    padding: 4px 10px;
+    font-size: 0.84rem;
+  }
+
+  body.in-game .score-best-pill {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+  }
+
   body.in-game .stage-grid {
     flex: 1 1 0;
     min-height: 0;
@@ -2769,6 +3074,11 @@ button:disabled {
     font-size: 0.92rem;
   }
 
+  body.in-game .reveal-meta {
+    font-size: 0.75rem;
+    margin-top: 3px;
+  }
+
   body.in-game .reveal-note {
     font-size: 0.78rem;
     margin-top: 4px;
@@ -2787,6 +3097,39 @@ button:disabled {
 
   body.in-game .bonus-text {
     font-size: 0.84rem;
+  }
+
+  body.in-game .solo-guess-grid {
+    gap: 8px 10px;
+  }
+
+  body.in-game .solo-field {
+    gap: 3px;
+  }
+
+  body.in-game .solo-field-label {
+    font-size: 0.74rem;
+  }
+
+  body.in-game .solo-input {
+    padding: 7px 10px;
+    font-size: 0.86rem;
+    border-radius: 10px;
+  }
+
+  body.in-game .solo-score-card {
+    padding: 8px 11px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  body.in-game .solo-score-header {
+    font-size: 0.8rem;
+  }
+
+  body.in-game .solo-score-chip {
+    padding: 4px 9px;
+    font-size: 0.72rem;
   }
 
   body.in-game .phase-cta-row {
@@ -2876,6 +3219,90 @@ button:disabled {
   }
 }
 
+/* Light-Mode Contrast Support for Solo Mode Sub-Elements */
+html[data-theme-mode='light'] .solo-mode-banner {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), rgba(225, 29, 116, 0.08));
+  border-color: rgba(217, 119, 6, 0.38);
+}
+
+html[data-theme-mode='light'] .solo-banner-best {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.42);
+  color: #92400e;
+}
+
+html[data-theme-mode='light'] .score-points-pill {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.18), rgba(225, 29, 116, 0.14));
+  border-color: rgba(217, 119, 6, 0.52);
+  color: #92400e;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.15);
+}
+
+html[data-theme-mode='light'] .score-best-pill {
+  background: rgba(26, 22, 56, 0.06);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+html[data-theme-mode='light'] .score-best-pill.is-new-record {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(22, 163, 74, 0.48);
+  color: #166534;
+}
+
+html[data-theme-mode='light'] .solo-pts-tag {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #92400e;
+}
+
+html[data-theme-mode='light'] .solo-input {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--border-subtle);
+  color: var(--text-main);
+}
+
+html[data-theme-mode='light'] .solo-input:focus {
+  background: #ffffff;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+
+html[data-theme-mode='light'] .solo-score-card {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.1), rgba(124, 58, 237, 0.07));
+  border-color: rgba(217, 119, 6, 0.38);
+}
+
+html[data-theme-mode='light'] .solo-token-earned {
+  background: rgba(22, 163, 74, 0.15);
+  border-color: rgba(22, 163, 74, 0.46);
+  color: #166534;
+}
+
+html[data-theme-mode='light'] .solo-score-chip {
+  background: rgba(26, 22, 56, 0.055);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+html[data-theme-mode='light'] .solo-score-chip.is-hit {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(22, 163, 74, 0.44);
+  color: #166534;
+}
+
+html[data-theme-mode='light'] .solo-score-toggle:hover {
+  background: rgba(26, 22, 56, 0.1);
+  color: var(--text-main);
+}
+
+html[data-theme-mode='light'] .solo-score-toggle.is-awarded {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: var(--green);
+  color: #166534;
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.16);
+}
+
 /* Responsive */
 @media (max-width: 920px) {
   .setup-grid,
@@ -2921,5 +3348,11 @@ button:disabled {
     font-size: 0.82rem;
     padding: 9px 14px;
     white-space: normal;
+  }
+  .segmented-control.segmented-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .solo-guess-grid {
+    grid-template-columns: 1fr;
   }
 }

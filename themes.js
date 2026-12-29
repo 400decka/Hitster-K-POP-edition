@@ -1,4 +1,4 @@
-// K-Pop Beatline — Theme Manager & Switcher UI
+// K-Pop Beatline — 10-Theme Manager & Switcher UI
 // Self-contained module exporting window.KpopBeatline.ThemeManager
 
 window.KpopBeatline = window.KpopBeatline || {};
@@ -12,6 +12,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       id: 'neon-seoul',
       name: 'Neon Seoul',
       desc: 'Alapértelmezett · Neon éjszaka',
+      mode: 'dark',
       swatches: ['#ff3d9a', '#a855f7', '#00e5ff'],
       previewBg: '#090814',
       themeColor: '#090814',
@@ -21,6 +22,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       id: 'borahae',
       name: 'Borahae Purple',
       desc: 'Királylila · Arany fények',
+      mode: 'dark',
       swatches: ['#9333ea', '#e879f9', '#fbbf24'],
       previewBg: '#0d071b',
       themeColor: '#0d071b',
@@ -30,6 +32,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       id: 'sakura-mint',
       name: 'Sakura & Mint',
       desc: 'Cseresznyevirág · Menta',
+      mode: 'dark',
       swatches: ['#ff6b9d', '#2dd4bf', '#172844'],
       previewBg: '#0b1322',
       themeColor: '#0b1322',
@@ -39,18 +42,70 @@ window.KpopBeatline = window.KpopBeatline || {};
       id: 'golden-stage',
       name: 'Golden Stage',
       desc: 'Díjátadó · Arany & bíbor',
+      mode: 'dark',
       swatches: ['#f5c542', '#f43f5e', '#26212c'],
       previewBg: '#0b0a0e',
       themeColor: '#0b0a0e',
       isLight: false
     },
     {
+      id: 'cyber-kwangya',
+      name: 'Cyber Kwangya',
+      desc: 'Smaragd · Cyber neon',
+      mode: 'dark',
+      swatches: ['#10b981', '#06b6d4', '#a3e635'],
+      previewBg: '#040d0c',
+      themeColor: '#040d0c',
+      isLight: false
+    },
+    {
+      id: 'crimson-velvet',
+      name: 'Crimson Velvet',
+      desc: 'Rubin · Színpadi bíbor',
+      mode: 'dark',
+      swatches: ['#f43f5e', '#c084fc', '#fde68a'],
+      previewBg: '#12060b',
+      themeColor: '#12060b',
+      isLight: false
+    },
+    {
+      id: 'seoul-ocean',
+      name: 'Seoul Ocean',
+      desc: 'Éjféli zafír · Akvamarin',
+      mode: 'dark',
+      swatches: ['#38bdf8', '#818cf8', '#fb7185'],
+      previewBg: '#061024',
+      themeColor: '#061024',
+      isLight: false
+    },
+    {
       id: 'pastel-daylight',
       name: 'Pastel Daylight',
-      desc: 'Világos mód · Pasztell',
+      desc: 'Világos mód · Pasztell lila',
+      mode: 'light',
       swatches: ['#f5f2ff', '#e11d74', '#0284c7'],
       previewBg: '#e9e4ff',
       themeColor: '#f5f2ff',
+      isLight: true
+    },
+    {
+      id: 'y2k-bubblegum',
+      name: 'Y2K Bubblegum',
+      desc: 'Világos mód · Retro pink & ég',
+      mode: 'light',
+      swatches: ['#fff5fa', '#e11d82', '#0284c7'],
+      previewBg: '#ffe2f0',
+      themeColor: '#fff5fa',
+      isLight: true
+    },
+    {
+      id: 'matcha-latte',
+      name: 'Matcha Latte',
+      desc: 'Világos mód · Szöuli kávézó',
+      mode: 'light',
+      swatches: ['#f4f7f2', '#15803d', '#d97706'],
+      previewBg: '#e2ede0',
+      themeColor: '#f4f7f2',
       isLight: true
     }
   ];
@@ -66,6 +121,23 @@ window.KpopBeatline = window.KpopBeatline || {};
 
   function isValidTheme(id) {
     return typeof id === 'string' && Object.prototype.hasOwnProperty.call(THEME_MAP, id);
+  }
+
+  function cloneThemeMeta(t) {
+    return {
+      id: t.id,
+      name: t.name,
+      desc: t.desc,
+      mode: t.mode,
+      swatches: t.swatches.slice(),
+      previewBg: t.previewBg,
+      themeColor: t.themeColor,
+      isLight: t.mode === 'light'
+    };
+  }
+
+  function getModeIcon(theme) {
+    return theme.mode === 'light' ? '☀️' : '🌙';
   }
 
   function readStoredTheme() {
@@ -110,7 +182,7 @@ window.KpopBeatline = window.KpopBeatline || {};
   }
 
   function buildDotsHtml(theme) {
-    const borderCol = theme.isLight ? 'rgba(26, 22, 56, 0.22)' : 'rgba(255, 255, 255, 0.42)';
+    const borderCol = theme.mode === 'light' ? 'rgba(26, 22, 56, 0.22)' : 'rgba(255, 255, 255, 0.42)';
     const dots = theme.swatches
       .map(
         (hex) =>
@@ -130,8 +202,8 @@ window.KpopBeatline = window.KpopBeatline || {};
       toggleBtn.setAttribute('title', `Téma váltása (aktív: ${active.name})`);
       const preview = toggleBtn.querySelector('.theme-toggle-preview');
       if (preview) {
-        const primaryDot = active.isLight ? active.swatches[1] : active.swatches[0];
-        const secondaryDot = active.isLight ? active.swatches[2] : active.swatches[1];
+        const primaryDot = active.mode === 'light' ? active.swatches[1] : active.swatches[0];
+        const secondaryDot = active.mode === 'light' ? active.swatches[2] : active.swatches[1];
         preview.innerHTML =
           `<span class="theme-toggle-dot" style="background:${primaryDot};"></span>` +
           `<span class="theme-toggle-dot" style="background:${secondaryDot};"></span>`;
@@ -155,7 +227,7 @@ window.KpopBeatline = window.KpopBeatline || {};
     if (strip) {
       const activePill = document.getElementById('themeStripActivePill');
       if (activePill) {
-        activePill.textContent = active.name;
+        activePill.textContent = `${getModeIcon(active)} ${active.name}`;
       }
       const buttons = strip.querySelectorAll('.theme-swatch-btn');
       for (let i = 0; i < buttons.length; i++) {
@@ -192,6 +264,7 @@ window.KpopBeatline = window.KpopBeatline || {};
 
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.dataset.theme = resolvedId;
+      document.documentElement.dataset.themeMode = theme.mode;
     }
     updateMetaThemeColor(theme.themeColor);
 
@@ -209,7 +282,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       try {
         document.dispatchEvent(
           new CustomEvent('kpop-beatline:themechange', {
-            detail: { themeId: resolvedId, theme: theme }
+            detail: { themeId: resolvedId, themeMode: theme.mode, theme: cloneThemeMeta(theme) }
           })
         );
       } catch {
@@ -248,35 +321,55 @@ window.KpopBeatline = window.KpopBeatline || {};
     popover.setAttribute('role', 'menu');
     popover.setAttribute('aria-label', 'K-Pop témák');
 
+    const darkThemes = THEMES.filter((t) => t.mode === 'dark');
+    const lightThemes = THEMES.filter((t) => t.mode === 'light');
+
     const header = document.createElement('div');
     header.className = 'theme-popover-header';
-    header.innerHTML = '<span>🎨 K-Pop Téma</span><span>5 stílus</span>';
+    header.innerHTML = `<span>🎨 K-Pop Téma</span><span>${THEMES.length} stílus</span>`;
 
     const list = document.createElement('div');
     list.className = 'theme-popover-list';
 
-    THEMES.forEach((theme) => {
-      const opt = document.createElement('button');
-      opt.type = 'button';
-      opt.className = 'theme-option';
-      opt.dataset.themeId = theme.id;
-      opt.setAttribute('role', 'menuitemradio');
-      opt.setAttribute('aria-checked', 'false');
-      opt.innerHTML =
-        buildDotsHtml(theme) +
-        '<span class="theme-option-text">' +
-          `<span class="theme-option-name">${theme.name}</span>` +
-          `<span class="theme-option-desc">${theme.desc}</span>` +
-        '</span>' +
-        '<span class="theme-option-check" aria-hidden="true">✓</span>';
+    function appendGroup(labelText, groupThemes) {
+      const groupLabel = document.createElement('div');
+      groupLabel.className = 'theme-group-label';
+      groupLabel.setAttribute('role', 'presentation');
+      groupLabel.textContent = labelText;
+      list.appendChild(groupLabel);
 
-      opt.addEventListener('click', () => {
-        applyTheme(theme.id, { playSfx: true, persist: true });
-        setPopoverOpen(false, false);
+      groupThemes.forEach((theme) => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'theme-option';
+        opt.dataset.themeId = theme.id;
+        opt.dataset.themeMode = theme.mode;
+        opt.setAttribute('role', 'menuitemradio');
+        opt.setAttribute('aria-checked', 'false');
+        const modeIcon = getModeIcon(theme);
+        const modeLabel = theme.mode === 'light' ? 'Világos mód' : 'Sötét mód';
+        opt.innerHTML =
+          buildDotsHtml(theme) +
+          '<span class="theme-option-text">' +
+            '<span class="theme-option-name-row">' +
+              `<span class="theme-option-name">${theme.name}</span>` +
+              `<span class="theme-mode-badge" title="${modeLabel}" aria-hidden="true">${modeIcon}</span>` +
+            '</span>' +
+            `<span class="theme-option-desc">${theme.desc}</span>` +
+          '</span>' +
+          '<span class="theme-option-check" aria-hidden="true">✓</span>';
+
+        opt.addEventListener('click', () => {
+          applyTheme(theme.id, { playSfx: true, persist: true });
+          setPopoverOpen(false, false);
+        });
+
+        list.appendChild(opt);
       });
+    }
 
-      list.appendChild(opt);
-    });
+    appendGroup(`🌙 Sötét témák (${darkThemes.length})`, darkThemes);
+    appendGroup(`☀️ Világos témák (${lightThemes.length})`, lightThemes);
 
     popover.appendChild(header);
     popover.appendChild(list);
@@ -309,7 +402,7 @@ window.KpopBeatline = window.KpopBeatline || {};
     const header = document.createElement('div');
     header.className = 'theme-strip-header';
     header.innerHTML =
-      '<span class="setup-label mb-0">🎨 Téma megjelenés</span>' +
+      `<span class="setup-label mb-0">🎨 Téma megjelenés (${THEMES.length} stílus)</span>` +
       '<span class="theme-strip-active-pill" id="themeStripActivePill"></span>';
 
     const row = document.createElement('div');
@@ -322,6 +415,7 @@ window.KpopBeatline = window.KpopBeatline || {};
       btn.type = 'button';
       btn.className = 'theme-swatch-btn';
       btn.dataset.themeId = theme.id;
+      btn.dataset.themeMode = theme.mode;
       btn.setAttribute('aria-pressed', 'false');
       btn.setAttribute('title', `${theme.name} — ${theme.desc}`);
       btn.innerHTML =
@@ -385,6 +479,9 @@ window.KpopBeatline = window.KpopBeatline || {};
         else if (e.key === 'Home') nextIdx = 0;
         else if (e.key === 'End') nextIdx = items.length - 1;
         items[nextIdx].focus();
+        if (typeof items[nextIdx].scrollIntoView === 'function') {
+          items[nextIdx].scrollIntoView({ block: 'nearest' });
+        }
       }
     });
   }
@@ -416,30 +513,18 @@ window.KpopBeatline = window.KpopBeatline || {};
   window.KpopBeatline.ThemeManager = {
     STORAGE_KEY: STORAGE_KEY,
     DEFAULT_THEME: DEFAULT_THEME,
-    THEMES: THEMES.map((t) => ({
-      id: t.id,
-      name: t.name,
-      desc: t.desc,
-      swatches: t.swatches.slice(),
-      previewBg: t.previewBg,
-      themeColor: t.themeColor,
-      isLight: t.isLight
-    })),
+    THEMES: THEMES.map(cloneThemeMeta),
     getTheme: function () {
       return currentThemeId;
+    },
+    getThemeMode: function () {
+      const t = THEME_MAP[currentThemeId] || THEME_MAP[DEFAULT_THEME];
+      return t.mode;
     },
     getThemeMeta: function (id) {
       const target = isValidTheme(id) ? id : currentThemeId;
       const t = THEME_MAP[target] || THEME_MAP[DEFAULT_THEME];
-      return {
-        id: t.id,
-        name: t.name,
-        desc: t.desc,
-        swatches: t.swatches.slice(),
-        previewBg: t.previewBg,
-        themeColor: t.themeColor,
-        isLight: t.isLight
-      };
+      return cloneThemeMeta(t);
     },
     setTheme: function (id, options) {
       return applyTheme(id, options);

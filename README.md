@@ -2,20 +2,20 @@
 
 <h1>💿 K-POP BEATLINE</h1>
 
-<p><strong>K-pop zenei idővonal társasjáték barátoknak — 2–4 játékos · Pass &amp; Play · 1st–5th Gen (1992–2026)</strong></p>
+<p><strong>K-pop zenei idővonal társasjáték barátoknak — 1–4 játékos · Szóló &amp; Pass &amp; Play · 1st–5th Gen (1992–2026)</strong></p>
 
 <p>
   <img src="https://img.shields.io/badge/573_dal-ff3d9a?style=for-the-badge&logo=applemusic&logoColor=white" alt="573 dal" />
   <img src="https://img.shields.io/badge/202_el%C5%91ad%C3%B3-a855f7?style=for-the-badge&logo=musicbrainz&logoColor=white" alt="202 előadó" />
   <img src="https://img.shields.io/badge/1st%E2%80%935th_Gen-6366f1?style=for-the-badge" alt="1st–5th Gen" />
-  <img src="https://img.shields.io/badge/2%E2%80%934_j%C3%A1t%C3%A9kos-00b8d4?style=for-the-badge" alt="2–4 játékos" />
-  <img src="https://img.shields.io/badge/5_K--POP_t%C3%A9ma-fbbf24?style=for-the-badge" alt="5 K-POP téma" />
+  <img src="https://img.shields.io/badge/1%E2%80%934_j%C3%A1t%C3%A9kos-00b8d4?style=for-the-badge" alt="1–4 játékos" />
+  <img src="https://img.shields.io/badge/10_K--POP_t%C3%A9ma-fbbf24?style=for-the-badge" alt="10 K-POP téma" />
   <img src="https://img.shields.io/badge/Telep%C3%ADt%C3%A9s_n%C3%A9lk%C3%BCl-22c55e?style=for-the-badge" alt="Telepítés nélkül" />
 </p>
 
 <p>
   Hallgasd meg a 30 másodperces rejtélyes K-pop dalrészletet, helyezd el a megjelenés éve szerint az idővonaladon,<br />
-  gyűjts <strong>Beatline-zsetonokat</strong> az előadó és dalcím eltalálásával, <strong>rabolj</strong> mások körében, és mentsd el a felfedezett slágereket 1 kattintással!
+  gyűjts <strong>Beatline-zsetonokat</strong> az előadó és dalcím eltalálásával, <strong>rabolj</strong> mások körében vagy vadássz rekordpontokra <strong>1 fős szóló módban</strong>, és mentsd el a felfedezett slágereket 1 kattintással!
 </p>
 
 </div>
@@ -75,6 +75,13 @@ open index.html        # macOS
 - **Lebegő értesítések:** a toast üzenetek a képernyő felett lebegnek, így soha nem tolják el a játéktáblát.
 - **Reszponzív mobilos mód:** kisebb kijelzőkön kényelmes, görgethető elrendezésre vált vízszintes túlcsordulás nélkül.
 
+### 🏆 1 fős Szóló Pontvadászat mód
+- **Idővonal szerinti elhelyezés (+2 pont):** helyes kronológiai elhelyezés esetén a kártya az idővonaladra kerül és **+2 pontot** kapsz.
+- **Dalfixálás utáni opcionális pontossági tippek:** miután rögzítetted a dal helyét az idővonalon, opcionálisan további bónuszpontokért tippelhetsz (akár **+8 pont / dal**):
+  - **Megjelenés dátuma (+1–3 pont):** napra pontos tipp = **+3 pont**, ±31 napon belül / pontos hónap = **+2 pont**, pontos év = **+1 pont**.
+  - **Előadó (+1 pont)**, **Dal címe (+1 pont)**, **Album neve (+1 pont):** okos, elírás-tűrő automatikus ellenőrzéssel (ékezetek, írásjelek és gyakori rövidítések kezelésével), valamint **manuális javítási lehetőséggel** a felfedés képernyőn — előadó és dalcím együttes eltalálásakor a **+1 🪙 bónusz zseton** is automatikusan jár.
+- **Egyéni rekord mentése:** a legjobb szóló pontszámod automatikusan mentésre kerül (`localStorage`), és a kezdőképernyőn, a játék közbeni eredményjelzőn, valamint a győzelmi statisztikák között is látható.
+
 ### 💖 Zoé játékmód ✨
 - **Saját kedvenc válogatás (191 dal · 13 előadó):** külön dedikált játékmód a kezdőképernyő zenei mixei között, amely kizárólag Zoé 13 kedvenc előadójának dalaiból (`158 KR · 21 EN · 12 JP`) állítja össze a paklit.
 - **Extra bőséges Stray Kids katalógus:** a **Stray Kids** messze a leggazdagabb repertoárral szerepel a játékban (**34 dal**), a klasszikusoktól a legújabb megjelenésekig.
@@ -102,8 +109,8 @@ open index.html        # macOS
 - **Nulla ismétlődés egy munkameneten belül:** a böngészőfül bezárásáig (`sessionStorage`) a játék megjegyzi a kihúzott számokat több játszmán át is.
 - **Automatikus újrakeverés & Teljes pakli kérése:** elfogyáskor automatikusan újrakeveri a nem játékban lévő dalokat, de bármikor kérhetsz teljes paklit a kezdőképernyőn, játék közben vagy a győzelmi képernyőn.
 
-### 🎨 5 választható K-POP téma
-A kinézet a kezdőképernyő gyors témasávjáról és játék közben a felső sávból is egy kattintással váltható (`localStorage` mentéssel):
+### 🎨 10 választható K-POP téma
+A kinézet a kezdőképernyő gyors témasávjáról és játék közben a felső sávból is egy kattintással váltható (**7 sötét + 3 világos** téma, `localStorage` mentéssel):
 
 | Téma | Hangulat & Színvilág | Mód |
 | :--- | :--- | :---: |
@@ -111,10 +118,16 @@ A kinézet a kezdőképernyő gyors témasávjáról és játék közben a fels�
 | **Borahae Purple** | Királylila (`#9333ea`), levendula-magenta (`#e879f9`) és meleg arany (`#fbbf24`) | 🌙 Sötét |
 | **Sakura & Mint** | Cseresznyevirág rózsaszín (`#ff6b9d`) és menta (`#2dd4bf`) alkonykék háttéren | 🌙 Sötét |
 | **Golden Stage** | Díjátadó gála obszidián (`#0b0a0e`), pezsgőarany (`#f5c542`) és karmazsin (`#f43f5e`) | 🌙 Sötét |
+| **Cyber Kwangya** | Mély obszidián (`#040d0c`), smaragdzöld (`#10b981`), cyber cián (`#06b6d4`) és neon lime (`#a3e635`) | 🌙 Sötét |
+| **Crimson Velvet** | Sötét bordó-fekete (`#12060b`), színpadi rubin (`#f43f5e`), korall (`#fb7185`), ezüstlila (`#c084fc`) és pezsgő (`#fde68a`) | 🌙 Sötét |
+| **Seoul Ocean** | Éjféli zafír (`#061024`), elektromos akvamarin (`#38bdf8`), periwinkle lila (`#818cf8`) és korall fény (`#fb7185`) | 🌙 Sötét |
 | **Pastel Daylight** | Friss pasztell lila-fehér üvegpanelek (`#f5f2ff`) kontrasztos sötét tipográfiával | ☀️ Világos |
+| **Y2K Bubblegum** | Pasztell rózsaszín felhő (`#fff5fa`), rágógumi pink (`#e11d82`), égkék (`#0284c7`) és indigó (`#7c3aed`) | ☀️ Világos |
+| **Matcha Latte** | Szöuli kávézó krém (`#f4f7f2`), gazdag matcha zöld (`#15803d`), türkiz (`#0d9488`) és karamell (`#d97706`) | ☀️ Világos |
 
 ### 🎧 Játékélmény & Extra részletek
-- **Forgó bakelitlemez & vizualizáló:** a rejtélyes dal alatt kérdőjel forog a lemezen, felfedéskor pedig megjelenik az eredeti albumborító.
+- **Személyre szabható játékos-ikonok:** minden játékos választhat saját profil-emojit **40 ikonból**, vagy egy kattintással (`🎲`) véletlenszerűen kisorsolhatja azokat.
+- **Forgó bakelitlemez, pontos megjelenési dátum & album:** a rejtélyes dal alatt kérdőjel forog a lemezen, felfedéskor pedig megjelenik az eredeti albumborító, valamint az iTunes/Deezer metaadatokból származó pontos megjelenési dátum és albumcím.
 - **Előtöltés & gyorsítótár:** a következő dal előnézetét a háttérben előtölti, a feloldott iTunes adatokat 12 óráig gyorsítótárazza; hiba esetén **`🎲 Ingyenes új dal húzása`** érhető el zsetonvesztés nélkül.
 - **Web Audio hangeffektek & konfetti:** beépített szintetizált hangeffektek (`🔊`/`🔇` gombbal némítható) és konfetti-ünneplés.
 - **4 választható zenei mix:**
@@ -127,13 +140,13 @@ A kinézet a kezdőképernyő gyors témasávjáról és játék közben a fels�
 
 ## 📖 Játékszabályok
 
-1. **Kezdés és cél:** 2–4 játékos játszik egy képernyőn (Pass & Play). Mindenki **1 kezdőkártyával** és **2 Beatline-zsetonnal** indul. Cél: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártya összegyűjtése. Ha valaki eléri a célszámot, az **utolsó kör** végéig mindenki sorra kerül — holtverseny esetén megosztott győzelem születik!
-2. **Idővonal & azonos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy **`+ Ide teszem`** helyre az idővonaladon! Azonos évszámok közé nem nyílik felesleges rés; ha a dal éve megegyezik egy már lent lévő kártyáéval, elé és mögé téve is helyes.
+1. **Kezdés, játékos-ikonok és cél:** **1–4 játékos** játszhat egy képernyőn (**1 fős Szóló Pontvadászat** vagy **2–4 fős Pass & Play**). A kezdőképernyőn minden játékos választhat magának egyedi **emoji-ikont** a **40 választható ikon** közül, vagy egy kattintással **véletlenszerűen is kisorsolhatja** (`🎲`). Mindenki **1 kezdőkártyával** és **2 Beatline-zsetonnal** indul. Cél: **6 (Gyors)**, **10 (Klasszikus)** vagy **12 (Maraton)** kártya összegyűjtése. Többjátékos módban, ha valaki eléri a célszámot, az **utolsó kör** végéig mindenki sorra kerül — holtverseny esetén megosztott győzelem születik!
+2. **Idővonal & azonos év szabály:** Hallgasd meg a 30 másodperces részletet, majd kattints egy **`+ Ide teszem`** helyre az idővonaladon! Azonos évszámok közé nem nyílik felesleges rés; ha a dal éve megegyezik egy már lent lévő kártyáéval, elé és mögé téve is helyes. **1 fős Szóló módban** a helyes elhelyezés **+2 pontot** ér, a hely rögzítése után pedig opcionálisan tippelhetsz a **megjelenés dátumára (+1–3 pont)**, az **előadóra (+1 pont)**, a **dal címére (+1 pont)** és az **album nevére (+1 pont)** is (elírás-tűrő automatikus ellenőrzéssel és manuális javítási lehetőséggel).
 3. **Beatline-zsetonok (maximum 5 db / játékos):**
-   - **+1 🪙 Bónusz zseton:** Ha a felfedés előtt hangosan eltalálod az **előadót ÉS a dal címét** is, a többiek jóváhagyásával bónusz zsetont kapsz.
-   - **1 🪙 Dal cseréje:** A hely rögzítése előtt 1 zsetonért új rejtélyes dalt húzhatsz.
-   - **1 🪙 BEATLINE RABLÁS!:** Miután az aktív játékos rögzítette a tippjét, bármelyik legalább 1 zsetonnal rendelkező ellenfél letehet egy rablás-zsetont egy **másik** szabad helyre. Ha az aktív játékos tévedett, de a rabló helye jó, **a rabló kapja meg a kártyát** a saját idővonalára!
-   - **3 🪙 Kártya vásárlása:** A köröd elején 3 zsetonért azonnal vehetsz 1 kártyát a pakliból, amely automatikusan jó helyre kerül az idővonaladra.
+   - **+1 🪙 Bónusz zseton:** Ha a felfedés előtt eltalálod az **előadót ÉS a dal címét** is, bónusz zsetont kapsz (többjátékos módban a többiek jóváhagyásával, szóló módban automatikusan a tippek alapján).
+   - **1 🪙 Dal cseréje:** A hely rögzítése előtt 1 zsetonért új rejtélyes dalt húzhatsz — **az átugrott dal visszakerül a pakliba**, így később még újra előkerülhet!
+   - **1 🪙 BEATLINE RABLÁS!** *(2–4 játékos)*: Miután az aktív játékos rögzítette a tippjét, bármelyik legalább 1 zsetonnal rendelkező ellenfél letehet egy rablás-zsetont egy **másik** szabad helyre. Ha az aktív játékos tévedett, de a rabló helye jó, **a rabló kapja meg a kártyát** a saját idővonalára!
+   - **3 🪙 Kártya vásárlása:** 3 zsetonért **az éppen lejátszott dalt veszed meg** azonnal a megfelelő helyre az idővonaladra, majd egy új rejtélyes dal érkezik a köröd folytatásához!
 
 ---
 
@@ -164,15 +177,15 @@ A moduláris katalógus **573 gondosan válogatott, valós K-pop dalt** tartalma
 
 | Fájl | Szerepe |
 | :--- | :--- |
-| [`index.html`](index.html) | Fő oldal: kezdőképernyő, zenei mixek (köztük 💖 Zoé játékmód), generáció- és előadó-szűrő, munkamenet-pakli sáv, játéktábla, megosztási sáv, győzelmi képernyő és szabályok ablak |
-| [`styles.css`](styles.css) | Alap neon / glassmorphism dizájn, képernyőre illeszkedő (`100dvh`) játéktér, bakelit- és kártya-animációk |
-| [`themes.css`](themes.css) | Mind az 5 K-POP téma stílusdefiníciói (beleértve a `Pastel Daylight` világos mód kontraszt-szabályait) |
-| [`themes.js`](themes.js) | Önálló témakezelő (`ThemeManager`), `localStorage` mentés, felső sáv és kezdőképernyő témaválasztó |
+| [`index.html`](index.html) | Fő oldal: kezdőképernyő (1–4 játékos, 40 választható ikon), zenei mixek (köztük 💖 Zoé játékmód), generáció- és előadó-szűrő, munkamenet-pakli sáv, játéktábla, szóló pontossági tippelő panel, megosztási sáv, győzelmi képernyő és szabályok ablak |
+| [`styles.css`](styles.css) | Alap neon / glassmorphism dizájn, képernyőre illeszkedő (`100dvh`) játéktér, szóló tippelő- és eredménykártyák, bakelit- és kártya-animációk |
+| [`themes.css`](themes.css) | Mind a 10 K-POP téma stílusdefiníciói (7 sötét + 3 világos mód egységes kontraszt-szabályaival) |
+| [`themes.js`](themes.js) | Önálló témakezelő (`ThemeManager`) 10 témához, `localStorage` mentés, felső sáv és kezdőképernyő témaválasztó |
 | [`songs-gen1.js`](songs-gen1.js) – [`songs-gen5.js`](songs-gen5.js) | Generációnként moduláris K-pop dalgyűjtemények (85–183 dal / generáció, összesen 573 dal) |
 | [`songs.js`](songs.js) | Az 5 generációs katalógust egyesítő `SONGS` és `GENERATIONS` export |
-| [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó (iTunes track linkkel), 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
-| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): tiszta idővonal-rések, egyenlő utolsó kör, generáció-/előadó-szűrés, 💖 Zoé játékmód és munkamenet-pakli |
-| [`app.js`](app.js) | UI vezérlő: szűrők, idővonal, Beatline rablás, link másolás, utolsó kör értesítések, többes győzelmi képernyő, konfetti és `sessionStorage` szinkron |
+| [`audio.js`](audio.js) | iTunes Search JSONP előnézet-feloldó (iTunes track linkkel, pontos megjelenési dátummal és albumcímmel), 12 órás gyorsítótár, HTML5 audio vezérlő és Web Audio SFX motor |
+| [`game.js`](game.js) | DOM-független játékmotor (`BeatlineGame`): 1 fős Szóló Pontvadászat elírás-tűrő pontozással, aktuális dal vásárlása, pakliba visszakerülő dalcsere, tiszta idővonal-rések, egyenlő utolsó kör, generáció-/előadó-szűrés, 💖 Zoé játékmód és munkamenet-pakli |
+| [`app.js`](app.js) | UI vezérlő: 40 játékos-ikon kezelése, szűrők, idővonal, szóló tippelés és egyéni rekord (`localStorage`), Beatline rablás, link másolás, utolsó kör értesítések, többes győzelmi képernyő, konfetti és `sessionStorage` szinkron |
 | [`Inditas-Mac.command`](Inditas-Mac.command) | 1 kattintásos macOS indítószkript |
 | [`Inditas-Windows.bat`](Inditas-Windows.bat) | 1 kattintásos Windows indítószkript |
 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | Automatikus GitHub Pages publikáló munkafolyamat (`main` ágra pusholáskor és kézi indítással) |

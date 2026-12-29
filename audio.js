@@ -4,7 +4,7 @@
 window.KpopBeatline = window.KpopBeatline || {};
 
 (function () {
-  const CACHE_KEY = 'kpop_beatline_audio_cache_v2';
+  const CACHE_KEY = 'kpop_beatline_audio_cache_v3';
   const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours (preview URLs stay fresh)
   const SILENT_WAV_DATA_URI =
     'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -27,6 +27,8 @@ window.KpopBeatline = window.KpopBeatline || {};
             previewUrl: toHttps(v.previewUrl),
             artworkUrl: toHttps(v.artworkUrl || ''),
             itunesTrackUrl: toHttps(v.itunesTrackUrl || ''),
+            releaseDate: typeof v.releaseDate === 'string' ? v.releaseDate : '',
+            albumName: typeof v.albumName === 'string' ? v.albumName : '',
             source: v.source || 'itunes',
             ts: v.ts
           };
@@ -47,6 +49,47 @@ window.KpopBeatline = window.KpopBeatline || {};
   }
 
   const memoryCache = loadCache();
+
+  function parseIsoDateParts(raw) {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(trimmed);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const dt = new Date(Date.UTC(year, month - 1, day));
+    if (
+      dt.getUTCFullYear() !== year ||
+      dt.getUTCMonth() !== month - 1 ||
+      dt.getUTCDate() !== day
+    ) {
+      return null;
+    }
+    let utcYear = year;
+    if (trimmed.length > 10) {
+      const ms = Date.parse(trimmed);
+      if (!Number.isFinite(ms)) return null;
+      utcYear = new Date(ms).getUTCFullYear();
+    }
+    return {
+      iso: `${match[1]}-${match[2]}-${match[3]}`,
+      year,
+      utcYear,
+      month,
+      day
+    };
+  }
+
+  function extractIsoDate(raw, expectedYear) {
+    const parsed = parseIsoDateParts(raw);
+    if (!parsed) return '';
+    if (typeof expectedYear === 'number' && Number.isFinite(expectedYear)) {
+      if (Math.abs(parsed.year - expectedYear) > 1) return '';
+    }
+    return parsed.iso;
+  }
 
   function normalizeText(str) {
     return (str || '')
@@ -197,6 +240,18 @@ window.KpopBeatline = window.KpopBeatline || {};
     if (!wantTitle.includes('live') && trackRaw.includes('live')) score -= 25;
     if (!wantTitle.includes('japanese') && song.lang === 'KR' && trackRaw.includes('japanese')) score -= 20;
 
+    // Prefer original release year over later reissues/compilations for accurate releaseDate & albumName
+    if (item.releaseDate && typeof song.year === 'number' && Number.isFinite(song.year)) {
+      const parsedDate = parseIsoDateParts(item.releaseDate);
+      if (parsedDate) {
+        if (parsedDate.utcYear === song.year) {
+          score += 12;
+        } else if (parsedDate.utcYear > song.year + 2) {
+          score -= 8;
+        }
+      }
+    }
+
     return score;
   }
 
@@ -226,6 +281,8 @@ window.KpopBeatline = window.KpopBeatline || {};
         trackName: item.title || item.title_short || '',
         artistName: (item.artist && item.artist.name) || '',
         collectionName: (item.album && item.album.title) || '',
+        album: item.album || null,
+        releaseDate: item.release_date || (item.album && item.album.release_date) || '',
         previewUrl: toHttps(item.preview),
         artworkUrl100: toHttps(
           (item.album && (item.album.cover_big || item.album.cover_medium || item.album.cover)) || ''
@@ -292,6 +349,8 @@ window.KpopBeatline = window.KpopBeatline || {};
       previewUrl: toHttps(result.item.previewUrl),
       artworkUrl: artwork,
       itunesTrackUrl: toHttps(result.item.trackViewUrl || ''),
+      releaseDate: extractIsoDate(result.item.releaseDate, song.year),
+      albumName: (result.item.collectionName || '').trim(),
       source: 'itunes',
       ts: Date.now()
     };
@@ -321,10 +380,17 @@ window.KpopBeatline = window.KpopBeatline || {};
       return null;
     }
 
+    const albumName = (
+      (result.item.album && result.item.album.title) ||
+      result.item.collectionName ||
+      ''
+    ).trim();
     return {
       previewUrl: toHttps(result.item.previewUrl),
       artworkUrl: toHttps(result.item.artworkUrl100 || ''),
       itunesTrackUrl: '',
+      releaseDate: extractIsoDate(result.item.releaseDate, song.year),
+      albumName,
       source: 'deezer',
       ts: Date.now()
     };
@@ -722,6 +788,8 @@ window.KpopBeatline = window.KpopBeatline || {};
     }
   }
 
+  window.KpopBeatline.extractIsoDate = extractIsoDate;
+  window.KpopBeatline.scoreCandidate = scoreCandidate;
   window.KpopBeatline.resolveTrack = resolveTrack;
   window.KpopBeatline.MusicPlayer = MusicPlayer;
   window.KpopBeatline.SFX = new SoundEffects();
