@@ -1281,6 +1281,37 @@ html[data-theme='pastel-daylight'] .legal-disclaimer strong {
   color: #1a1638;
 }
 
+html[data-theme='pastel-daylight'] .player-avatar-btn::after {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.25);
+  color: #1a1638;
+}
+
+html[data-theme='pastel-daylight'] .btn-random-icon {
+  background: rgba(79, 70, 229, 0.07);
+  border-color: rgba(79, 70, 229, 0.18);
+}
+
+html[data-theme='pastel-daylight'] .btn-random-icon:hover {
+  background: rgba(79, 70, 229, 0.14);
+  border-color: var(--cyan);
+}
+
+html[data-theme='pastel-daylight'] .emoji-picker-popover {
+  background: #ffffff;
+  border-color: rgba(79, 70, 229, 0.22);
+  box-shadow: 0 18px 44px rgba(36, 28, 86, 0.22);
+}
+
+html[data-theme='pastel-daylight'] .emoji-option:hover {
+  background: rgba(79, 70, 229, 0.1);
+}
+
+html[data-theme='pastel-daylight'] .emoji-option.is-selected {
+  background: rgba(225, 29, 116, 0.14);
+  border-color: #e11d74;
+}
+
 /* ==========================================================================
    THEME SWITCHER UI — A) Topbar Button & Floating Popover
    ========================================================================== */
