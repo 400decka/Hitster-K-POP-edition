@@ -178,6 +178,7 @@
     btnPlayPause: $('btnPlayPause'),
     volumeSlider: $('volumeSlider'),
     audioFallbackRow: $('audioFallbackRow'),
+    btnRetryAudio: $('btnRetryAudio'),
     btnFreeSwap: $('btnFreeSwap'),
     tokenActions: $('tokenActions'),
     btnSkipSong: $('btnSkipSong'),
@@ -439,7 +440,8 @@
       el.btnPlayPause.disabled = false;
       el.btnReplay.disabled = false;
     } else if (st === 'paused') {
-      el.audioStatus.textContent = '⏸ Szüneteltetve — kattints a ▶ gombra a hallgatáshoz';
+      el.audioStatus.textContent = '▶ Koppints a ▶ gombra a dal elindításához!';
+      el.audioFallbackRow.classList.add('hidden');
       el.btnPlayPause.disabled = false;
       el.btnReplay.disabled = false;
     } else if (st === 'ended') {
@@ -465,7 +467,7 @@
     el.audioFallbackRow.classList.remove('hidden');
   });
 
-  async function loadCurrentSongAudio(autoplay = true) {
+  async function loadCurrentSongAudio(autoplay = true, options = {}) {
     const song = game.currentSong;
     if (!song) return;
 
@@ -478,7 +480,7 @@
     el.timeCurrent.textContent = '0:00';
     el.timeDuration.textContent = '0:30';
 
-    const resolved = await player.loadSong(song, autoplay);
+    const resolved = await player.loadSong(song, autoplay, options);
     if (resolved && game.currentSong && game.currentSong.id === song.id) {
       currentTrackMeta = resolved;
       currentArtworkUrl = resolved.artworkUrl || '';
@@ -1541,6 +1543,7 @@
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;
     SFX.click();
+    openEmojiPickerIndex = null;
     setupConfig.playerCount = Number(btn.dataset.count);
     el.playerCountPicker.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
     renderPlayerInputs();
@@ -1676,18 +1679,21 @@
   }
 
   el.btnStartGame.addEventListener('click', () => {
+    player.unlock();
     if (launchGame()) {
       SFX.correct();
     }
   });
 
   el.btnPlayAgainSame.addEventListener('click', () => {
+    player.unlock();
     if (launchGame()) {
       SFX.correct();
     }
   });
 
   el.btnPlayAgainFullDeck.addEventListener('click', () => {
+    player.unlock();
     game.requestFullDeck({
       mixMode: setupConfig.mixMode,
       excludedArtists: setupConfig.excludedArtists,
@@ -1737,8 +1743,14 @@
   });
 
   // Audio controls
-  el.btnPlayPause.addEventListener('click', () => player.togglePlay());
-  el.btnReplay.addEventListener('click', () => player.replay());
+  el.btnPlayPause.addEventListener('click', () => {
+    player.unlock();
+    player.togglePlay();
+  });
+  el.btnReplay.addEventListener('click', () => {
+    player.unlock();
+    player.replay();
+  });
   el.volumeSlider.addEventListener('input', (e) => player.setVolume(Number(e.target.value)));
   el.progressBarWrap.addEventListener('click', (e) => {
     const rect = el.progressBarWrap.getBoundingClientRect();
@@ -1746,7 +1758,16 @@
     player.seek(pct);
   });
 
+  if (el.btnRetryAudio) {
+    el.btnRetryAudio.addEventListener('click', () => {
+      player.unlock();
+      SFX.click();
+      loadCurrentSongAudio(true, { forceRefresh: true, preferProvider: 'deezer' });
+    });
+  }
+
   el.btnFreeSwap.addEventListener('click', () => {
+    player.unlock();
     const swapped = game.replaceUnplayableSong();
     if (!swapped) {
       showToast('⚠️ Nincs több szabad dal a pakliban az ingyenes cseréhez!', 3600);
@@ -1760,6 +1781,7 @@
 
   // Token powerups
   el.btnSkipSong.addEventListener('click', () => {
+    player.unlock();
     const out = game.spendTokenToSkip();
     if (!out.ok) {
       showToast(out.reason, 2600);
@@ -1878,6 +1900,7 @@
   });
 
   el.btnNextTurn.addEventListener('click', () => {
+    player.unlock();
     SFX.click();
     inspectingPlayerId = null;
     activeThiefId = null;
